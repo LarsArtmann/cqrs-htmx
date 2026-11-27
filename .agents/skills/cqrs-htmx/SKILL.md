@@ -799,7 +799,7 @@ signals, err := journal.ForUser(ctx, id) // also ForClient(ctx, deviceID) and Al
 
 Put your session middleware and `cqrshtmx.ContextEnrichmentMiddleware(userID)` in front of the endpoint, or signals arrive without a user and without the `X-Client-Id` device key. `cqrshtmx.TrackerScriptTag("/-/tracker.js")` renders the script tag for the page head.
 
-Mounted: `GET /-/tracker.js` and `POST /-/track` (behind the session middleware, so a signed-in visitor's signals carry the user key). With `EventStore` set to the store of a go-cqrs-lite `system` (`sys.EventStore()`), `TrackingBackend` can stay unset: the journal shares that store's engine. `TrackingSink` sends signals to a store of your own instead. No home mounts nothing and logs `setup: client tracking is off` once; `TrackingPath: "-"` is the explicit opt-out.
+Mounted: `GET /-/tracker.js` and `POST /-/track` (behind the session middleware, so a signed-in visitor's signals carry the user key). With `EventStore` set to the store of a go-cqrs-lite `system` (`sys.EventStore()`), `TrackingBackend` can stay unset: the journal shares that store's engine. `TrackingSink` sends signals to a store of your own instead. No home mounts nothing and logs `setup: client tracking is off` once, at debug level; `TrackingPath: "-"` is the explicit opt-out.
 
 2. In the page: one tag, two attributes. `bundle.TrackerScriptTag()` renders the tag, with `data-track-url` whenever `TrackingPath` is not the default `/-/track`.
 
