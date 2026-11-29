@@ -18,6 +18,24 @@ func (b *Bundle) TrackingJournal() *SignalsJournal {
 	return b.tracking
 }
 
+// TrackerScriptTag returns the HTML tag a page needs to load the tracker
+// the bundle serves. It is empty when the bundle mounts no tracker
+// ([Config.TrackingPath] is "-" or signals have no durable home). The tag
+// names the endpoint whenever it is not the default, so a moved
+// [Config.TrackingPath] needs no hand-written tag.
+func (b *Bundle) TrackerScriptTag() string {
+	if b.trackingHandler == nil || b.config.TrackerScriptPath == "" || b.config.TrackerScriptPath == "-" {
+		return ""
+	}
+
+	endpoint := b.config.TrackingPath
+	if endpoint == "/-/track" {
+		endpoint = ""
+	}
+
+	return cqrshtmx.TrackerScriptTag(b.config.TrackerScriptPath, endpoint)
+}
+
 // attachTracking resolves where signals are stored and builds what the
 // bundle mounts: the endpoint that feeds it, wrapped so a signal is
 // attributed to the session the server saw. A config that names no durable

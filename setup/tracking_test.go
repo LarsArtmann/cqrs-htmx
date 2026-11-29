@@ -605,6 +605,32 @@ func TestNew_TrackingBackendMountsTheEndpointAndTheScript(t *testing.T) {
 	assertTrackingPostures(t, bundle.RoutePostures())
 }
 
+func TestNew_TrackerScriptTagNamesAMovedEndpoint(t *testing.T) {
+	t.Parallel()
+
+	moved := trackingBundle(t, setup.Config{
+		TrackingBackend: memoryStreamLog(t), TrackingPath: "/t", TrackerScriptPath: "/js/t.js",
+	}, nil)
+	if got, want := moved.TrackerScriptTag(), `<script src="/js/t.js" data-track-url="/t" defer></script>`; got != want {
+		t.Errorf("moved TrackerScriptTag = %s, want %s", got, want)
+	}
+
+	for name, config := range map[string]setup.Config{
+		"default": {TrackingBackend: memoryStreamLog(t)},
+		"off":     {TrackingBackend: memoryStreamLog(t), TrackingPath: "-"},
+		"no home": {},
+	} {
+		bundle := trackingBundle(t, config, nil)
+		want := ""
+		if name == "default" {
+			want = `<script src="/-/tracker.js" defer></script>`
+		}
+		if got := bundle.TrackerScriptTag(); got != want {
+			t.Errorf("%s: TrackerScriptTag = %s, want %s", name, got, want)
+		}
+	}
+}
+
 func assertTrackingPostures(t *testing.T, rows []cqrshtmx.RoutePosture) {
 	t.Helper()
 
