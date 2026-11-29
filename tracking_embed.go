@@ -35,7 +35,7 @@ func TrackerScriptHandler() http.Handler {
 // can inject attributes. A nonce-only CSP needs the nonce added by the page.
 func TrackerScriptTag(path string, endpoint ...string) string {
 	trackURL := ""
-	if len(endpoint) > 0 {
+	if len(endpoint) > 0 && endpoint[0] != "" {
 		trackURL = ` data-track-url="` + endpoint[0] + `"`
 	}
 
