@@ -77,7 +77,7 @@ require (
 	github.com/larsartmann/go-cqrs-lite/listing/v4 v4.4.4 // indirect
 	github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/middleware/v4 v4.7.2 // indirect
-	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.4 // indirect
+	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.5 // indirect
 	github.com/larsartmann/go-cqrs-lite/scheduling/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/stack/v4 v4.5.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/storage/v4 v4.11.2 // indirect
