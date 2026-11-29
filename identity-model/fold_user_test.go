@@ -42,8 +42,8 @@ func seededUserState() UserState {
 			{ID: []byte{0x22}, SignCount: 4},
 		},
 		ExternalAccounts: []ExternalAccount{
-			{ExternalAccountCore: ExternalAccountCore{Provider: "google", Subject: "google-1"}},
-			{ExternalAccountCore: ExternalAccountCore{Provider: "github", Subject: "github-1"}},
+			{Provider: "google", Subject: "google-1"},
+			{Provider: "github", Subject: "github-1"},
 		},
 	}
 }
@@ -305,8 +305,8 @@ func TestFoldUser_SignInEvents(t *testing.T) {
 			},
 			want: func(state UserState, evt event.Event) UserState {
 				state.ExternalAccounts = append(state.ExternalAccounts, ExternalAccount{
-					ExternalAccountCore: ExternalAccountCore{Provider: "gitlab", Subject: "gitlab-1"},
-					LinkedAt:            evt.OccurredAt(),
+					Provider: "gitlab", Subject: "gitlab-1",
+					LinkedAt: evt.OccurredAt(),
 				})
 
 				return state
@@ -322,7 +322,7 @@ func TestFoldUser_SignInEvents(t *testing.T) {
 			},
 			want: func(state UserState, _ event.Event) UserState {
 				state.ExternalAccounts = []ExternalAccount{
-					{ExternalAccountCore: ExternalAccountCore{Provider: "github", Subject: "github-1"}},
+					{Provider: "github", Subject: "github-1"},
 				}
 
 				return state
