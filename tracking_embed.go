@@ -29,17 +29,17 @@ func TrackerScriptHandler() http.Handler {
 }
 
 // TrackerScriptTag returns an HTML <script> tag that loads the tracker from
-// the given path and posts to the given endpoint. An empty endpoint keeps
-// the tracker's built-in default, "/-/track"; pass the mount path whenever
-// [TrackHandler] is mounted elsewhere (rendered as data-track-url). Both
-// values are developer-controlled URLs, never user input: untrusted input can
-// inject attributes. A nonce-only CSP needs the nonce added by the page.
-func TrackerScriptTag(path, endpoint string) string {
-	if endpoint != "" {
-		endpoint = ` data-track-url="` + endpoint + `"`
+// the given path. An optional endpoint names where the tracker posts; none
+// or "" keeps the built-in "/-/track" (a value is rendered as data-track-url).
+// The path is a developer-controlled URL, never user input: untrusted input
+// can inject attributes. A nonce-only CSP needs the nonce added by the page.
+func TrackerScriptTag(path string, endpoint ...string) string {
+	trackURL := ""
+	if len(endpoint) > 0 {
+		trackURL = ` data-track-url="` + endpoint[0] + `"`
 	}
 
-	return `<script src="` + path + `"` + endpoint + ` defer></script>`
+	return `<script src="` + path + `"` + trackURL + ` defer></script>`
 }
 
 // TrackingVersion returns the version of the embedded client tracker.
