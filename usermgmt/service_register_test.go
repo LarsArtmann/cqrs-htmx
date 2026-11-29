@@ -187,12 +187,10 @@ func TestService_Register_ConcurrentSameEmail(t *testing.T) {
 	start := make(chan struct{})
 	var wg sync.WaitGroup
 	for i := range workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			<-start // barrier: every goroutine races from the same gun
 			_, errs[i] = svc.Register(ctx, RegisterRequest{Email: email})
-		}()
+		})
 	}
 	close(start)
 	wg.Wait()

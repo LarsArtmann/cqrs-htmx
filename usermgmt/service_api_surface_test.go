@@ -19,7 +19,7 @@ import (
 func TestService_ExportedAPISurface(t *testing.T) {
 	const golden = "testdata/service_api_surface.golden"
 
-	got := exportedAPISurface(reflect.TypeOf(&Service{}))
+	got := exportedAPISurface(reflect.TypeFor[*Service]())
 
 	if *updateGolden {
 		if err := os.MkdirAll("testdata", 0o750); err != nil {
@@ -47,8 +47,7 @@ func TestService_ExportedAPISurface(t *testing.T) {
 
 func exportedAPISurface(typ reflect.Type) string {
 	lines := make([]string, 0, typ.NumMethod())
-	for i := range typ.NumMethod() {
-		method := typ.Method(i)
+	for method := range typ.Methods() {
 		lines = append(lines, method.Name+strings.TrimPrefix(method.Type.String(), "func"))
 	}
 	slices.Sort(lines)

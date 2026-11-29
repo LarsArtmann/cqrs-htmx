@@ -244,13 +244,10 @@ func raceWorkers(workers []func()) {
 	var wg sync.WaitGroup
 
 	for _, run := range workers {
-		wg.Add(1)
-
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			<-start
 			run()
-		}()
+		})
 	}
 
 	close(start)

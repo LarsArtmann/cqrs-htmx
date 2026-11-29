@@ -1,6 +1,6 @@
 package adminui
 
-import "encoding/json"
+import "encoding/json/v2"
 
 // userCopySnapshot is the JSON payload behind the detail page's
 // copy-row-as-JSON support action (T17 F128): the account facts an admin
