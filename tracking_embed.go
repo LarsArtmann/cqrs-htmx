@@ -29,17 +29,27 @@ func TrackerScriptHandler() http.Handler {
 }
 
 // TrackerScriptTag returns an HTML <script> tag that loads the tracker from
-// the given path:
+// the given path and posts to the given endpoint:
 //
-//	cqrshtmx.TrackerScriptTag("/-/tracker.js")
+//	cqrshtmx.TrackerScriptTag("/-/tracker.js", "")
 //	// => <script src="/-/tracker.js" defer></script>
+//	cqrshtmx.TrackerScriptTag("/-/tracker.js", "/t")
+//	// => <script src="/-/tracker.js" data-track-url="/t" defer></script>
 //
-// The path is a developer-controlled URL, never user input: a value that
+// An empty endpoint keeps the tracker's built-in default, "/-/track". Pass
+// the mount path whenever [TrackHandler] is mounted elsewhere.
+//
+// Both values are developer-controlled URLs, never user input: a value that
 // originates from untrusted input must be validated first, or it can inject
 // attributes. A nonce-only Content-Security-Policy needs the nonce added to
 // the tag by the page that renders it.
-func TrackerScriptTag(path string) string {
-	return `<script src="` + path + `" defer></script>`
+func TrackerScriptTag(path, endpoint string) string {
+	tag := `<script src="` + path + `"`
+	if endpoint != "" {
+		tag += ` data-track-url="` + endpoint + `"`
+	}
+
+	return tag + ` defer></script>`
 }
 
 // TrackingVersion returns the version of the embedded client tracker.

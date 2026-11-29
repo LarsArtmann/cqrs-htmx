@@ -848,8 +848,14 @@ func TestTrackerScriptTag(t *testing.T) {
 	t.Parallel()
 
 	if got, want := cqrshtmx.TrackerScriptTag(
-		"/-/tracker.js",
+		"/-/tracker.js", "",
 	), `<script src="/-/tracker.js" defer></script>`; got != want {
-		t.Errorf("TrackerScriptTag = %s, want %s", got, want)
+		t.Errorf("TrackerScriptTag default = %s, want %s", got, want)
+	}
+
+	if got, want := cqrshtmx.TrackerScriptTag(
+		"/-/tracker.js", "/t",
+	), `<script src="/-/tracker.js" data-track-url="/t" defer></script>`; got != want {
+		t.Errorf("TrackerScriptTag /t = %s, want %s", got, want)
 	}
 }

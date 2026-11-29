@@ -146,7 +146,7 @@ var (
 	_ int64                                                                      = cqrshtmx.MaxTrackBodyBytes
 	_ int                                                                        = cqrshtmx.MaxTrackBatch
 	_ func() http.Handler                                                        = cqrshtmx.TrackerScriptHandler
-	_ func(string) string                                                        = cqrshtmx.TrackerScriptTag
+	_ func(string, string) string                                                = cqrshtmx.TrackerScriptTag
 	_ func() string                                                              = cqrshtmx.TrackingVersion
 	_ string                                                                     = cqrshtmx.HeaderClientID
 	_                                                                            = (*cqrshtmx.TrackReceipt)(nil)
