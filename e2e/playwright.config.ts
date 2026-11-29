@@ -39,8 +39,10 @@ const wkExec = wkBundle ? path.join(wkBundle, "bin", "MiniBrowser") : wkRaw;
 // single source of truth so a floor bump (e.g. a stdlib security release)
 // never leaves a stale literal here — the 2026-10-11 1.27.2 bump broke the
 // suite exactly this way (pinned go1.27.1 < floor).
+// A major.minor floor ("1.27") names no toolchain: go rejects "go1.27" as a
+// language version, so only a full X.Y.Z is pinned (2026-11-28 red).
 const goFloor = /^go (\S+)$/m.exec(fs.readFileSync(GOWORK, "utf8"))?.[1] ?? "";
-const GOTOOLCHAIN = goFloor ? `go${goFloor}` : undefined;
+const GOTOOLCHAIN = /^\d+\.\d+\.\d+$/.test(goFloor) ? `go${goFloor}` : undefined;
 
 /**
  * Playwright config for cqrs-htmx offline sync E2E tests.
