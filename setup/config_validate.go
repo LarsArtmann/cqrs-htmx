@@ -35,14 +35,6 @@ func (c Config) validate() error {
 		return err
 	}
 
-	if err := c.validateClientTracking(); err != nil {
-		return err
-	}
-
-	if err := c.validateSyncPull(); err != nil {
-		return err
-	}
-
 	if c.SSEMaxReplay < 0 {
 		return errorfamily.Newf(
 			errorfamily.Rejection,

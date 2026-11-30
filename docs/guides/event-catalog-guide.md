@@ -161,7 +161,7 @@ for _, e := range events {
      EventCatalog MDX from Go types), pulling templ/yaml into the graph. Not
      embedded by `setup`; wiring it is a consumer-side composition.
 
-     The bridge: **`usermgmt.ArchitectureCatalog()`** derives the same 27-event
+     The bridge: **`usermgmt.ArchitectureCatalog()`** derives the same 33-event
      published language as a `catalog.Catalog` (one table feeds both wire
      formats — they cannot drift), and **`systemadapter.ArchitectureCatalog(ctx)`**
      derives the full 21-command + 27-event inventory from `DomainConfig()`

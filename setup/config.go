@@ -300,29 +300,6 @@ type Config struct {
 	DocsPath    string
 	DocsHandler http.Handler
 
-	// TrackingSink mounts the browser-side client tracking endpoint (the
-	// root module's [cqrshtmx.TrackHandler]) and the embedded tracker script
-	// — nil (default) mounts neither. The sink stores the validated signals
-	// (page views, foreground time, clicks on `data-track` elements,
-	// impressions); the server owns identity and time, so the endpoint runs
-	// behind the bundle's session middleware plus request enrichment and a
-	// signed-in visitor's signals carry the user, the device key and a request
-	// ID. Works in the DisableService shell too: without a service the chain
-	// is the enrichment alone (anonymous visitors are still tracked by
-	// device).
-	TrackingSink cqrshtmx.TrackingSink
-
-	// TrackPath is where the tracking endpoint mounts when TrackingSink is
-	// set (default: "/-/track"). Setting it without a sink is rejected at New.
-	TrackPath string
-
-	// TrackerScriptPath serves the embedded tracker JavaScript
-	// ([cqrshtmx.TrackerScriptHandler]) when TrackingSink is set. Default
-	// ("") = "/-/tracker.js"; "-" serves no script (you host a modified
-	// tracker yourself — [Bundle.TrackerScriptTag] then returns ""). Setting it
-	// without a sink is rejected at New.
-	TrackerScriptPath string
-
 	// SyncPullPath mounts the read half of the frontend sync protocol
 	// (ADR-0056, [cqrshtmx.SyncPullHandler]): a session-gated, cursor-based,
 	// ETag-cached pull of journal events WITH payloads. Requires
@@ -685,9 +662,7 @@ type Config struct {
 	// consumer HealthChecks — the built-in projections/sse-hub checks skip
 	// naturally on a nil service and nil hub), opt-in LivePath, and the
 	// Handler/Middleware chain composition. Close is a no-op (and stays
-	// idempotent) on a shell bundle. Client tracking (TrackingSink) stays
-	// available: its chain needs no service to authenticate against, so it
-	// is the enrichment alone.
+	// idempotent) on a shell bundle.
 	//
 	// Honesty note: with no HealthChecks configured, /health answers a
 	// constant 200 {"status":"ok"} — with nothing wired there is nothing to

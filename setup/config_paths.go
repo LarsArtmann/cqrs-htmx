@@ -19,8 +19,6 @@ const (
 	fieldLivePath             = "LivePath"
 	fieldSSEScriptPath        = "SSEScriptPath"
 	fieldDataStarScriptPath   = "DataStarScriptPath"
-	fieldTrackPath            = "TrackPath"
-	fieldTrackerScriptPath    = "TrackerScriptPath"
 	fieldSyncPullPath         = "SyncPullPath"
 	fieldSyncClientPath       = "SyncClientPath"
 	fieldSyncWorkerPath       = "SyncWorkerPath"
@@ -50,23 +48,11 @@ func normalizeRoutePaths(cfg Config) Config {
 		&cfg.SSEScriptPath,
 		&cfg.DataStarPath,
 		&cfg.DataStarScriptPath,
-		&cfg.TrackPath,
-		&cfg.TrackerScriptPath,
 		&cfg.SyncPullPath,
 		&cfg.SyncClientPath,
 		&cfg.SyncWorkerPath,
 	} {
 		*path = trimTrailingSlash(*path)
-	}
-
-	if cfg.TrackingSink != nil {
-		if cfg.TrackPath == "" {
-			cfg.TrackPath = "/-/track"
-		}
-
-		if cfg.TrackerScriptPath == "" {
-			cfg.TrackerScriptPath = "/-/tracker.js"
-		}
 	}
 
 	if cfg.SyncPullPath != "" {
@@ -170,8 +156,6 @@ func (c Config) validateOptionalFeedPaths() error {
 		{fieldDataStarPath, c.DataStarPath, false},
 		{fieldDataStarScriptPath, c.DataStarScriptPath, true},
 		{fieldDocsPath, c.DocsPath, false},
-		{fieldTrackPath, c.TrackPath, false},
-		{fieldTrackerScriptPath, c.TrackerScriptPath, true},
 		{fieldSyncPullPath, c.SyncPullPath, false},
 		{fieldSyncClientPath, c.SyncClientPath, true},
 		{fieldSyncWorkerPath, c.SyncWorkerPath, true},
@@ -193,29 +177,7 @@ func (c Config) validateOptionalFeedPaths() error {
 		)
 	}
 
-	return nil
-}
-
-// validateClientTracking rejects tracking paths that name a feature nobody
-// switched on: with no TrackingSink both paths would be silently ignored.
-// The defaults are applied only when a sink is set (see withDefaults), so a
-// non-empty path here was set by the consumer.
-func (c Config) validateClientTracking() error {
-	if c.TrackingSink != nil {
-		return nil
-	}
-
-	for _, field := range []struct{ name, path string }{
-		{fieldTrackPath, c.TrackPath},
-		{fieldTrackerScriptPath, c.TrackerScriptPath},
-	} {
-		if field.path != "" && field.path != "-" {
-			return errorfamily.Newf(errorfamily.Rejection,
-				"setup.invalid_config", "%s requires TrackingSink — set a sink or clear the path", field.name)
-		}
-	}
-
-	return nil
+	return c.validateSyncPull()
 }
 
 // validateSyncPull requires the permission filter: the identity journal
@@ -249,8 +211,6 @@ func (c Config) validatePathRoots() error {
 		{fieldProjectionStatusPath, c.ProjectionStatusPath},
 		{fieldDebugPath, c.DebugPath},
 		{fieldDocsPath, c.DocsPath},
-		{fieldTrackPath, c.TrackPath},
-		{fieldTrackerScriptPath, c.TrackerScriptPath},
 		{fieldSyncPullPath, c.SyncPullPath},
 		{fieldSyncClientPath, c.SyncClientPath},
 		{fieldSyncWorkerPath, c.SyncWorkerPath},
@@ -285,8 +245,6 @@ func requireDistinctPaths(c Config) error {
 		{fieldProjectionStatusPath, trimTrailingSlash(c.ProjectionStatusPath)},
 		{fieldDebugPath, trimTrailingSlash(c.DebugPath)},
 		{fieldDocsPath, trimTrailingSlash(c.DocsPath)},
-		{fieldTrackPath, trimTrailingSlash(c.TrackPath)},
-		{fieldTrackerScriptPath, trimTrailingSlash(c.TrackerScriptPath)},
 		{fieldSyncPullPath, trimTrailingSlash(c.SyncPullPath)},
 		{fieldSyncClientPath, trimTrailingSlash(c.SyncClientPath)},
 		{fieldSyncWorkerPath, trimTrailingSlash(c.SyncWorkerPath)},

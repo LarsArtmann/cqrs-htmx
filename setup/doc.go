@@ -67,10 +67,6 @@
 //   - [Config.DocsPath] + [Config.DocsHandler] — opt-in session-gated mount
 //     for the consumer's own documentation surface (the consumer builds the
 //     docserver; setup validates the path and gates it)
-//   - [Config.TrackingSink] — mounts the root module's client-tracking beacon
-//     endpoint behind the session middleware + request enrichment, with the
-//     embedded tracker script at TrackerScriptPath (TrackPath / TrackerScriptPath
-//     move them; works in the shell)
 //   - [Config.SyncPullPath] — mounts the frontend-sync read half (ADR-0056)
 //     over the shared journal, session-gated; SyncPullFilter is required, and
 //     SyncClientPath / SyncWorkerPath serve the offline-sync scripts
