@@ -3,8 +3,8 @@ package setup
 import (
 	"net/http"
 
-	"github.com/larsartmann/go-cqrs-lite/event/v4"
 	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
+	"github.com/larsartmann/go-cqrs-lite/event/v4"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
