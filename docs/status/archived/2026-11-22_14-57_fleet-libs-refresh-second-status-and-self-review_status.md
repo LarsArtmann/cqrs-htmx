@@ -1,5 +1,9 @@
 # Fleet-libs refresh, second status of the session: what the 14:07 report missed
 
+> **ANNOTATED 2026-11-30** — ~~every open item in this report is resolved~~ **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
+> The next session in the same arc is [`TODO_LIST.md`](../../../TODO_LIST.md), which audit-all replays it with zero unharvested items; its open tails ride TODO_LIST and ROADMAP rows 36 to 38.
+> Nothing here is a live work item: it is kept as the session's evidence.
+
 _Report requested 2026-11-22 14:57 CET. It supersedes the 14:07 report of the same session (every open item there is carried here with its current state). Session window covered: the audit run ~02:45 to 04:00, the correction and first report 14:07 to 14:4x, and this pass 14:57 to about 15:2x. Scope: one session, the fleet library-utilization refresh under `docs/review/libs/`, its receipts, and the two status reports. Nothing else in the repo was worked on._
 
 ## Scope line: what this report verified, and what it did not

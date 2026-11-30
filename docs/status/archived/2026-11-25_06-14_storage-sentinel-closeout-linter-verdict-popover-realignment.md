@@ -1,5 +1,9 @@
 # 2026-11-25 — Storage-sentinel close-out, the linter verdict, popover realignment, and the sibling-wave coexistence report
 
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-27_06-04_post-session-self-review-sentinel-linter-popover-floor-split.md`](../2026-11-27_06-04_post-session-self-review-sentinel-linter-popover-floor-split.md), which the 2026-11-27 06-04 self-review re-verifies this closeout. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
+
 Owner directive: blanket GET-SHIT-DONE over the close-out session's pending list (chromium battery, hermetic tag-gap gates, storage sentinel, bench re-pin, CHANGELOG cut, popover retirement). Mid-session the owner asked the direct question: **"Can we improve the linter or why do you hate everything about my linters?"** — this report answers it with a code fix, not an argument (§c).
 
 ## a) The storage sentinel: CLOSED, both sentinels flipped, suites green in both modes

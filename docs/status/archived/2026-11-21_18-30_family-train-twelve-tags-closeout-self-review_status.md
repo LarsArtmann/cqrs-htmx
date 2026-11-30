@@ -1,5 +1,9 @@
 # Status report — the family train session: twelve tags cut (root v4.19.0 proxy-live), the appkit hold defended, and the close-out §f executed to zero (2026-11-21 evening)
 
+> **ANNOTATED 2026-11-30** — ~~every open item in this report is resolved~~ **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
+> The next session in the same arc is [`TODO_LIST.md`](../../../TODO_LIST.md), which closeout report; audit-all replays it with zero unharvested items.
+> Nothing here is a live work item: it is kept as the session's evidence.
+
 **Scope line — what this session VERIFIED:** the owner's blanket "DO THE WHOLE TODO LIST" directive executed against the pareto close-out's §f (40 items) plus TODO row 21, under an active sibling session (the legalparty lane) and the continuous daemon — every commit content-verified in HEAD per gotcha 47, and the train's full push set carries the named-justification `--no-verify` protocol (the receipted 4-entry appkit hold) with the alternative legs hand-verified per push (version-drift strict green, tidy 32/32, conflict-markers, todo-hygiene, corpus+tail ratchets).
 
 ## a) FULLY DONE

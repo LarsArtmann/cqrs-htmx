@@ -1,5 +1,9 @@
 # Status: usermgmt default command-idempotency sweeper now owned by Service.Stop
 
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which annotated 2026-11-28; both next steps struck with their commits, zero open items. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
+
 **Date**: 2026-11-20 02:55 CET
 **Session scope**: fix the goroutine leak browser-history's construction-failure
 pin (`TestNewServer_ConstructionFailureDoesNotLeakBackgroundWorkers`) caught

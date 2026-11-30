@@ -1,5 +1,9 @@
 # Status: identity-merge wave — M07 closed, M08 tests green, cqrs-lint receipt = expected tag-gap red
 
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md`](../2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md), which identity-merge wave M07/M08 record; the 19-55 report carries M08 to M25. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
+
 - **Date:** 2026-11-24 09:15 CET (report #5 today)
 - **Session arc:** 09:00–09:15. Owner resumed with "NOW GET SHIT DONE! The WHOLE TODO LIST!". Executed the defaults from the pause (no Q1–Q3 answers): lint fix → M07 tests → plan bookkeeping → M07 close battery → M08 production + tests. Interrupted for this report.
 - **Tree at report:** daemon committed my work in `411b2379`, `6856e5c2`, `f9acdcf5`, `f0925914`; uncommitted in tree: `usermgmt/es_bot_readmodel.go` (identitymodel import), `usermgmt/es_projection_merge_test.go` (casbin test fixes, just verified green). Untracked `scripts/checks/check-adminui-surface.sh` is the SIBLING session's file — not touched.

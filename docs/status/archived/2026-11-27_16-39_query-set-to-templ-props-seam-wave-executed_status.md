@@ -1,5 +1,9 @@
 # Status — the query-set → templ props-seam wave, executed
 
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-27_23-08_props-seam-follow-through-todo-execution_status.md`](../2026-11-27_23-08_props-seam-follow-through-todo-execution_status.md), which annotated 2026-11-30: 50 next steps struck or routed; the 23-08 follow-through report is the continuation. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
+
 **Date:** 2026-11-27 16:39 CET · **Branch:** `master` · **HEAD:** `cffa3306`
 (`git rev-parse --short HEAD`, run at report time; tree clean, `git status --short` empty)
 

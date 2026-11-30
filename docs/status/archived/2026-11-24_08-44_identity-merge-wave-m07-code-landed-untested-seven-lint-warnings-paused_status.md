@@ -1,5 +1,9 @@
 # Status Report: Identity merge wave (issues #46, #47, #45, #43): M07 code landed without its tests, seven new lint warnings, paused
 
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_09-15_identity-merge-wave-m07-done-m08-tests-green_status.md`](2026-11-24_09-15_identity-merge-wave-m07-done-m08-tests-green_status.md), which identity-merge wave, paused half; the 09-15 report records M07 done and M08 green. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
+
 **Reported at:** 2026-11-24 08:44 CET (session window 08:31 to 08:44 CET).
 **Trigger:** owner told me to finish the whole TODO list without stopping, then interrupted for this report. The session is paused here.
 **Tree at report time:** `4ebc0943` (master, 45 commits ahead of `origin/master`, working tree clean). Nothing was pushed, tagged, closed or commented on GitHub by this session.

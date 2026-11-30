@@ -1,5 +1,9 @@
 # Status Report: Identity merge wave (issues #46, #47, #45, #43): M04 and M05 code landed, decider tests still open
 
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_07-36_identity-merge-wave-m04-tested-m06-landed-untested-tree-repaired-paused_status.md`](2026-11-24_07-36_identity-merge-wave-m04-tested-m06-landed-untested-tree-repaired-paused_status.md), which identity-merge wave, in-flight half; the 07-36 report continues the same wave. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
+
 **Reported at:** 2026-11-24 07:04 CET (session window about 06:40 to 07:04 CET).
 **Trigger:** owner asked for the whole plan to be executed without stopping, then paused the run for this report.
 **Tree at report time:** `51e708eb` (master, 21 commits ahead of `origin/master`, working tree clean). Nothing was pushed, tagged, closed or commented on GitHub by this session.

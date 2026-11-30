@@ -1,5 +1,9 @@
 # Status Report: Identity merge wave (issues #46, #47, #45, #43): M06 tested, first lint run of the wave, two hydrate gaps found, paused
 
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_08-44_identity-merge-wave-m07-code-landed-untested-seven-lint-warnings-paused_status.md`](2026-11-24_08-44_identity-merge-wave-m07-code-landed-untested-seven-lint-warnings-paused_status.md), which identity-merge wave, in-flight half; the 08-44 report continues the same wave. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
+
 **Reported at:** 2026-11-24 08:22 CET (session window about 07:58 to 08:22 CET).
 **Trigger:** owner told me to finish the whole TODO list without stopping, then interrupted for this report. The session is paused here.
 **Tree at report time:** `c517b62e` (master, 38 commits ahead of `origin/master`, working tree clean). Nothing was pushed, tagged, closed or commented on GitHub by this session.
