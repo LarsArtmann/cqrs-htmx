@@ -266,6 +266,6 @@ Cleanup / Documentation.
 ## Addendum — bookkeeping pinned after this file was written
 
 Measured after the report body and the `docs/status/README.md` ledger sentence landed:
-`CORPUS_BASELINE` was 73,206 before this change; `TAIL_BASELINE` was 25 with 25 live reports.
-The final pinned integers and the ledger row are recorded in the same change, per the
-measure-once convention (report first, ledger and baselines last).
+`CORPUS_BASELINE` 73,206 → 73,483 (+277: this 271-line report, the ledger line and its blank separator, and 4 lines of committed sibling drift above the last pin); `TAIL_BASELINE` 25 → 26.
+Both files are pinned in this change, per the measure-once convention (report first, ledger and
+baselines last).
