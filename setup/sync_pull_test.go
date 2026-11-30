@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/setup/v4"
 	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
 	"github.com/larsartmann/go-cqrs-lite/event/v4"
@@ -67,7 +68,7 @@ func TestMount_SyncPull_SessionGatedAndFiltered(t *testing.T) {
 	t.Parallel()
 
 	server := newSyncBundle(t, func(eventType event.Type) bool {
-		return strings.HasPrefix(string(eventType), "user.")
+		return eventType == identitymodel.EventUserRegistered
 	})
 
 	// No session: 401, nothing leaks to an anonymous caller.
@@ -92,7 +93,7 @@ func TestMount_SyncPull_SessionGatedAndFiltered(t *testing.T) {
 	}
 
 	for _, evt := range pulled.Events {
-		if !strings.HasPrefix(evt.Type, "user.") {
+		if evt.Type != string(identitymodel.EventUserRegistered) {
 			t.Errorf("filter must hide %q from the pull", evt.Type)
 		}
 	}

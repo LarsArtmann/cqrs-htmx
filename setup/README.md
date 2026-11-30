@@ -211,6 +211,10 @@ Everything is optional; zero-value `Config{}` gives a working in-memory app.
 | `LoginAutoRedirect`                                       | `bool`                               | `false`                                     | When OAuth2 is the login page's ONLY sign-in method (no WebAuthn, exactly one provider), redirect straight to the provider instead of rendering a button                                                                                                                                                                                                                                                                |
 | `LoginCSSPath`                                            | `string`                             | `"/app.css"`                                | URL of the compiled Tailwind stylesheet the login page loads — the consumer MUST compile one scanning the loginpage package (see [Styling](#styling)); the admin/dashboard panels need nothing (self-contained bundles)                                                                                                                                                                                                 |
 | `DisableAdmin` / `DisableDashboard` / `DisableLogin`      | `bool`                               | `false`                                     | Feature flags to shrink the route surface                                                                                                                                                                                                                                                                                                                                                                               |
+| `TrackingSink`                                            | `cqrshtmx.TrackingSink`              | nil (off)                                   | Mounts the browser-side client-tracking beacon endpoint behind the bundle's session middleware + request enrichment (a signed-in visitor's signals carry the user; every signal carries the device key and a request ID) plus the embedded tracker script. Works in the `DisableService` shell (enrichment only). See [Client tracking](#client-tracking) |
+| `TrackPath` / `TrackerScriptPath`                         | `string`                             | `"/-/track"` / `"/-/tracker.js"`            | Where the beacon endpoint and the tracker script mount when `TrackingSink` is set; `-` on the script opts the script out. A path without a sink is rejected at `New`                                                                                                                                         |
+| `SyncPullPath` / `SyncPullFilter` / `SyncBackendID`       | `string` / `cqrshtmx.SyncPullFilter` / `string` | off / required / `""`                       | Mounts the read half of the frontend sync protocol (ADR-0056): a session-gated, cursor-based, ETag-cached pull of journal events WITH payloads, filtered per request by your predicate. The filter is mandatory: the identity journal carries payloads. Rejected in the `DisableService` shell. See [Frontend sync](#frontend-sync) |
+| `SyncClientPath` / `SyncWorkerPath`                       | `string`                             | `"/sync-client.js"` / `"/sync-worker.js"`   | The embedded offline-sync tab client and SharedWorker scripts, served when `SyncPullPath` is set; `-` opts one out. Static files, public                                                                                                                                                                     |
 | `DisableAuth`                                             | `bool`                               | `false`                                     | Build no auth handler: `Bundle.Auth` is nil, no `/auth/*` routes mount, the service and panels stay (own-login-endpoint mode). Rejects `DisableLogin=false` and `AuthHandlerConfig` at `New` (ADR-0054)                                                                                                                                                                                                                 |
 | `DisableService`                                          | `bool`                               | `false`                                     | The identity-external shell (ADR-0054): no usermgmt.Service, no auth, no panels; `Stores` from `EventStore`/`EventBus` (memory + watermill defaults). Session-gated surfaces (feeds, machine endpoints) are rejected at `New` — their gate would dereference the missing service; health = your `HealthChecks` only (with none configured, `/health` answers a constant 200 — there is no projection gating to inherit) |
 | `ExtraMiddleware`                                         | `[]func(http.Handler) http.Handler`  | nil                                         | Your HTTP middleware, composed INSIDE the built-in security stack (first entry outermost of the extras); applies to every serve path (`Handler`, `Run`, `RunHandler`, `RunWithAppkit`)                                                                                                                                                                                                                                  |
@@ -320,6 +324,56 @@ disables) so proxies and load balancers keep the connection open.
 its `Hub()` with a DataStar broadcaster, as `Bundle.DataStarBroadcaster` does)
 to push custom real-time payloads through the same connection topology.
 
+## Client tracking
+
+`Config.TrackingSink` hands the root module's client tracking to the bundle
+([Client tracking in the root README](../README.md#client-tracking-page-views-clicks-impressions)).
+The sink stores the validated signals; the bundle mounts the beacon endpoint
+and the embedded tracker, and puts its session middleware plus request
+enrichment in front of the endpoint, so a signed-in visitor's signals carry
+the user, and every signal carries the device key and a request ID the server
+observed. The identity never comes from the body.
+
+```go
+bundle, err := setup.New(setup.Config{TrackingSink: mySink})
+```
+
+- Routes: `POST /-/track` and `GET /-/tracker.js` by default; `TrackPath` and
+  `TrackerScriptPath` move them, `-` on the script path serves no script.
+- `bundle.TrackerScriptTag()` renders the script tag for your page head with
+  the configured paths (`""` when tracking is off or the script is opted out).
+- An anonymous visitor is tracked by device; the handler refuses cross-site
+  beacons and wrong methods before reading the body.
+- Works in the `DisableService` shell: with no service the chain is the
+  enrichment alone.
+- A `TrackPath` or `TrackerScriptPath` without a sink is rejected at `New`.
+
+## Frontend sync pull
+
+`Config.SyncPullPath` mounts the read half of the frontend sync protocol
+(ADR-0056, [guide](../docs/guides/frontend-sync.md)) over the bundle's shared
+journal: `GET ?after=<eventID>&limit=<n>` returns the next batch of events
+WITH payloads, with an ETag per cursor. The endpoint is session-gated, and
+`SyncPullFilter` decides per request which events the caller may see
+(fail-closed: `false` hides the event). The filter is required, because the
+identity journal carries payloads such as email addresses.
+
+```go
+bundle, err := setup.New(setup.Config{
+    SyncPullPath:   "/sync/pull",
+    SyncPullFilter: func(r *http.Request, evt event.Event) bool { return maySee(r, evt) },
+    SyncBackendID:  "prod-2026-11", // optional: clients reset their cache when it changes
+})
+```
+
+- `SyncClientPath` and `SyncWorkerPath` serve the embedded offline-sync tab
+  client and SharedWorker scripts (`/sync-client.js`, `/sync-worker.js` by
+  default, `-` opts one out); `bundle.SyncClientScriptTag()` renders the tag.
+- The write half stays on your root `App`: mount `app.SyncPushHandler()` on
+  your own mux next to the bundle's routes.
+- `SyncPullPath` without `SyncPullFilter` is rejected at `New`, as is
+  `SyncPullPath` in the `DisableService` shell.
+
 ## Customization after construction
 
 Every sub-component is exposed on the `Bundle`:
@@ -370,7 +424,7 @@ light up according to what it implements:
 
 The machine endpoints (`EventCatalogPath`, `ProjectionStatusPath`, `DebugPath`)
 have no store requirements: the catalog comes from
-`usermgmt.DefaultEventCatalog()` (the 21 identity events), projection statuses
+`usermgmt.DefaultEventCatalog()` (the 33 identity events), projection statuses
 from the service, and debug metadata from the build. `DocsPath` +
 `DocsHandler` join the same session-gated posture for the consumer's own
 documentation surface — setup supplies the gate and the path validation, the
