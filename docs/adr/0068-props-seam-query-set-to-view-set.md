@@ -12,6 +12,9 @@ comprehensive plan
 aliases), [ADR-0037](0037-partial-rendering-helpers.md) (render-helper content
 types), [ADR-0057](0057-authorization-contract.md) (the one decision surface
 the dispatched-loader adapter preserves).
+**Amended:** 2026-11-27, same day — three decisions settled before the API is
+tagged (response parity, the `OnLoad` hook, the seam stays in root for v4);
+see the Amendments section.
 
 ## Context
 
@@ -93,34 +96,40 @@ and event-catalog rows.
   amendment below), no per-view props types, no shell-first streaming, no
   per-page cache keys, and no adminui panel-wide rewrite.
 
-## Amendment — same day, follow-through (2026-11-27)
+## Amendments — same-day follow-through (2026-11-27)
 
 The first execution pass left three questions open; all three are settled
-here, before the API is tagged.
+here, before the API is tagged. Each amendment has its own heading, so a
+report or a TODO row can cite one decision.
 
-1. **HTMX response options apply (parity), they are not rejected.** The first
-   cut accepted `Trigger`/`PushURL`/`Redirect` on a QuerySet route and
-   dropped them silently. "HandlerOption is HandlerOption": a consumer who
-   writes `app.QuerySet(set, Views(...), cqrshtmx.NotifySuccess("saved"))`
-   gets the header, exactly as on `App.Query`. A non-HTMX `Redirect` stays
-   terminal, as on `App.Query`.
-2. **`OnLoad` is the success-path twin of `OnLoadError`.** Two hooks, not one:
-   `OnLoadError` replaces the default WARN log when installed, so merging the
-   two would let a metrics-only hook silence a degrading read. `OnLoad` is
-   additive observability; it also fires on a degraded run, after
-   `OnLoadError`.
-3. **The seam stays in root for v4.** The ADR's own trigger fired: the
-   surface is 20 exported declarations across two files (22 with
-   `OOBTempl` and `App.QuerySet`), 1,027 lines with their docs and internals —
-   past the ~200 LOC at any reading. A `view/` subpackage would still be the
-   wrong cut: `Views` is a `HandlerOption`, so the binder can only live where
-   `handlerConfig` lives; the value types would move while `RenderTempl`,
-   `RenderPartialOrFull`, `RenderIf` and `OOBHTML` stayed, splitting one
-   render family across two packages, and every consumer would import both
-   for one feature (ADR-0062 forbids papering over it with aliases). The
-   root-size ratchet exists to force this decision, not to force a split.
-   Revisit trigger: the v5 breaking window, when the WHOLE render family can
-   move to one package with its config seam in one cut.
+### Amendment 1: HTMX response options apply (parity)
+
+The first cut accepted `Trigger`/`PushURL`/`Redirect` on a QuerySet route and
+dropped them silently. "HandlerOption is HandlerOption": a consumer who
+writes `app.QuerySet(set, Views(...), cqrshtmx.NotifySuccess("saved"))`
+gets the header, exactly as on `App.Query`. A non-HTMX `Redirect` stays
+terminal, as on `App.Query`.
+
+### Amendment 2: `OnLoad` is the success-path twin of `OnLoadError`
+
+Two hooks, not one: `OnLoadError` replaces the default WARN log when
+installed, so merging the two would let a metrics-only hook silence a
+degrading read. `OnLoad` is additive observability; it also fires on a
+degraded run, after `OnLoadError`.
+
+### Amendment 3: the seam stays in root for v4
+
+The ADR's own trigger fired: the surface is 20 exported declarations across
+two files (22 with `OOBTempl` and `App.QuerySet`), 1,027 lines with their
+docs and internals — past the ~200 LOC at any reading. A `view/` subpackage
+would still be the wrong cut: `Views` is a `HandlerOption`, so the binder can
+only live where `handlerConfig` lives; the value types would move while
+`RenderTempl`, `RenderPartialOrFull`, `RenderIf` and `OOBHTML` stayed,
+splitting one render family across two packages, and every consumer would
+import both for one feature (ADR-0062 forbids papering over it with aliases).
+The root-size ratchet exists to force this decision, not to force a split.
+Revisit trigger: the v5 breaking window, when the WHOLE render family can
+move to one package with its config seam in one cut.
 
 ## Alternatives considered
 

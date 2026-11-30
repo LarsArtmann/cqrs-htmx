@@ -32,9 +32,8 @@ import (
 type SQLEventStore = storage.SQLEventStore
 
 // SQL dialect string identifiers shared by the event store and session store.
-// Event store supports: postgres, pgx, sqlite, sqlite3 (no MySQL — upstream
-// go-cqrs-lite/storage has no MySQL dialect).
-// Session store supports all five including MySQL (manages its own schema).
+// Both stores support all five: postgres, pgx, sqlite, sqlite3 and mysql
+// (the event store maps each to its go-cqrs-lite storage dialect).
 const (
 	dialectPostgres = "postgres"
 	dialectPgx      = "pgx"

@@ -37,7 +37,4 @@ use Postgres.
 
 ## MySQL
 
-The event store no longer supports MySQL (upstream `go-cqrs-lite/storage` has
-no MySQL dialect). `SQLSessionStore` retains MySQL support (it manages its
-own schema). MySQL event-store consumers must export events to JSON and
-re-import on Postgres.
+MySQL is a supported event-store dialect again since v4.6 (2026-08-01): `NewSQLEventStore(ctx, db, "mysql")` maps to the go-cqrs-lite MySQL dialect and creates the events table on first call, and `usermgmt/mysql_setup.go` wires the session store, read models, checkpoint store and snapshot store for it (guide: `docs/guides/mysql-setup.md`). An earlier version of this section told MySQL consumers to export their events to JSON and re-import on Postgres; that advice belonged to the weeks when upstream shipped no MySQL dialect, and no re-import is needed.

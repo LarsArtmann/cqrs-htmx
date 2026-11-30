@@ -179,9 +179,9 @@ req.Header.Set("X-CSRF-Token", token)
 
 The upstream store borrows the handle — you must close the DB yourself. Same for `SQLSessionStore`.
 
-### MySQL not supported for the event store
+### MySQL is a supported event-store dialect, but the least exercised one
 
-`go-cqrs-lite/storage/v3` has no MySQL dialect. `SQLSessionStore` still supports MySQL (it manages its own schema). Use Postgres or SQLite for events.
+Corrected 2026-11-28: this section used to say the event store has no MySQL dialect. That was true from 3.0.0 (2026-06-22) until v4.6 (2026-08-01), and no module in this workspace requires `storage/v3` anymore. The pinned `storage/v4` ships the dialect, and `usermgmt` maps the `"mysql"` dialect to it (`dialectToUpstream` in `usermgmt/sql_event_store.go`; the MySQL setup lives in `usermgmt/mysql_setup.go`). Prefer Postgres or SQLite anyway: the normal suites, CI and the browser batteries run on those two, while MySQL is covered only by the `integration`-tagged testcontainers suite (`usermgmt/mysql_integration_test.go`, needs Docker).
 
 ### `OptimizeSQLiteDB` before creating stores
 
