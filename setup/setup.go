@@ -116,6 +116,7 @@ func newBundle(cfg Config) (*Bundle, error) {
 		func() error { return bundle.attachPanels(store, bus) },
 		bundle.attachSSE,
 		bundle.attachMachineEndpoints,
+		bundle.attachSyncPull,
 	} {
 		if err := attach(); err != nil {
 			bundle.cleanup()

@@ -110,6 +110,10 @@ type Bundle struct {
 	eventCatalog     http.HandlerFunc
 	projectionStatus http.HandlerFunc
 	debug            http.HandlerFunc
+
+	// syncPull is the frontend-sync read half (ADR-0056), built at New when
+	// Config.SyncPullPath is set; nil otherwise.
+	syncPull http.HandlerFunc
 }
 
 // Stores holds the shared event infrastructure created by [New].

@@ -35,6 +35,14 @@ func (c Config) validate() error {
 		return err
 	}
 
+	if err := c.validateClientTracking(); err != nil {
+		return err
+	}
+
+	if err := c.validateSyncPull(); err != nil {
+		return err
+	}
+
 	if c.SSEMaxReplay < 0 {
 		return errorfamily.Newf(
 			errorfamily.Rejection,
@@ -274,6 +282,7 @@ func (c Config) disableServiceGatedSurfaces() []string {
 		{fieldProjectionStatusPath, c.ProjectionStatusPath},
 		{fieldDebugPath, c.DebugPath},
 		{fieldDocsPath, c.DocsPath},
+		{fieldSyncPullPath, c.SyncPullPath},
 	} {
 		if surface.path != "" {
 			gated = append(gated, surface.name)

@@ -86,6 +86,11 @@ func (b *Bundle) Mount(mux *http.ServeMux) {
 
 	b.mountEventFeeds(mux)
 
+	// Client tracking and the frontend-sync pull — opt-in (Config.TrackingSink,
+	// Config.SyncPullPath); each mounts nothing when off.
+	b.mountTracking(mux)
+	b.mountSyncPull(mux)
+
 	// Machine endpoints — opt-in (Config paths), session-gated JSON surfaces
 	// for monitors and runbooks (the /sse 401 precedent).
 	b.mountMachineEndpoints(mux)
