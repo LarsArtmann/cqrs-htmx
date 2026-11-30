@@ -2,7 +2,7 @@
 
 **Filed:** 2026-11-27 · **Status: DESIGN NOTE (exploration, nothing implemented, no owner tick needed yet)** · **Scope:** root module render surface (`options_render.go`, `options_types.go`, `partial.go`) plus a possible new root-module `view/` subpackage.
 
-> Question that started this: *how can the concept of a `Query` or `QuerySet` map to templ in a smarter way architecturally?*
+> Question that started this: _how can the concept of a `Query` or `QuerySet` map to templ in a smarter way architecturally?_
 > Answer in one line: **stop mapping query → component, and map query set → Props → view set.**
 
 ## 1. The mismatch today
@@ -10,14 +10,14 @@
 templ's unit of composition is **Props**: a component is a pure `func(Props) templ.Component`. This library's
 unit of composition is **one query → one component**:
 
-| Surface | Location | What it fixes the shape at |
-| --- | --- | --- |
-| `RenderTempl(component)` | `options_render.go:32` | one component, result ignored |
-| `RenderTemplResult[T](mapper)` | `options_render.go:70` | one result type → one component |
-| `RenderPartialOrFull[T](partial, full)` | `options_render.go:253` | two components over **the same** `T` |
-| `RenderIf(check, match, noMatch)` | `options_render.go:213` | two components over the same result |
-| `OOBHTML(id, fragment string, swap...)` | `partial.go:52` | OOB fragments are **strings**, not components |
-| `QueryTyped[Q, R]` | `app.go:325` | result typed at dispatch, erased to `any` at render |
+| Surface                                 | Location                | What it fixes the shape at                          |
+| --------------------------------------- | ----------------------- | --------------------------------------------------- |
+| `RenderTempl(component)`                | `options_render.go:32`  | one component, result ignored                       |
+| `RenderTemplResult[T](mapper)`          | `options_render.go:70`  | one result type → one component                     |
+| `RenderPartialOrFull[T](partial, full)` | `options_render.go:253` | two components over **the same** `T`                |
+| `RenderIf(check, match, noMatch)`       | `options_render.go:213` | two components over the same result                 |
+| `OOBHTML(id, fragment string, swap...)` | `partial.go:52`         | OOB fragments are **strings**, not components       |
+| `QueryTyped[Q, R]`                      | `app.go:325`            | result typed at dispatch, erased to `any` at render |
 
 An HTMX page is not one component. It is three views over one view model:
 
@@ -25,7 +25,7 @@ An HTMX page is not one component. It is three views over one view model:
 2. the **region** (the swap target, a fragment),
 3. zero or more **OOB fragments** (counters, badges, flash slots).
 
-All three read the *same* facts, but not the same *subset*. So every real page today either grows a god
+All three read the _same_ facts, but not the same _subset_. So every real page today either grows a god
 query that returns everything, or hand-assembles a props struct in the handler. The second is what the
 repo actually does: `adminui.tenantsIndex` (`adminui/handler_tenants.go:19`) builds `tenantsListData`
 from a tenant scan **plus** a per-tenant `TenantMembers` count query, with a comment that names the
@@ -66,16 +66,16 @@ is declared, testable, and reusable across the full-page and region routes.
 
 ## 3. Three candidate shapes
 
-| | Shape | What it fixes | Verdict |
-| --- | --- | --- | --- |
-| **A** | `QuerySet[Props]`: N typed loaders fanned out concurrently into one props struct, one error policy | god query, serial loaders, implicit page contract | **layer 2** |
-| **B** | `View[Props]`: named views (Page / Region / OOB) over one props struct, request selects | view selection, OOB-as-templ, type binding | **start here** |
-| **C** | one `PageModelQuery` returning the props struct | nothing new | **reject** |
+|       | Shape                                                                                              | What it fixes                                     | Verdict        |
+| ----- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------- |
+| **A** | `QuerySet[Props]`: N typed loaders fanned out concurrently into one props struct, one error policy | god query, serial loaders, implicit page contract | **layer 2**    |
+| **B** | `View[Props]`: named views (Page / Region / OOB) over one props struct, request selects            | view selection, OOB-as-templ, type binding        | **start here** |
+| **C** | one `PageModelQuery` returning the props struct                                                    | nothing new                                       | **reject**     |
 
 **Why C is rejected.** Collapsing the page into a single query pushes presentation into the read side,
 collapses `query/<Name>` posture into one giant object (one policy row for the whole page, and a dispatch
 gate that cannot say "this caller may read tenants but not audit"), loses per-query ETag granularity and
-per-query catalog rows, and makes the props shape a domain concern. A QuerySet is a *view* concern. The
+per-query catalog rows, and makes the props shape a domain concern. A QuerySet is a _view_ concern. The
 domain should not learn what a sidebar is.
 
 **Why B before A.** B is pure render surface: no new execution semantics, no dispatcher plumbing, no
@@ -126,15 +126,15 @@ The pieces, in dependency order:
 ### View scoping is the load-bearing idea
 
 `RenderPartialOrFull` already proved that two views over one result is the right ergonomic (it is what
-`examples/basic` teaches at `examples/basic/main.go:391`). What it cannot say is *which facts each view
-actually needs*, so the thrifty path is manual. A view set with scoped loaders makes the thrifty path the
+`examples/basic` teaches at `examples/basic/main.go:391`). What it cannot say is _which facts each view
+actually needs_, so the thrifty path is manual. A view set with scoped loaders makes the thrifty path the
 declared path: a region request dispatches only region-scoped loaders, a full-page request dispatches
 everything, and the difference is the declaration, not a hand-rolled branch.
 
 ## 5. Why a QuerySet belongs here and not upstream
 
 `go-cqrs-lite/query/v4@v4.9.0` has no batch or group concept: `Dispatcher`, `RegisterTyped`, `Pagination`,
-`PaginatedResult`, `PersistedQuery`. A QuerySet is not a missing CQRS primitive, it is a *presentation*
+`PaginatedResult`, `PersistedQuery`. A QuerySet is not a missing CQRS primitive, it is a _presentation_
 primitive: it exists because a page needs several read models, which is exactly the concern this repo
 owns. Never propose it upstream; propose it in root (or its `view/` subpackage).
 
@@ -159,15 +159,15 @@ and makes the seam explicit. Start in root if the whole idea can be proven in un
 
 ## 7. Concerns the design must answer
 
-| Concern | Position |
-| --- | --- |
-| **Concurrency** | Loaders fan out in parallel; a page is one screenful, so 3–6 loaders is the realistic count. Cancellation follows the request context. Order of writes into props is irrelevant because each loader owns distinct fields (`into()` writes). |
-| **Error policy** | Fail-fast by default (first loader error aborts the render, mapped through `httperr.MapError`). Opt-in degradation (`Optional()`) for decorative panels: a failed counter renders nothing, the page survives. Never silently zero: an error that is swallowed must be visible in the response or the log. |
-| **Authz** | Per loader, not per page. Each loader is a named query, so `query/<Name>` posture at the dispatch gate still applies, and a region's props cannot leak a fact the caller was denied. This is the main reason not to collapse into one god query. |
-| **Caching / ETag** | `ETagResults()` (`options_render.go:136`) already hashes rendered bytes; it composes with `Views` unchanged. A later step can derive a cache key from the declaration ("this page depends on ListTenants + CountTenantMembers"), which is what makes a per-page cache honest instead of lucky. |
-| **HTMX attribute inheritance** | Region selection must key on `htmx.Target(r)` and must not assume a fragment response is universally right: gotcha 55's class (boosted wrappers leak `hx-target`/`hx-select` onto every ajax element) means a self-fetching element inside a boosted shell needs `hx-target="this" hx-select="unset"` on its own attrs. `Views` cannot fix that from the server side; it can only stop *adding* to it by never emitting a full page for a region-keyed request. |
-| **Partial vs full props subset** | Not in scope for v1. A single props type is good enough and keeps the seam simple; splitting per-view props types (formal "region props" structs) doubles the declarations for a small win. Revisit only if a page's full-page-only facts become expensive. |
-| **Streaming** | Out of scope. templ renders into an `io.Writer`; a future `Views` could stream the page shell first and regions after, but that is a different design (and interacts with SSE/OOB, not with query mapping). |
+| Concern                          | Position                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Concurrency**                  | Loaders fan out in parallel; a page is one screenful, so 3–6 loaders is the realistic count. Cancellation follows the request context. Order of writes into props is irrelevant because each loader owns distinct fields (`into()` writes).                                                                                                                                                                                                                     |
+| **Error policy**                 | Fail-fast by default (first loader error aborts the render, mapped through `httperr.MapError`). Opt-in degradation (`Optional()`) for decorative panels: a failed counter renders nothing, the page survives. Never silently zero: an error that is swallowed must be visible in the response or the log.                                                                                                                                                       |
+| **Authz**                        | Per loader, not per page. Each loader is a named query, so `query/<Name>` posture at the dispatch gate still applies, and a region's props cannot leak a fact the caller was denied. This is the main reason not to collapse into one god query.                                                                                                                                                                                                                |
+| **Caching / ETag**               | `ETagResults()` (`options_render.go:136`) already hashes rendered bytes; it composes with `Views` unchanged. A later step can derive a cache key from the declaration ("this page depends on ListTenants + CountTenantMembers"), which is what makes a per-page cache honest instead of lucky.                                                                                                                                                                  |
+| **HTMX attribute inheritance**   | Region selection must key on `htmx.Target(r)` and must not assume a fragment response is universally right: gotcha 55's class (boosted wrappers leak `hx-target`/`hx-select` onto every ajax element) means a self-fetching element inside a boosted shell needs `hx-target="this" hx-select="unset"` on its own attrs. `Views` cannot fix that from the server side; it can only stop _adding_ to it by never emitting a full page for a region-keyed request. |
+| **Partial vs full props subset** | Not in scope for v1. A single props type is good enough and keeps the seam simple; splitting per-view props types (formal "region props" structs) doubles the declarations for a small win. Revisit only if a page's full-page-only facts become expensive.                                                                                                                                                                                                     |
+| **Streaming**                    | Out of scope. templ renders into an `io.Writer`; a future `Views` could stream the page shell first and regions after, but that is a different design (and interacts with SSE/OOB, not with query mapping).                                                                                                                                                                                                                                                     |
 
 ## 8. Smallest first increment
 

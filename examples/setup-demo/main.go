@@ -11,8 +11,8 @@ package main
 
 import (
 	"context"
-	_ "embed" // //go:embed for appCSS
 	"crypto/sha256"
+	_ "embed" // //go:embed for appCSS
 	"encoding/base64"
 	"fmt"
 	"log"
@@ -24,11 +24,11 @@ import (
 
 	"github.com/larsartmann/httputil"
 
-	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
 	ds "github.com/larsartmann/cqrs-htmx/datastar/v4"
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/setup/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
+	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
 	"github.com/larsartmann/go-sse"
 )
 

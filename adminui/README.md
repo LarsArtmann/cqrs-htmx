@@ -103,7 +103,7 @@ Gate legend:
   [How auth works](#how-auth-works)). `Routes()` reports these rows with posture `role`
   under the default authorizer; a custom authorizer can re-declare them `authenticated`
   via `Config.AuthorizerPosture` (the `public`/`ungated` postures are rejected at `New`).
-  State-changing rows are marked *(write)*.
+  State-changing rows are marked _(write)_.
 
 | Method | Path                                        | Panel     | Mode         | Gate       | Purpose                                                                                            |
 | ------ | ------------------------------------------- | --------- | ------------ | ---------- | -------------------------------------------------------------------------------------------------- |
@@ -120,42 +120,42 @@ Gate legend:
 | QUERY  | /users/search                               | Users     | super-admin  | role-gated | Body-carrying search (RFC 10008 QUERY): a safe read whose criteria travel as a request body        |
 | POST   | /users/search                               | Users     | super-admin  | role-gated | The search fallback twin: byte-identical responses for clients that cannot send QUERY              |
 | GET    | /users/new                                  | Users     | super-admin  | role-gated | The create-user form                                                                               |
-| POST   | /users                                      | Users     | super-admin  | role-gated | Create a user *(write)*                                                                            |
+| POST   | /users                                      | Users     | super-admin  | role-gated | Create a user _(write)_                                                                            |
 | GET    | /users/import                               | Users     | super-admin  | role-gated | The bulk-import form                                                                               |
-| POST   | /users/import                               | Users     | super-admin  | role-gated | Bulk CSV/JSON import: create accounts from the uploaded file *(write)*                             |
+| POST   | /users/import                               | Users     | super-admin  | role-gated | Bulk CSV/JSON import: create accounts from the uploaded file _(write)_                             |
 | GET    | /users/export.csv                           | Users     | super-admin  | role-gated | Stream the whole directory as CSV (every user's public profile)                                    |
 | GET    | /users/export.json                          | Users     | super-admin  | role-gated | Stream the whole directory as JSON                                                                 |
 | GET    | /users/{id}                                 | Users     | super-admin  | role-gated | User detail: profile, credentials metadata, tenant access, per-user timeline                       |
-| POST   | /users/{id}/delete                          | Users     | super-admin  | role-gated | Delete a user *(write)*                                                                            |
-| POST   | /users/{id}/display-name                    | Users     | super-admin  | role-gated | Edit the display name *(write)*                                                                    |
-| POST   | /users/{id}/email                           | Users     | super-admin  | role-gated | Change the sign-in email *(write)*                                                                 |
-| POST   | /users/{id}/external/{provider}/unlink      | Users     | super-admin  | role-gated | Unlink an external account *(write)*                                                               |
-| POST   | /users/{id}/roles                           | Users     | super-admin  | role-gated | Grant platform roles — they decide who can reach this panel *(write)*                              |
-| POST   | /users/{id}/roles/revoke                    | Users     | super-admin  | role-gated | Revoke platform roles *(write)*                                                                    |
-| POST   | /users/{id}/credentials/{credential}/delete | Users     | super-admin  | role-gated | Remove a passkey/credential *(write)*                                                              |
-| POST   | /users/{id}/credentials/restore             | Users     | super-admin  | role-gated | Restore a passkey from uploaded backup JSON *(write)*                                              |
-| POST   | /users/{id}/resend-verification             | Users     | super-admin  | role-gated | Resend the verification email *(write)*                                                            |
-| POST   | /users/{id}/tenants                         | Users     | super-admin  | role-gated | Grant the user access to a tenant *(write)*                                                        |
-| POST   | /users/{id}/tenants/{tenant}                | Users     | super-admin  | role-gated | Change the user's role in one tenant *(write)*                                                     |
-| POST   | /users/{id}/tenants/{tenant}/delete         | Users     | super-admin  | role-gated | Revoke the user's access to one tenant *(write)*                                                   |
+| POST   | /users/{id}/delete                          | Users     | super-admin  | role-gated | Delete a user _(write)_                                                                            |
+| POST   | /users/{id}/display-name                    | Users     | super-admin  | role-gated | Edit the display name _(write)_                                                                    |
+| POST   | /users/{id}/email                           | Users     | super-admin  | role-gated | Change the sign-in email _(write)_                                                                 |
+| POST   | /users/{id}/external/{provider}/unlink      | Users     | super-admin  | role-gated | Unlink an external account _(write)_                                                               |
+| POST   | /users/{id}/roles                           | Users     | super-admin  | role-gated | Grant platform roles — they decide who can reach this panel _(write)_                              |
+| POST   | /users/{id}/roles/revoke                    | Users     | super-admin  | role-gated | Revoke platform roles _(write)_                                                                    |
+| POST   | /users/{id}/credentials/{credential}/delete | Users     | super-admin  | role-gated | Remove a passkey/credential _(write)_                                                              |
+| POST   | /users/{id}/credentials/restore             | Users     | super-admin  | role-gated | Restore a passkey from uploaded backup JSON _(write)_                                              |
+| POST   | /users/{id}/resend-verification             | Users     | super-admin  | role-gated | Resend the verification email _(write)_                                                            |
+| POST   | /users/{id}/tenants                         | Users     | super-admin  | role-gated | Grant the user access to a tenant _(write)_                                                        |
+| POST   | /users/{id}/tenants/{tenant}                | Users     | super-admin  | role-gated | Change the user's role in one tenant _(write)_                                                     |
+| POST   | /users/{id}/tenants/{tenant}/delete         | Users     | super-admin  | role-gated | Revoke the user's access to one tenant _(write)_                                                   |
 | GET    | /tenants                                    | Tenants   | super-admin  | role-gated | The tenant roster — the platform roster, with lifecycle filter chips and member counts             |
 | GET    | /tenants/new                                | Tenants   | super-admin  | role-gated | The create-tenant form                                                                             |
-| POST   | /tenants                                    | Tenants   | super-admin  | role-gated | Create a tenant *(write)*                                                                          |
+| POST   | /tenants                                    | Tenants   | super-admin  | role-gated | Create a tenant _(write)_                                                                          |
 | GET    | /tenants/{id}                               | Tenants   | super-admin  | role-gated | Tenant detail: identity, status, member roster                                                     |
 | GET    | /tenants/{id}/roster.csv                    | Tenants   | super-admin  | role-gated | Export the tenant's FULL roster as CSV                                                             |
-| POST   | /tenants/{id}/transfer                      | Tenants   | super-admin  | role-gated | Transfer ownership: grant owner to one member, demote the prior owner *(write)*                    |
-| POST   | /tenants/{id}/suspend                       | Tenants   | super-admin  | role-gated | Suspend a tenant — disables every member of it *(write)*                                           |
-| POST   | /tenants/{id}/reactivate                    | Tenants   | super-admin  | role-gated | Reverse a platform suspension *(write)*                                                            |
-| POST   | /tenants/{id}/delete                        | Tenants   | super-admin  | role-gated | Delete a tenant — destroys its history *(write)*                                                   |
-| POST   | /tenants/{id}/members                       | Tenants   | super-admin  | role-gated | Add a member from the tenant detail view *(write)*                                                 |
-| POST   | /tenants/{id}/members/{actor}/delete        | Tenants   | super-admin  | role-gated | Remove a member *(write)*                                                                          |
-| POST   | /tenants/{id}/members/{actor}               | Tenants   | super-admin  | role-gated | Change a member's role inside the tenant *(write)*                                                 |
+| POST   | /tenants/{id}/transfer                      | Tenants   | super-admin  | role-gated | Transfer ownership: grant owner to one member, demote the prior owner _(write)_                    |
+| POST   | /tenants/{id}/suspend                       | Tenants   | super-admin  | role-gated | Suspend a tenant — disables every member of it _(write)_                                           |
+| POST   | /tenants/{id}/reactivate                    | Tenants   | super-admin  | role-gated | Reverse a platform suspension _(write)_                                                            |
+| POST   | /tenants/{id}/delete                        | Tenants   | super-admin  | role-gated | Delete a tenant — destroys its history _(write)_                                                   |
+| POST   | /tenants/{id}/members                       | Tenants   | super-admin  | role-gated | Add a member from the tenant detail view _(write)_                                                 |
+| POST   | /tenants/{id}/members/{actor}/delete        | Tenants   | super-admin  | role-gated | Remove a member _(write)_                                                                          |
+| POST   | /tenants/{id}/members/{actor}               | Tenants   | super-admin  | role-gated | Change a member's role inside the tenant _(write)_                                                 |
 | GET    | /members                                    | Members   | super-admin  | role-gated | Global membership directory — every membership across every tenant                                 |
 | GET    | /members                                    | Members   | tenant-admin | role-gated | The member roster of `Config.TenantID` — tenant-internal                                           |
 | GET    | /members/roster.csv                         | Members   | tenant-admin | role-gated | Export the scoped tenant's FULL roster as CSV                                                      |
-| POST   | /members                                    | Members   | tenant-admin | role-gated | Add a member to the scoped tenant *(write)*                                                        |
-| POST   | /members/{actor}/delete                     | Members   | tenant-admin | role-gated | Remove a member *(write)*                                                                          |
-| POST   | /members/{actor}                            | Members   | tenant-admin | role-gated | Change a member's role *(write)*                                                                   |
+| POST   | /members                                    | Members   | tenant-admin | role-gated | Add a member to the scoped tenant _(write)_                                                        |
+| POST   | /members/{actor}/delete                     | Members   | tenant-admin | role-gated | Remove a member _(write)_                                                                          |
+| POST   | /members/{actor}                            | Members   | tenant-admin | role-gated | Change a member's role _(write)_                                                                   |
 | GET    | /*                                          | Fallback  | both         | role-gated | Unknown pages stay behind the gate: the guarded 404 — the 404 page itself reveals the panel exists |
 | *      | /*                                          | Fallback  | both         | public     | Any unmatched method answers 405 regardless of caller — nothing to protect                         |
 
@@ -222,7 +222,7 @@ Three surfaces reflect the same truth:
   `authztest` matrix built from the manifest never names a route this
   instance refuses.
 - The sidebar footer renders a "Read-only" notice chip instead of implying
-  the creation/deletion forms are live. (The read-only *forms* themselves
+  the creation/deletion forms are live. (The read-only _forms_ themselves
   still render — posting to one is what 405s.)
 - Nothing else changes: the default (`ReadOnly: false`) mounts the full
   surface, and existing consumers are unaffected.
@@ -237,7 +237,7 @@ panel, err := adminui.New(adminui.Config{
 ```
 
 For a review-only deployment, pair it with the auth recipes above —
-`ReadOnly` removes the write *surface*; it does not change who can *read*.
+`ReadOnly` removes the write _surface_; it does not change who can _read_.
 The demo (`examples/admin-demo`) runs fully interactive and does not set the
 knob; to try read-only there, add `ReadOnly: true` to its
 `adminui.Config{...}` literals in `main.go` (two: the super-admin panel and
@@ -371,24 +371,24 @@ GOEXPERIMENT=jsonv2 go test ./adminui/ -run XXX -bench BenchmarkUsersPageRender 
 
 ## Configuration
 
-| Field          | Purpose                                                                                                                                                                                                 | Default    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `Service`      | The backing `*usermgmt.Service`. **Required.**                                                                                                                                                          | —          |
-| `Title`        | Brand text in the sidebar / tab.                                                                                                                                                                        | `"Admin"`  |
-| `BasePath`     | URL prefix the panel is mounted under.                                                                                                                                                                  | `"/admin"` |
-| `Mode`         | `ModeSuperAdmin` or `ModeTenantAdmin`.                                                                                                                                                                  | SuperAdmin |
-| `TenantID`     | Scopes a tenant-admin panel.                                                                                                                                                                            | —          |
-| `AccentColor`  | Highlight color (CSS literal: #hex, rgb()/hsl(), or named; validated at `New`).                                                                                                                         | indigo     |
-| `Authorizer`   | Access-control function.                                                                                                                                                                                | role-based |
-| `LogoutURL`    | "Sign out" link target. Empty hides the link.                                                                                                                                                           | —          |
+| Field          | Purpose                                                                                                                                                                                                                                             | Default    |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `Service`      | The backing `*usermgmt.Service`. **Required.**                                                                                                                                                                                                      | —          |
+| `Title`        | Brand text in the sidebar / tab.                                                                                                                                                                                                                    | `"Admin"`  |
+| `BasePath`     | URL prefix the panel is mounted under.                                                                                                                                                                                                              | `"/admin"` |
+| `Mode`         | `ModeSuperAdmin` or `ModeTenantAdmin`.                                                                                                                                                                                                              | SuperAdmin |
+| `TenantID`     | Scopes a tenant-admin panel.                                                                                                                                                                                                                        | —          |
+| `AccentColor`  | Highlight color (CSS literal: #hex, rgb()/hsl(), or named; validated at `New`).                                                                                                                                                                     | indigo     |
+| `Authorizer`   | Access-control function.                                                                                                                                                                                                                            | role-based |
+| `LogoutURL`    | "Sign out" link target. Empty hides the link.                                                                                                                                                                                                       | —          |
 | `SSEURL`       | SSE endpoint for the live sync indicator AND the live-updates refresh trigger: when set, the layout carries `data-sse-url` and admin.js refreshes the stats region + visible lists on sync-client events. The panel itself opens no SSE connection. | disabled   |
-| `SSEHubStats`  | Source for two dashboard cards: live SSE subscribers + lifetime slow-consumer drops (amber when nonzero). Nil adds nothing; `setup` wires it automatically when its shared SSE/DataStar hub is enabled. | —          |
-| `ExtraNav`     | Consumer-owned sidebar entries appended after the built-ins. Hrefs render                                                                                                                               | —          |
-|                | VERBATIM (no `BasePath` prefix) — point at sibling surfaces (`/dashboard`,                                                                                                                              |            |
-|                | `https://docs.example.com`). Empty `Label` or `Href` is rejected at `New`.                                                                                                                              |            |
-| `DashboardURL` | Cross-links the sibling [dashboardui](../dashboardui) panel as an "Event                                                                                                                                | hidden     |
-|                | store" sidebar entry. Pass its mount path (usually `"/dashboard/"`). For more                                                                                                                           |            |
-|                | than one link, prefer `ExtraNav`.                                                                                                                                                                       |            |
+| `SSEHubStats`  | Source for two dashboard cards: live SSE subscribers + lifetime slow-consumer drops (amber when nonzero). Nil adds nothing; `setup` wires it automatically when its shared SSE/DataStar hub is enabled.                                             | —          |
+| `ExtraNav`     | Consumer-owned sidebar entries appended after the built-ins. Hrefs render                                                                                                                                                                           | —          |
+|                | VERBATIM (no `BasePath` prefix) — point at sibling surfaces (`/dashboard`,                                                                                                                                                                          |            |
+|                | `https://docs.example.com`). Empty `Label` or `Href` is rejected at `New`.                                                                                                                                                                          |            |
+| `DashboardURL` | Cross-links the sibling [dashboardui](../dashboardui) panel as an "Event                                                                                                                                                                            | hidden     |
+|                | store" sidebar entry. Pass its mount path (usually `"/dashboard/"`). For more                                                                                                                                                                       |            |
+|                | than one link, prefer `ExtraNav`.                                                                                                                                                                                                                   |            |
 
 ## What you get
 
@@ -458,15 +458,15 @@ GOEXPERIMENT=jsonv2 go test ./adminui/ -run XXX -bench BenchmarkUsersPageRender 
 
 ### Keyboard shortcuts
 
-| Keys            | Where                        | Action                              |
-| --------------- | ---------------------------- | ----------------------------------- |
-| `Ctrl/Cmd + K`  | anywhere                     | Open (or close) the command palette |
-| `?`             | palette input focused        | Toggle the in-palette shortcut help |
-| `/`             | list pages, not typing       | Focus the list search box           |
-| `Esc`           | in the list search           | Clear the search and re-run it      |
-| `Esc`           | palette or dialog open       | Close it                            |
-| `↑` / `↓`       | list, palette, or combobox   | Move through rows and options       |
-| `Enter`         | palette or combobox option   | Choose it                           |
+| Keys           | Where                      | Action                              |
+| -------------- | -------------------------- | ----------------------------------- |
+| `Ctrl/Cmd + K` | anywhere                   | Open (or close) the command palette |
+| `?`            | palette input focused      | Toggle the in-palette shortcut help |
+| `/`            | list pages, not typing     | Focus the list search box           |
+| `Esc`          | in the list search         | Clear the search and re-run it      |
+| `Esc`          | palette or dialog open     | Close it                            |
+| `↑` / `↓`      | list, palette, or combobox | Move through rows and options       |
+| `Enter`        | palette or combobox option | Choose it                           |
 
 ## Run the demo
 
@@ -561,9 +561,9 @@ feature the panel uses.
 
 ## Cross-linking the CQRS dashboard (DashboardURL) and the projection-health strip
 
-The admin panel answers *people and activity* questions (who is locked out,
+The admin panel answers _people and activity_ questions (who is locked out,
 who holds which roles, what happened in the audit window). Its sibling
-[dashboardui](../dashboardui/) answers *event-store* questions (journal
+[dashboardui](../dashboardui/) answers _event-store_ questions (journal
 contents, projection health, time travel). `Config.DashboardURL` cross-links
 the two so the pair is one click apart.
 
@@ -583,13 +583,13 @@ prefer `Config.ExtraNav`.
 dashboardui routes that answer the questions admins ask right after looking
 at the admin panel:
 
-| dashboardui route | What it answers |
-| --- | --- |
-| `/` (overview) | Projection-health strip: every projection's status badge, checkpoint, processed/errors/restarts counts, and lag — polled every 10 s in place, so a stuck projection is visible without a reload |
-| `/projections/{name}` | One projection in depth: checkpoint, lag, last error, DLQ link, and the reset action |
-| `/aggregates/{type}/{id}` | The full event timeline for one aggregate (the admin panel's user/tenant detail names IDs; this is where their history lives) |
-| `/events/{id}` | One event's payload and metadata |
-| `/dead-letters/{projection}/{eventID}` | A poisoned event and its replay action |
+| dashboardui route                      | What it answers                                                                                                                                                                                 |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/` (overview)                         | Projection-health strip: every projection's status badge, checkpoint, processed/errors/restarts counts, and lag — polled every 10 s in place, so a stuck projection is visible without a reload |
+| `/projections/{name}`                  | One projection in depth: checkpoint, lag, last error, DLQ link, and the reset action                                                                                                            |
+| `/aggregates/{type}/{id}`              | The full event timeline for one aggregate (the admin panel's user/tenant detail names IDs; this is where their history lives)                                                                   |
+| `/events/{id}`                         | One event's payload and metadata                                                                                                                                                                |
+| `/dead-letters/{projection}/{eventID}` | A poisoned event and its replay action                                                                                                                                                          |
 
 The projection names in those URLs are the projection `Name()` values your
 wiring registers (the admin panel's own read models register as

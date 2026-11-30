@@ -289,9 +289,15 @@ func TestMergePayloads_RoundTripJSON(t *testing.T) {
 		{"TenantRenamed",
 			&TenantRenamedPayload{SchemaVersion: CurrentSchemaVersion, DisplayName: "ACME Corp"},
 			&TenantRenamedPayload{}},
-		{"TenantMerged",
-			&TenantMergedPayload{SchemaVersion: CurrentSchemaVersion, LoserIDs: []TenantID{tenantA, tenantB}, Reason: "duplicate"},
-			&TenantMergedPayload{}},
+		{
+			"TenantMerged",
+			&TenantMergedPayload{
+				SchemaVersion: CurrentSchemaVersion,
+				LoserIDs:      []TenantID{tenantA, tenantB},
+				Reason:        "duplicate",
+			},
+			&TenantMergedPayload{},
+		},
 		{"TenantMergedInto",
 			&TenantMergedIntoPayload{SchemaVersion: CurrentSchemaVersion, SurvivorID: tenantA, Reason: "duplicate"},
 			&TenantMergedIntoPayload{}},

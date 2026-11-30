@@ -300,6 +300,55 @@ type Config struct {
 	DocsPath    string
 	DocsHandler http.Handler
 
+	// TrackingSink mounts the browser-side client tracking endpoint (the
+	// root module's [cqrshtmx.TrackHandler]) and the embedded tracker script
+	// — nil (default) mounts neither. The sink stores the validated signals
+	// (page views, foreground time, clicks on `data-track` elements,
+	// impressions); the server owns identity and time, so the endpoint runs
+	// behind the bundle's session middleware plus request enrichment and a
+	// signed-in visitor's signals carry the user, the device key and a request
+	// ID. Works in the DisableService shell too: without a service the chain
+	// is the enrichment alone (anonymous visitors are still tracked by
+	// device).
+	TrackingSink cqrshtmx.TrackingSink
+
+	// TrackPath is where the tracking endpoint mounts when TrackingSink is
+	// set (default: "/-/track"). Setting it without a sink is rejected at New.
+	TrackPath string
+
+	// TrackerScriptPath serves the embedded tracker JavaScript
+	// ([cqrshtmx.TrackerScriptHandler]) when TrackingSink is set. Default
+	// ("") = "/-/tracker.js"; "-" serves no script (you host a modified
+	// tracker yourself — [Bundle.TrackerScriptTag] then returns ""). Setting it
+	// without a sink is rejected at New.
+	TrackerScriptPath string
+
+	// SyncPullPath mounts the read half of the frontend sync protocol
+	// (ADR-0056, [cqrshtmx.SyncPullHandler]): a session-gated, cursor-based,
+	// ETag-cached pull of journal events WITH payloads. Requires
+	// [Config.SyncPullFilter] — an unfiltered pull of the identity journal
+	// would publish every payload (emails included) to any signed-in caller.
+	// "" (default) = not mounted. Rejected in the DisableService shell (its
+	// gate is the bundle session middleware).
+	SyncPullPath string
+
+	// SyncPullFilter decides, per request, whether an event is visible to the
+	// caller (fail-closed: false hides it). Required with SyncPullPath.
+	SyncPullFilter cqrshtmx.SyncPullFilter
+
+	// SyncBackendID labels the pull response so clients reset their local
+	// cache when the backend identity changes (journal restored from another
+	// source). Optional; "" omits the field.
+	SyncBackendID string
+
+	// SyncClientPath / SyncWorkerPath serve the embedded offline-sync tab
+	// client and SharedWorker scripts. Both default ("") to "/sync-client.js"
+	// and "/sync-worker.js" when SyncPullPath is set — the client derives the
+	// worker URL from its own script path, so mount them as a pair; "-" opts
+	// one out. Static files, public.
+	SyncClientPath string
+	SyncWorkerPath string
+
 	// Session configuration.
 	CookieName string        // default: "session"
 	SessionTTL time.Duration // default: 0 (use usermgmt default of 24h)

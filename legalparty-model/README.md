@@ -8,12 +8,12 @@ Event-sourced domain model for **legal parties** — the entities an invoice is 
 
 `identity-model` models **who can log in** (`User`), **machine actors** (`Bot`/`System`/`Service`), and a **tenancy boundary** (`Tenant`). None of these is the thing an invoice is addressed to: a party with a registered name, a registered address, a legal form, a jurisdiction, and tax identifiers that can enter a contract and receive a tax document.
 
-| #45 failure mode | What this module does |
-| --- | --- |
-| Role and legal form conflated into one axis | `LegalFormClass` is a five-value enum (`natural_person`, `legal_entity`, `partnership`, `public_body`, `non_profit`), never a bool; per-class rules are explicit |
-| `TenantDeleted` is a tombstone; retention and erasure pull in opposite directions | `LegalPartyClosed` is terminal and **never destructive** — no delete event exists, the profile survives for tax retention (GoBD, 10 years in DE) |
-| One `TaxID` rejects valid Steuernummern | `VATID` (prefixed EU form, full ISO 7064 Mod 11,10 checksum for DE) and `TaxNumber` (prefix-less national forms) are separate types |
-| Bots must not be billable parties | The decider rejects `ActorBot` and unattributed actors on every command; invoice-side types take `LegalPartyID`, never `UserID` |
+| #45 failure mode                                                                  | What this module does                                                                                                                                            |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Role and legal form conflated into one axis                                       | `LegalFormClass` is a five-value enum (`natural_person`, `legal_entity`, `partnership`, `public_body`, `non_profit`), never a bool; per-class rules are explicit |
+| `TenantDeleted` is a tombstone; retention and erasure pull in opposite directions | `LegalPartyClosed` is terminal and **never destructive** — no delete event exists, the profile survives for tax retention (GoBD, 10 years in DE)                 |
+| One `TaxID` rejects valid Steuernummern                                           | `VATID` (prefixed EU form, full ISO 7064 Mod 11,10 checksum for DE) and `TaxNumber` (prefix-less national forms) are separate types                              |
+| Bots must not be billable parties                                                 | The decider rejects `ActorBot` and unattributed actors on every command; invoice-side types take `LegalPartyID`, never `UserID`                                  |
 
 ## Install
 
@@ -74,14 +74,14 @@ Consumers confirm fetched facts through `DecideUpdateLegalPartyProfile` with the
 
 ## Domain surface
 
-| Concern | Symbols |
-| --- | --- |
-| Aggregate | `LegalPartyState`, `FoldLegalParty`, `LegalPartyDecider()`, `AggregateTypeLegalParty` |
-| Events | `LegalPartyOpened` / `LegalPartyProfileUpdated` / `LegalPartyClosed` (no delete exists) |
-| Commands | `OpenLegalParty` / `UpdateLegalPartyProfile` / `CloseLegalParty` (actor guard: user/system/service only) |
-| Identity | `LegalPartyID` (ULID-backed brand), `LegalFormClass`, `CountryCode` (ISO 3166-1 assigned set) |
+| Concern     | Symbols                                                                                                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aggregate   | `LegalPartyState`, `FoldLegalParty`, `LegalPartyDecider()`, `AggregateTypeLegalParty`                                                                                         |
+| Events      | `LegalPartyOpened` / `LegalPartyProfileUpdated` / `LegalPartyClosed` (no delete exists)                                                                                       |
+| Commands    | `OpenLegalParty` / `UpdateLegalPartyProfile` / `CloseLegalParty` (actor guard: user/system/service only)                                                                      |
+| Identity    | `LegalPartyID` (ULID-backed brand), `LegalFormClass`, `CountryCode` (ISO 3166-1 assigned set)                                                                                 |
 | Identifiers | `LEI` (ISO 17442 mod-97), `RegisterRef`, `VATID` (DE checksum per ISO 7064 Mod 11,10; AT/PL/NL + generic formats), `TaxNumber` (DE 10-13 digits; rejects prefixed VAT shapes) |
-| Registry | `RegistryFacts` + `LEIResolver` / `RegisterResolver` ports, `gleif.Client`, `opencorporates.Client` |
+| Registry    | `RegistryFacts` + `LEIResolver` / `RegisterResolver` ports, `gleif.Client`, `opencorporates.Client`                                                                           |
 
 ### Registry integrations
 

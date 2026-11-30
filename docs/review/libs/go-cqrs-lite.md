@@ -5,9 +5,9 @@
 
 ## Verdict at a glance
 
-| Pin(s)                | Latest (verified 2026-11-22: checkout tags + live treadmill)                                        | Prod import sites | Test import sites | Adoption                  | Score                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------------------- | ----------------- | ----------------- | ------------------------- | --------------------------------------------------------- |
-| 39 trains (see below) | **39/39 = latest, worst lag 0** (treadmill run 2026-11-22; re-derived first-hand against the checkout's tags this session) | 181 files         | 243 files         | **Used — the foundation** | **73/100 audited → 90.5 (11-15) → 90.8/100 standing**     |
+| Pin(s)                | Latest (verified 2026-11-22: checkout tags + live treadmill)                                                               | Prod import sites | Test import sites | Adoption                  | Score                                                 |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----------------- | ------------------------- | ----------------------------------------------------- |
+| 39 trains (see below) | **39/39 = latest, worst lag 0** (treadmill run 2026-11-22; re-derived first-hand against the checkout's tags this session) | 181 files         | 243 files         | **Used — the foundation** | **73/100 audited → 90.5 (11-15) → 90.8/100 standing** |
 
 ## What the library is
 
@@ -32,16 +32,16 @@ Ten graded rows were resolved by 2026-11-15 (each re-verified against source THI
 
 | Row (audit grade)                           | Resolution (wave; current receipt)                                                                                                                                                                       |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CBOR for binary payloads (missed)           | ADR-0059 — five payloads `event.WithCodec(cborEventCodec)` (2026-11-04)                                                                                                                                    |
-| Replay-seam dedup: raw map (partial)        | `dedup.Ring` at `transport/serve.go:193` (seam) / `:539` (`isReplayDuplicate`) (R3, `823fcd7e`)                                                                                                             |
-| `kv` FindByID write-through cache (partial) | upstream `kv.NewCacheForViewStore` at `usermgmt/view_cache.go:97` (kv v4.4.0; ask #113 resolved; the 182-line otter adapter is gone) (R9)                                                                   |
-| `WithSnapshotStateVersion` (partial)        | `decider.WithSnapshotStateVersion[State]("v1")` in `repositoryOptions` (`usermgmt/snapshot.go:112`) (R10)                                                                                                   |
-| systemcatalog derivation (missed)           | R2/T03, see above — derived catalogs + inventory/parity gates + served artifact                                                                                                                             |
-| commandlifecycle streams (missed)           | `ServiceConfig.CommandLifecycle` (`usermgmt/service_core.go:234`, factory `service_factory.go:268-274`) + dashboardui Command Fates panel (`handlers_command_fates.go`, `core/command_fates.go`) (R7/F1)   |
-| projectionhost DLQ memory-default (partial) | `durableDeadLetterStore` (`usermgmt/es_projection_setup.go:80`, wired `:154`) — durable DLQ by default in the SQL setups (R4)                                                                               |
-| Checkpoint batching unused (partial)        | `ProjectionHostOptions []projectionhost.HostOption` threaded setup→usermgmt (`setup/config.go:490`, `usermgmt/service_core.go:189`), `WithCheckpointEvery` documented (`setup/config.go:487`) (R8)          |
-| metaengine engine breadth (partial)         | 8 `Recommended*Deployment` presets — memory/sqlite/split/pebble/bbolt/postgres/duckdb/turso (`systemadapter/presets.go:36-165`) via `system.Standard` (ADR-0165)                                             |
-| test helpers imported nowhere (missed)      | → **partial**: `eventtest.NewFakeBus` adopted in 4 modules / 10 files (root `setup`, `dashboardui`, `e2e/server`, `examples/dashboard-demo`); `testutil`/`idtest`/`querytest` still unimported               |
+| CBOR for binary payloads (missed)           | ADR-0059 — five payloads `event.WithCodec(cborEventCodec)` (2026-11-04)                                                                                                                                  |
+| Replay-seam dedup: raw map (partial)        | `dedup.Ring` at `transport/serve.go:193` (seam) / `:539` (`isReplayDuplicate`) (R3, `823fcd7e`)                                                                                                          |
+| `kv` FindByID write-through cache (partial) | upstream `kv.NewCacheForViewStore` at `usermgmt/view_cache.go:97` (kv v4.4.0; ask #113 resolved; the 182-line otter adapter is gone) (R9)                                                                |
+| `WithSnapshotStateVersion` (partial)        | `decider.WithSnapshotStateVersion[State]("v1")` in `repositoryOptions` (`usermgmt/snapshot.go:112`) (R10)                                                                                                |
+| systemcatalog derivation (missed)           | R2/T03, see above — derived catalogs + inventory/parity gates + served artifact                                                                                                                          |
+| commandlifecycle streams (missed)           | `ServiceConfig.CommandLifecycle` (`usermgmt/service_core.go:234`, factory `service_factory.go:268-274`) + dashboardui Command Fates panel (`handlers_command_fates.go`, `core/command_fates.go`) (R7/F1) |
+| projectionhost DLQ memory-default (partial) | `durableDeadLetterStore` (`usermgmt/es_projection_setup.go:80`, wired `:154`) — durable DLQ by default in the SQL setups (R4)                                                                            |
+| Checkpoint batching unused (partial)        | `ProjectionHostOptions []projectionhost.HostOption` threaded setup→usermgmt (`setup/config.go:490`, `usermgmt/service_core.go:189`), `WithCheckpointEvery` documented (`setup/config.go:487`) (R8)       |
+| metaengine engine breadth (partial)         | 8 `Recommended*Deployment` presets — memory/sqlite/split/pebble/bbolt/postgres/duckdb/turso (`systemadapter/presets.go:36-165`) via `system.Standard` (ADR-0165)                                         |
+| test helpers imported nowhere (missed)      | → **partial**: `eventtest.NewFakeBus` adopted in 4 modules / 10 files (root `setup`, `dashboardui`, `e2e/server`, `examples/dashboard-demo`); `testutil`/`idtest`/`querytest` still unimported           |
 
 **Row flip this refresh: deriver (deep-dive row 29, N/A → 🟢 fully leveraged)** — the 2026-07-30 "purity contract" objection (`ROADMAP.md:76`) is retired by the shipped ADR-0154 wiring above (async dispatch + bounded catch-up wait); per FORMAT's non-adopter rule a citable objection that no longer holds is re-asked, and the answer is now yes. The row leaves the N/A set and enters numerator AND denominator as full.
 

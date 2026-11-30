@@ -33,14 +33,14 @@ All file:line citations verified against the working tree on 2026-11-24. Every a
 ### Ask C — Admin TOTP bypass (explicit reason + audit event)
 
 - **Sketch:** `func (s *Service) AdminDisableTOTP(ctx context.Context, adminID, userID UserID, reason string) error` — super-admin-gated, non-empty reason mandatory, dispatches the existing `NewDisableTOTPCmd` after validation, emits a new audited event (e.g. `AdminTOTPDisabled`-class action in the audit vocabulary) naming admin, target, and reason. blast-radius copy in the panel (the T01 badge language).
-- **Exists:** the disable command and event pipeline already exist — `DisableTOTP` dispatches `NewDisableTOTPCmd` (`usermgmt/totp.go:128`). The related design note's supervised enrollment-link flow (short-TTL one-time token) is the alternative self-service rescue path for the *legitimate-owner* case.
+- **Exists:** the disable command and event pipeline already exist — `DisableTOTP` dispatches `NewDisableTOTPCmd` (`usermgmt/totp.go:128`). The related design note's supervised enrollment-link flow (short-TTL one-time token) is the alternative self-service rescue path for the _legitimate-owner_ case.
 - **Missing:** the only disable path requires the USER'S OWN valid code: `DisableTOTP` (`usermgmt/totp.go:117`) calls `requireValidTOTP` (`usermgmt/totp.go:137-156`), which validates against the stored `user.TOTPSecret` (`usermgmt/totp.go:151`) — deliberately, per the doc comment: "prevent MFA stripping via session hijack". No admin actor, reason parameter, or bypass audit event exists. A new API is unavoidable; the guardrail design (who may bypass, what is audited) is the owner's call.
 
 ### Ask D — `LockoutStatus(userID)` (lockout introspection)
 
 - **Sketch:** `type LockoutStatus struct { Locked bool; LockedUntil time.Time; FailedAttempts uint; MaxAttempts uint }`; `func (s *Service) LockoutStatus(ctx context.Context, userID UserID) (LockoutStatus, error)`.
 - **Exists:** the lockout machinery is real but internal: `LockoutStore` interface is email-keyed with only `IsLocked`/`RecordFailure`/`Reset` (`identity-model/interfaces.go:106-109`); the default impl `AccountLockout` (`usermgmt/lockout.go:27-33`) is in-memory (lost on restart, per its own doc comment), with `IsLocked` (`lockout.go:65`), `RecordFailure` (`lockout.go:103`), `Reset` (`lockout.go:127`). The Service holds it privately (`usermgmt/service_core.go:40`, knob `ServiceConfig.Lockout` at `service_core.go:91`, wired `service_factory.go:160`). The aggregate state carries NO lockout fields at all (`identity-model/fold.go:13-29`, `UserState`).
-- **Missing:** everything user-facing: no Service method, no userID keying (email-keyed), no remaining-attempts/locked-until introspection, no persistence. Correction to the task brief: identity-model has a lockout *interface*, not lockout *state fields* — the state structs (`UserState`/`TenantState`, `fold.go:13/:80`) carry none. This ask is the largest design surface of the five (interface extension vs event-sourced lockout is an owner-visible choice).
+- **Missing:** everything user-facing: no Service method, no userID keying (email-keyed), no remaining-attempts/locked-until introspection, no persistence. Correction to the task brief: identity-model has a lockout _interface_, not lockout _state fields_ — the state structs (`UserState`/`TenantState`, `fold.go:13/:80`) carry none. This ask is the largest design surface of the five (interface extension vs event-sourced lockout is an owner-visible choice).
 
 ### Ask E — Bot listing (enumerate registered bots)
 
@@ -71,17 +71,17 @@ All file:line citations verified against the working tree on 2026-11-24. Every a
 ### D1 — Ship impersonation in the admin panel?
 
 **Recommendation: GO, behind an opt-in config knob.** `BeginImpersonation`/`EndImpersonation` are published since usermgmt v4.20.0 (`usermgmt/service_impersonation.go:26/:109`) with the guards already in place (non-empty reason :29, no self-impersonation :36, super-admin role check :52-65, target-exists :75, full Origin forensics :85/:98-102). D1 is a panel-surface + guardrail decision only — no API change, no D2 dependency.
-**Dismissed:** *block until new API* — false premise (the 11-14 erratum stands; verified above); *fork sessions outside usermgmt* — loses the typed `Impersonation` origin that `EndImpersonation` and any future sessions list rely on; *permanent block* — the API is already public; an opt-in panel does not expand exposure, it adds audit visibility over a capability that exists today.
+**Dismissed:** _block until new API_ — false premise (the 11-14 erratum stands; verified above); _fork sessions outside usermgmt_ — loses the typed `Impersonation` origin that `EndImpersonation` and any future sessions list rely on; _permanent block_ — the API is already public; an opt-in panel does not expand exposure, it adds audit visibility over a capability that exists today.
 
 ### D2 — May adminui require new usermgmt APIs?
 
 **Recommendation: YES — batch ALL asks into ONE tag train** (single gotcha-30 root-tag-gap dance), with the packet-corrected scope: A (thin Service surface over an existing store method), B (new store query + redaction), C (new bypass path + audit event — the guardrail-heavy one), D (largest design choice: interface extension vs event-sourced), E (export FindByOwner + read-model All), F (wire existing identity-model vocabulary — cheapest new capability), G (additive read-model query), H (audit schema + event-set widening, owner picks option (a)/(b)).
-**Dismissed:** *per-ask trains* — N release dances for one consumer family; *adminui-local workarounds* (client-side count caches, scraping the audit window) — they diverge from the published contract and silently rot; *never-new-APIs posture* — contradicts the monorepo reality: usermgmt and identity-model are this repo's own modules; the "upstream ask" is a tag train, not a cross-repo filing.
+**Dismissed:** _per-ask trains_ — N release dances for one consumer family; _adminui-local workarounds_ (client-side count caches, scraping the audit window) — they diverge from the published contract and silently rot; _never-new-APIs posture_ — contradicts the monorepo reality: usermgmt and identity-model are this repo's own modules; the "upstream ask" is a tag train, not a cross-repo filing.
 
 ### D3 — Next-wave priority?
 
 **Recommendation: sessions+impersonation first, bots second** (the 11-14 ordering stands, now with verified grounding): impersonation needs zero API (D1), session admin needs the smallest delta (A+B over an existing store), and bots carry a SECOND unanswered owner gate — the M2M owner-decisions row (TODO_LIST "M2M owner decisions", D1–D4: bot support/deprecation, scopes-vs-delegation, delegator model, audit granularity) must tick before any bot panel work per that row's own "do NOT start W1" rule.
-**Dismissed:** *bots first* — stacks two owner gates on one wave; *import-export depth first* — no gate, but lowest security value against the locked-out-user emergency T01 targets; *hardening-only wave* — the no-decision slice of hardening is already T01's honest auth-state surface, so a hardening-only wave duplicates shipped scope.
+**Dismissed:** _bots first_ — stacks two owner gates on one wave; _import-export depth first_ — no gate, but lowest security value against the locked-out-user emergency T01 targets; _hardening-only wave_ — the no-decision slice of hardening is already T01's honest auth-state surface, so a hardening-only wave duplicates shipped scope.
 
 ## 4. Boundaries
 

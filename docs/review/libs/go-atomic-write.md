@@ -5,8 +5,8 @@
 
 ## Verdict
 
-| Direct usage       | Transitive                                                                                                              | Latest                       | Verdict                   |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------- |
+| Direct usage       | Transitive                                                                                                                       | Latest                       | Verdict                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------- |
 | **0 import sites** | yes — indirect via `samber-do-auditlog` in 4 go.mods: auditlog, integration_test, samber-do-demo, e2e/server (all `// indirect`) | v0.6.2 (verified 2026-11-22) | **Correctly not adopted** |
 
 ## What it is

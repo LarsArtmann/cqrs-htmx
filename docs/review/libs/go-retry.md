@@ -5,8 +5,8 @@
 
 ## Verdict
 
-| Direct usage       | Transitive                                                                                                 | Latest                       | Verdict                            |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------- |
+| Direct usage       | Transitive                                                                                                                          | Latest                       | Verdict                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------- |
 | **0 import sites** | yes — via `go-cqrs-lite/middleware` (`CommandRetry`/`DefaultRetryConfig` recipes; direct v0.9.0 pin there, middleware/v4/go.mod:18) | v0.9.0 (verified 2026-11-22) | **Correctly not adopted directly** |
 
 ## What it is

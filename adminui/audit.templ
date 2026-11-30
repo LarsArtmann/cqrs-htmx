@@ -87,12 +87,12 @@ templ auditFilterBar(p pageData, d auditView) {
 			hx-swap="innerHTML"
 			hx-push-url="true"
 		>
-			<input type="hidden" name="q" value={ d.Search }>
-			<input type="hidden" id="audit-actor-hidden" name="actor" value={ d.Actor }>
+			<input type="hidden" name="q" value={ d.Search }/>
+			<input type="hidden" id="audit-actor-hidden" name="actor" value={ d.Actor }/>
 			<label for="audit-date-from" class="text-xs font-medium text-gray-600">From</label>
-			<input type="date" id="audit-date-from" name="from" value={ d.From } class={ auditDateInputClass() }>
+			<input type="date" id="audit-date-from" name="from" value={ d.From } class={ auditDateInputClass() }/>
 			<label for="audit-date-to" class="text-xs font-medium text-gray-600">To</label>
-			<input type="date" id="audit-date-to" name="to" value={ d.To } class={ auditDateInputClass() }>
+			<input type="date" id="audit-date-to" name="to" value={ d.To } class={ auditDateInputClass() }/>
 			@display.Button(display.ButtonProps{
 				Text:    "Apply dates",
 				Type:    display.ButtonHTMLSubmit,
@@ -199,9 +199,11 @@ templ auditRows(p pageData, d auditView) {
 				}
 				{{ change, hasChange := auditChangeFor(e) }}
 				if hasChange {
-					<span class="ml-2">@auditDiff(change)</span>
+					<span class="ml-2">@auditDiff(change)
+</span>
 				} else if auditChangeApplies(e.Action) {
-					<span class="ml-2">@auditChangeNote()</span>
+					<span class="ml-2">@auditChangeNote()
+</span>
 				}
 			</td>
 			<td class="px-4 py-2">
@@ -249,9 +251,11 @@ templ userActivityFragment(p pageData, d userActivityPage) {
 				@badge(auditLabel(e.Action), auditActionBadge(e.Action))
 				{{ change, hasChange := auditChangeFor(e) }}
 				if hasChange {
-					<span class="ml-2">@auditDiff(change)</span>
+					<span class="ml-2">@auditDiff(change)
+</span>
 				} else if auditChangeApplies(e.Action) {
-					<span class="ml-2">@auditChangeNote()</span>
+					<span class="ml-2">@auditChangeNote()
+</span>
 				}
 			</td>
 			<td class="px-4 py-2">

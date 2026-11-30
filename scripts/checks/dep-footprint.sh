@@ -44,7 +44,7 @@ find "$REPO_ROOT" -name go.mod \
   -not -path '*/.git/*' | sort | while read -r gomod; do
   dir="$(dirname "$gomod")"
   label="${dir#"$REPO_ROOT"/}"
-  [[ "$label" == "$dir" ]] && label="."
+  [[ $label == "$dir" ]] && label="."
 
   json="$(cd "$dir" && GOWORK=off go mod edit -json 2>/dev/null)" || {
     echo "dep-footprint: go mod edit -json failed in $label" >&2
@@ -53,7 +53,7 @@ find "$REPO_ROOT" -name go.mod \
   direct="$(printf '%s' "$json" | jq '[.Require[]? | select(.Indirect != true)] | length')"
   gover="$(printf '%s' "$json" | jq -r '.Go // "n/a"')"
   closure="$(cd "$dir" && GOWORK=off go list -m all 2>/dev/null | wc -l | tr -d ' ')"
-  if [[ "$closure" -eq 0 ]]; then
+  if [[ $closure -eq 0 ]]; then
     closure="n/a"
     reason="$(cd "$dir" && GOWORK=off go list -m all 2>&1 >/dev/null | head -1)"
     echo "dep-footprint: closure unresolvable for $label: ${reason:-go list -m all failed}" >&2

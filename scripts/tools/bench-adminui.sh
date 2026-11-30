@@ -52,7 +52,10 @@ bench_args=(
 if [ "${1:-}" = "--save-baseline" ]; then
   out="${2:-$baseline}"
   echo "== bench-adminui: pinning baseline to $out ($count x $benchtime) =="
-  { echo "load1: $load1"; (cd adminui && go test "${bench_args[@]}" .); } | tee "$out"
+  {
+    echo "load1: $load1"
+    (cd adminui && go test "${bench_args[@]}" .)
+  } | tee "$out"
   echo "Saved $out — commit it in the same change as any bench-path edit."
   exit 0
 fi

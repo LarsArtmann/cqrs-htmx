@@ -608,8 +608,8 @@ package importing the system packages).
 
 Three unauthenticated endpoints for load balancers and Kubernetes probes:
 
-| Endpoint      | Purpose         | 200 Response                                                 | 503 Response                                |
-| ------------- | --------------- | ------------------------------------------------------------ | ------------------------------------------- |
+| Endpoint    | Purpose         | 200 Response                                                 | 503 Response                                |
+| ----------- | --------------- | ------------------------------------------------------------ | ------------------------------------------- |
 | `/healthz`  | Liveness probe  | `{"status":"ok"}`                                            | `{"status":"shutting_down"}`                |
 | `/readyz`   | Readiness probe | `{"status":"ready","ready":true}`                            | `{"status":"no_data_source","ready":false}` |
 | `/versionz` | Build metadata  | Module, version, Go version, VCS stamp, capabilities, config | —                                           |

@@ -34,19 +34,19 @@ the request context, so the API route carries its own `requireSession` gate
 Every boot seeds the same deterministic cast (in-memory state, fixed IDs via
 `SyntheticUserID("seed-"+email)`), so screenshots and e2e runs stay stable:
 
-| Who | State it demos |
-| --- | --- |
-| `admin@demo.dev` | super admin — auto sign-in at the root URL (`/dev-login`) |
-| `alice@acme.dev` | acme owner — `/dev-login-tenant` signs into the tenant-admin panel |
-| `bob@acme.dev` | acme admin (role changed from user by the seed) |
-| `carol@other.dev` | globex user (role changed from viewer by the seed) |
-| `erin@acme.dev` | fully equipped: seeded passkey fixture + TOTP MFA enabled, plus a real login-audit trail (one rejected verify, then a success) |
-| `mallory@acme.dev` | registered with no sign-in method — the panel's can't-sign-in edge state |
-| `teamNN@acme.dev` ×60 | pagination filler past one 50-row page |
-| bots `demo-ci-bot`, `demo-deploy-bot` | machine actors (scope-less and `users:read`+`tenants:read`) |
-| tenants `acme`, `globex`, `initech` | healthy tenants for the panel lists |
-| tenant `suspendo` | suspended with a reason — the Suspended chip/badge |
-| tenant `vanisho` | deleted — the `TenantDeleted` event is journalled; the pinned in-memory read model drops the row, so it demos the delete path, not a visible tombstone |
+| Who                                   | State it demos                                                                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `admin@demo.dev`                      | super admin — auto sign-in at the root URL (`/dev-login`)                                                                                              |
+| `alice@acme.dev`                      | acme owner — `/dev-login-tenant` signs into the tenant-admin panel                                                                                     |
+| `bob@acme.dev`                        | acme admin (role changed from user by the seed)                                                                                                        |
+| `carol@other.dev`                     | globex user (role changed from viewer by the seed)                                                                                                     |
+| `erin@acme.dev`                       | fully equipped: seeded passkey fixture + TOTP MFA enabled, plus a real login-audit trail (one rejected verify, then a success)                         |
+| `mallory@acme.dev`                    | registered with no sign-in method — the panel's can't-sign-in edge state                                                                               |
+| `teamNN@acme.dev` ×60                 | pagination filler past one 50-row page                                                                                                                 |
+| bots `demo-ci-bot`, `demo-deploy-bot` | machine actors (scope-less and `users:read`+`tenants:read`)                                                                                            |
+| tenants `acme`, `globex`, `initech`   | healthy tenants for the panel lists                                                                                                                    |
+| tenant `suspendo`                     | suspended with a reason — the Suspended chip/badge                                                                                                     |
+| tenant `vanisho`                      | deleted — the `TenantDeleted` event is journalled; the pinned in-memory read model drops the row, so it demos the delete path, not a visible tombstone |
 
 Startup output prints each bot's API token once (`SHOWN ONCE` note): the
 service stores only an HMAC hash (bot registration needs the demo's

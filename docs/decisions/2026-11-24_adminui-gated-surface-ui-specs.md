@@ -31,10 +31,10 @@
 
 ### 1.2 Routes (routeSpec rows)
 
-| Method | Pattern | Panel | Mode | Write | `why` |
-| --- | --- | --- | --- | --- | --- |
-| POST | `/users/{id}/impersonate` | Users | SuperAdmin | yes | "start an impersonation session; super_admin is a Service guard, the route is super-admin panel only" |
-| POST | `/impersonation/exit` | Users | SuperAdmin | yes | "end the admin's impersonation session; the original session is untouched" |
+| Method | Pattern                   | Panel | Mode       | Write | `why`                                                                                                 |
+| ------ | ------------------------- | ----- | ---------- | ----- | ----------------------------------------------------------------------------------------------------- |
+| POST   | `/users/{id}/impersonate` | Users | SuperAdmin | yes   | "start an impersonation session; super_admin is a Service guard, the route is super-admin panel only" |
+| POST   | `/impersonation/exit`     | Users | SuperAdmin | yes   | "end the admin's impersonation session; the original session is untouched"                            |
 
 Both are full-navigation POSTs (see §0). Manifest golden updated in the same commit.
 
@@ -78,21 +78,24 @@ Rendered by `Layout` as the FIRST element inside the content shell, above `PageH
 ### 1.5 Interaction contract
 
 **States**
-1. *Opt-in off* → no card, no banner, no routes. Nothing.
-2. *Super-admin, target detail* → card renders; reason empty; button enabled (server re-checks).
-3. *Impersonation active* → banner on every page; user menu carries the exit item; the impersonated session behaves as the target user everywhere else in the panel (the panel is mode-scoped super-admin, but the SESSION is the target's — writes dispatch as the target; that is the point and the risk the banner names).
-4. *Exited* → full-navigation redirect back to the originating user detail page + toast `ok` "Impersonation ended".
+
+1. _Opt-in off_ → no card, no banner, no routes. Nothing.
+2. _Super-admin, target detail_ → card renders; reason empty; button enabled (server re-checks).
+3. _Impersonation active_ → banner on every page; user menu carries the exit item; the impersonated session behaves as the target user everywhere else in the panel (the panel is mode-scoped super-admin, but the SESSION is the target's — writes dispatch as the target; that is the point and the risk the banner names).
+4. _Exited_ → full-navigation redirect back to the originating user detail page + toast `ok` "Impersonation ended".
 
 **Refusals (each an honest toast or error page, never a silent noop)**
-- *Self-impersonation* (raced past the hidden card): Service rejection `usermgmt.impersonation.self_impersonation` → toast `err` "You cannot impersonate yourself."
-- *Empty reason*: client `required` on the field; Service rejection `usermgmt.impersonation.reason_required` → toast `err` "An audit reason is required to impersonate."
-- *Insufficient privileges*: route posture answers first (super-admin panel only); Service guard `usermgmt.impersonation.insufficient_privileges` is the backstop.
-- *Target gone*: `usermgmt.impersonation.target_not_found` → the standard "User not found" error page (`writeErrorPage`, `handler_users.go` pattern).
-- *Exit with no impersonation session* (double-exit, expired session): Service rejection `usermgmt.impersonation.not_impersonation` → toast `warn` "No active impersonation session — you are signed in as yourself." and redirect to the dashboard. `EndImpersonation` deletes ONLY impersonation-origin sessions and journals the end with cause `SessionEndImpersonationEnded` (`usermgmt/service_impersonation.go:109-130`) — the admin's original session is untouched, so no re-login ever happens.
+
+- _Self-impersonation_ (raced past the hidden card): Service rejection `usermgmt.impersonation.self_impersonation` → toast `err` "You cannot impersonate yourself."
+- _Empty reason_: client `required` on the field; Service rejection `usermgmt.impersonation.reason_required` → toast `err` "An audit reason is required to impersonate."
+- _Insufficient privileges_: route posture answers first (super-admin panel only); Service guard `usermgmt.impersonation.insufficient_privileges` is the backstop.
+- _Target gone_: `usermgmt.impersonation.target_not_found` → the standard "User not found" error page (`writeErrorPage`, `handler_users.go` pattern).
+- _Exit with no impersonation session_ (double-exit, expired session): Service rejection `usermgmt.impersonation.not_impersonation` → toast `warn` "No active impersonation session — you are signed in as yourself." and redirect to the dashboard. `EndImpersonation` deletes ONLY impersonation-origin sessions and journals the end with cause `SessionEndImpersonationEnded` (`usermgmt/service_impersonation.go:109-130`) — the admin's original session is untouched, so no re-login ever happens.
 
 **Empty states:** none needed — every state above is either a card, a banner, or an absence.
 
 **Audit chip (the plan's item 75 "privilege audit chip")**
+
 - Add two entries to `auditLabels` (`adminui/audit_labels.go`): `impersonation_begun` → "Impersonation started", `impersonation_ended` → "Impersonation ended". Both already flow into the audit log (impersonation is a session/auth event class; the audited set is `allUserEventTypes + allAuthEventTypes`, packet §2 ask H). Neither is in the label map today — the chip is raw-action fallback text until this lands.
 - Chip rendering in the user-detail timeline and audit table: dotless `badge()` (an action, not a state), label + `· by <admin email> · "<reason>"`. Tone via `auditActionBadge`: falls through to `BadgePrimary` (accent) — correct, these are mutations, and they must NOT read as errors.
 
@@ -105,13 +108,13 @@ Rendered by `Layout` as the FIRST element inside the content shell, above `PageH
 
 ### 1.7 Data needs
 
-| Need | Source | Gate |
-| --- | --- | --- |
-| Start impersonation | `BeginImpersonation(ctx, callerID, targetID, reason) (*Session, error)` — published v4.20.0, guards verified (packet §3 D1) | `gated: needs D1 tick + opt-in knob` (no API ask) |
-| End impersonation | `EndImpersonation(ctx, token) error` — published; impersonation-origin-only, cause journaled | `gated: needs D1 tick + opt-in knob` |
-| Banner/session awareness | panel-side: the session middleware type-asserts `session.Origin.(Impersonation)` (same pattern as `usermgmt/service_impersonation.go:115`) and feeds `pageData` an `Impersonation` struct (target email, admin email, reason) | `gated: needs D1 tick` — panel work only |
-| Audit chip labels | `AuditLog` entries `impersonation_begun`/`impersonation_ended` already captured; two `auditLabels` rows are panel-side | `gated: needs D1 tick` |
-| Sessions-list origin disclosure | ask B's `SessionView` origin kind + impersonation actor (Spec 3 consumes the same field) | `gated: needs ask B` — Spec 1 renders without it; the sessions card adds the disclosure row when B lands |
+| Need                            | Source                                                                                                                                                                                                                        | Gate                                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Start impersonation             | `BeginImpersonation(ctx, callerID, targetID, reason) (*Session, error)` — published v4.20.0, guards verified (packet §3 D1)                                                                                                   | `gated: needs D1 tick + opt-in knob` (no API ask)                                                        |
+| End impersonation               | `EndImpersonation(ctx, token) error` — published; impersonation-origin-only, cause journaled                                                                                                                                  | `gated: needs D1 tick + opt-in knob`                                                                     |
+| Banner/session awareness        | panel-side: the session middleware type-asserts `session.Origin.(Impersonation)` (same pattern as `usermgmt/service_impersonation.go:115`) and feeds `pageData` an `Impersonation` struct (target email, admin email, reason) | `gated: needs D1 tick` — panel work only                                                                 |
+| Audit chip labels               | `AuditLog` entries `impersonation_begun`/`impersonation_ended` already captured; two `auditLabels` rows are panel-side                                                                                                        | `gated: needs D1 tick`                                                                                   |
+| Sessions-list origin disclosure | ask B's `SessionView` origin kind + impersonation actor (Spec 3 consumes the same field)                                                                                                                                      | `gated: needs ask B` — Spec 1 renders without it; the sessions card adds the disclosure row when B lands |
 
 ### 1.8 Build order (what lands first on D1 tick)
 
@@ -132,12 +135,12 @@ New const `panelBots = "Bots"`, sidebar nav item (super-admin mode only — bots
 
 ### 2.2 Routes (routeSpec rows)
 
-| Method | Pattern | Panel | Mode | Write | `why` |
-| --- | --- | --- | --- | --- | --- |
-| GET | `/bots` | Bots | SuperAdmin | no | "enumerate registered bots; the Service cannot list bots until ask E" |
-| POST | `/bots` | Bots | SuperAdmin | yes | "register a bot and reveal its one-time API token (published RegisterBot)" |
-| POST | `/bots/{id}/rotate` | Bots | SuperAdmin | yes | "rotate a bot token by composing published RegisterBot + DeleteBot; no RotateBot API exists" |
-| POST | `/bots/{id}/delete` | Bots | SuperAdmin | yes | "permanently delete a bot; every caller with its token is refused immediately" |
+| Method | Pattern             | Panel | Mode       | Write | `why`                                                                                        |
+| ------ | ------------------- | ----- | ---------- | ----- | -------------------------------------------------------------------------------------------- |
+| GET    | `/bots`             | Bots  | SuperAdmin | no    | "enumerate registered bots; the Service cannot list bots until ask E"                        |
+| POST   | `/bots`             | Bots  | SuperAdmin | yes   | "register a bot and reveal its one-time API token (published RegisterBot)"                   |
+| POST   | `/bots/{id}/rotate` | Bots  | SuperAdmin | yes   | "rotate a bot token by composing published RegisterBot + DeleteBot; no RotateBot API exists" |
+| POST   | `/bots/{id}/delete` | Bots  | SuperAdmin | yes   | "permanently delete a bot; every caller with its token is refused immediately"               |
 
 `GET /bots` renders ONLY when ask E has landed (it has no data source otherwise); the three writes are published-API and land with the wave. If the owner grants the wave but not ask E, the panel ships the register/delete capability with a stub list card that says so honestly (state 1 below) — never a fake table.
 
@@ -198,21 +201,24 @@ Register is a dedicated page (`GET /bots/new` implied by the Register CTA — ad
 ### 2.5 Interaction contract
 
 **States**
-1. *Wave not granted / ask E missing* → `/bots` renders a `display.Card` with honest copy: "Bot listing needs usermgmt API ask E (bot enumeration) — the panel cannot show registered bots yet. Registration and deletion work once the M2M owner decisions row ticks." Register/delete CTAs render per the M2M row, not per ask E.
-2. *Pepper not configured*: `RegisterBot` rejects with `usermgmt.bot.pepper_not_configured` (`service_bot.go:36-40`) — the panel probes `ServiceConfig.TokenPepper` presence like T01 probes WebAuthn/OAuth2, and when absent hides the Register CTA and renders: "Token signing is not configured on this deployment (TokenPepper). Bots cannot be registered here." Dead surface never renders.
-3. *List populated* → table as wireframed; Rotate/Delete per row.
-4. *Reveal pending* → the one-time card; all other navigation loses the token (disclosed on the card).
+
+1. _Wave not granted / ask E missing_ → `/bots` renders a `display.Card` with honest copy: "Bot listing needs usermgmt API ask E (bot enumeration) — the panel cannot show registered bots yet. Registration and deletion work once the M2M owner decisions row ticks." Register/delete CTAs render per the M2M row, not per ask E.
+2. _Pepper not configured_: `RegisterBot` rejects with `usermgmt.bot.pepper_not_configured` (`service_bot.go:36-40`) — the panel probes `ServiceConfig.TokenPepper` presence like T01 probes WebAuthn/OAuth2, and when absent hides the Register CTA and renders: "Token signing is not configured on this deployment (TokenPepper). Bots cannot be registered here." Dead surface never renders.
+3. _List populated_ → table as wireframed; Rotate/Delete per row.
+4. _Reveal pending_ → the one-time card; all other navigation loses the token (disclosed on the card).
 
 **Refusals**
+
 - Missing name / owner: client `required` + Service rejections `usermgmt.bot.name_required` / `usermgmt.bot.id_required` → toast `err`.
 - Registration refused by decider (duplicate identity etc.): `writeActionError` toast with the Service message.
 - Pepper unconfigured: see state 2 — pre-empted, plus the toast if raced.
 
 **Confirms (the escalation language names blast radius)**
-- *Rotate token*: "Rotate the token for **ci-deployer**? This registers a replacement token and deletes this bot. Every caller using the current token stops working the moment the old bot is deleted — there is no grace period. Move consumers to the new token before confirming." Title: "Rotate bot token".
-- *Delete*: "Delete bot **ci-deployer**? It has N scopes and its token authenticates its callers today. Every caller is refused IMMEDIATELY and the bot cannot be restored." Title: "Delete bot". This is the escalation confirm required by the task: name, scope count, owner, immediate-effect sentence.
-- *Honest rotate framing*: **no RotateBot API exists and none is sketched in the packet** — the rotate flow is a composition of published `RegisterBot` (new bot + fresh token) → reveal card → `DeleteBot` (old bot). The confirm copy above says exactly that in user terms. A scoped rotate with token history would be a NEW upstream ask; it is out of scope here and must not be implied by the UI.
-- *Audit honesty on delete*: bot lifecycle events are NOT in the panel audit vocabulary today — the audited set is `allUserEventTypes + allAuthEventTypes` (packet §2 ask H evidence), and bots are named in neither ask H option. The delete confirmation carries one disclosure line: "Bot lifecycle events are not in the audit log yet." The reason travels on the `DeleteBot` command only.
+
+- _Rotate token_: "Rotate the token for **ci-deployer**? This registers a replacement token and deletes this bot. Every caller using the current token stops working the moment the old bot is deleted — there is no grace period. Move consumers to the new token before confirming." Title: "Rotate bot token".
+- _Delete_: "Delete bot **ci-deployer**? It has N scopes and its token authenticates its callers today. Every caller is refused IMMEDIATELY and the bot cannot be restored." Title: "Delete bot". This is the escalation confirm required by the task: name, scope count, owner, immediate-effect sentence.
+- _Honest rotate framing_: **no RotateBot API exists and none is sketched in the packet** — the rotate flow is a composition of published `RegisterBot` (new bot + fresh token) → reveal card → `DeleteBot` (old bot). The confirm copy above says exactly that in user terms. A scoped rotate with token history would be a NEW upstream ask; it is out of scope here and must not be implied by the UI.
+- _Audit honesty on delete_: bot lifecycle events are NOT in the panel audit vocabulary today — the audited set is `allUserEventTypes + allAuthEventTypes` (packet §2 ask H evidence), and bots are named in neither ask H option. The delete confirmation carries one disclosure line: "Bot lifecycle events are not in the audit log yet." The reason travels on the `DeleteBot` command only.
 
 **Empty states:** zero bots → `empty()` as wireframed; ask-E-missing → state 1 card.
 
@@ -226,13 +232,13 @@ Register is a dedicated page (`GET /bots/new` implied by the Register CTA — ad
 
 ### 2.7 Data needs
 
-| Need | Source | Gate |
-| --- | --- | --- |
-| Bot list | packet ask E sketch: `Bots(ctx) ([]*Bot, error)` (optionally `BotsForOwner`); scope the ask as "export `FindByOwner` + add read-model `All`" per the packet's partial-coverage note | `gated: needs ask E` (+ D2/D3 + M2M row for the wave) |
-| Register | `RegisterBot(ctx, RegisterBotRequest) (*RegisterBotResult, error)` — published; requires `ServiceConfig.TokenPepper` | published — wave-gated: `needs D2 + D3 + M2M row` |
-| Delete | `DeleteBot(ctx, botID, reason) error` — published | published — wave-gated: `needs D2 + D3 + M2M row` |
-| Rotate | composed Register + Delete (§2.5); NOT a packet ask | published — wave-gated, same as above |
-| Audit visibility for bots | not covered by ask H option (a)/(b) as sketched | out of scope — disclose honestly in copy |
+| Need                      | Source                                                                                                                                                                              | Gate                                                  |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Bot list                  | packet ask E sketch: `Bots(ctx) ([]*Bot, error)` (optionally `BotsForOwner`); scope the ask as "export `FindByOwner` + add read-model `All`" per the packet's partial-coverage note | `gated: needs ask E` (+ D2/D3 + M2M row for the wave) |
+| Register                  | `RegisterBot(ctx, RegisterBotRequest) (*RegisterBotResult, error)` — published; requires `ServiceConfig.TokenPepper`                                                                | published — wave-gated: `needs D2 + D3 + M2M row`     |
+| Delete                    | `DeleteBot(ctx, botID, reason) error` — published                                                                                                                                   | published — wave-gated: `needs D2 + D3 + M2M row`     |
+| Rotate                    | composed Register + Delete (§2.5); NOT a packet ask                                                                                                                                 | published — wave-gated, same as above                 |
+| Audit visibility for bots | not covered by ask H option (a)/(b) as sketched                                                                                                                                     | out of scope — disclose honestly in copy              |
 
 ### 2.8 Build order (what lands first on the gates opening)
 
@@ -250,12 +256,12 @@ Register is a dedicated page (`GET /bots/new` implied by the Register CTA — ad
 
 ### 3.1 Routes (routeSpec rows)
 
-| Method | Pattern | Panel | Mode | Write | `why` |
-| --- | --- | --- | --- | --- | --- |
-| GET | `/users/{id}/sessions` | Users | SuperAdmin | no | "enumerate a user's sessions for the detail card; no enumeration exists until ask B" |
-| POST | `/users/{id}/sessions/revoke-all` | Users | SuperAdmin | yes | "sign the user out everywhere; thin surface over the published DeleteByUserID store path (ask A)" |
-| POST | `/users/{id}/sessions/revoke` | Users | SuperAdmin | yes | "revoke ONE session by token prefix; needs a single-session Service method not sketched in the packet — raise alongside ask A" |
-| POST | `/users/{id}/totp/disable` | Users | SuperAdmin | yes | "admin TOTP bypass with mandatory reason + audit event (ask C)" |
+| Method | Pattern                           | Panel | Mode       | Write | `why`                                                                                                                          |
+| ------ | --------------------------------- | ----- | ---------- | ----- | ------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/users/{id}/sessions`            | Users | SuperAdmin | no    | "enumerate a user's sessions for the detail card; no enumeration exists until ask B"                                           |
+| POST   | `/users/{id}/sessions/revoke-all` | Users | SuperAdmin | yes   | "sign the user out everywhere; thin surface over the published DeleteByUserID store path (ask A)"                              |
+| POST   | `/users/{id}/sessions/revoke`     | Users | SuperAdmin | yes   | "revoke ONE session by token prefix; needs a single-session Service method not sketched in the packet — raise alongside ask A" |
+| POST   | `/users/{id}/totp/disable`        | Users | SuperAdmin | yes   | "admin TOTP bypass with mandatory reason + audit event (ask C)"                                                                |
 
 Lockout badge adds NO route — ask D is a read (`LockoutStatus`) consumed while rendering `userDetail`. The GET sessions route may instead be an embedded render-time call like other cards; the route exists so the card can refresh as a targeted partial (`hx-get`) without reloading the page — same pattern as `/partials/stats`.
 
@@ -346,14 +352,14 @@ Consistent with T01's honest auth-state surface: same amber banner family as "Ca
 
 ### 3.6 Data needs
 
-| Need | Source | Gate |
-| --- | --- | --- |
-| Session rows | packet ask B sketch: `SessionsForUser(ctx, userID) ([]SessionView, error)` — prefix, created/expires, origin kind + impersonation actor; new store query + redaction rule | `gated: needs ask B` |
-| Revoke-all | packet ask A sketch: `RevokeAllSessions(ctx, adminID, userID, reason)` — thin Service surface over the published, journaled `DeleteByUserID` | `gated: needs ask A` |
-| Revoke-one | NOT sketched in the packet — raise as ask-A extension during filing | `gated: needs ask A extension` (button hidden until then) |
-| TOTP bypass | packet ask C sketch: `AdminDisableTOTP(ctx, adminID, userID, reason)` + audited event; new API unavoidable (only self-code path today) | `gated: needs ask C` |
-| Lockout badge | packet ask D sketch: `LockoutStatus` — the largest design surface (interface extension vs event-sourced is the owner's call) | `gated: needs ask D` |
-| Audit labels | `session_ended` exists today; `admin_totp_disabled`-class label lands with ask C's vocabulary | panel-side, with ask C |
+| Need          | Source                                                                                                                                                                    | Gate                                                      |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Session rows  | packet ask B sketch: `SessionsForUser(ctx, userID) ([]SessionView, error)` — prefix, created/expires, origin kind + impersonation actor; new store query + redaction rule | `gated: needs ask B`                                      |
+| Revoke-all    | packet ask A sketch: `RevokeAllSessions(ctx, adminID, userID, reason)` — thin Service surface over the published, journaled `DeleteByUserID`                              | `gated: needs ask A`                                      |
+| Revoke-one    | NOT sketched in the packet — raise as ask-A extension during filing                                                                                                       | `gated: needs ask A extension` (button hidden until then) |
+| TOTP bypass   | packet ask C sketch: `AdminDisableTOTP(ctx, adminID, userID, reason)` + audited event; new API unavoidable (only self-code path today)                                    | `gated: needs ask C`                                      |
+| Lockout badge | packet ask D sketch: `LockoutStatus` — the largest design surface (interface extension vs event-sourced is the owner's call)                                              | `gated: needs ask D`                                      |
+| Audit labels  | `session_ended` exists today; `admin_totp_disabled`-class label lands with ask C's vocabulary                                                                             | panel-side, with ask C                                    |
 
 ### 3.7 Build order
 
@@ -370,9 +376,9 @@ Consistent with T01's honest auth-state surface: same amber banner family as "Ca
 
 ### 4.1 Routes (routeSpec rows)
 
-| Method | Pattern | Panel | Mode | Write | `why` |
-| --- | --- | --- | --- | --- | --- |
-| POST | `/tenants/{id}/rename` | Tenants | SuperAdmin | yes | "tenant display-name change; wires the existing identity-model RenameTenant vocabulary (ask F) — three glue points are the whole ask" |
+| Method | Pattern                | Panel   | Mode       | Write | `why`                                                                                                                                 |
+| ------ | ---------------------- | ------- | ---------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/tenants/{id}/rename` | Tenants | SuperAdmin | yes   | "tenant display-name change; wires the existing identity-model RenameTenant vocabulary (ask F) — three glue points are the whole ask" |
 
 Batched counts and attribution add NO write route: counts replace the handler's count source; attribution is read-side (filter parameter + a read card).
 
@@ -415,11 +421,13 @@ Wireframe — inline form inside the tenant-detail "Details" card (the `profileE
 The packet leaves option (a) widen `AuditEntry` with `TenantID` + `EntriesForTenant` vs option (b) widen the audited event set as the owner's call. The UI consequences differ materially, so both are speced:
 
 **Option (a) — tenant-filterable audit (the fuller surface):**
+
 - Tenant detail gains an "Activity" card above the members card: `display.Table` reusing the audit page's exact row rendering (`auditLabel` + `auditActionBadge` + `RelativeTime`), fed by `EntriesForTenant(tenantID, limit)`. Empty state: `empty("audit", "No audited activity for this tenant", "Tenant-attributed entries appear here once members or lifecycle actions are audited.", "", "")` — the honest dash, never a fabricated window.
 - The global audit page gains a tenant filter chip row beside the existing search (the tenants page lifecycle-chip pattern, `tenants.templ:60-70`): chips render the tenants present in the current window, `?tenant=<id>` is a shareable URL state like the audit search today.
 - Membership entries become attributable: today they aggregate on membership streams with only an implicit tenant (packet ask H) — option (a)'s `TenantID` makes "show this tenant's membership changes" a real filter, which is the T104 unblocking the packet names.
 
 **Option (b) — event-set widening only:**
+
 - Tenant lifecycle actions (`CreateTenant`/`SuspendTenant`/`DeleteTenant`/`RenameTenant`) appear in the GLOBAL audit with the tenant named in `Detail`; `auditLabels` grows the matching rows ("Tenant created", …) and `auditActionBadge` maps destructive tenant actions (`TenantDeleted`) to `BadgeError`.
 - **The tenant-detail Activity card does NOT land under (b) alone.** There is no `TenantID` field, so a per-tenant view would be a Detail-text scrape — the packet records that exact shortcut (T104) as "unimplementable … reverted rather than shipped as a dead-end link". Spec honors the precedent: (b) without (a) means global rows only, no tenant card, no tenant chip.
 - Owner may grant both (a)+(b): lifecycle rows then ALSO carry `TenantID`, so they appear both globally and in the tenant card/chip — the (a) surface simply includes them.
@@ -434,13 +442,13 @@ The packet leaves option (a) widen `AuditEntry` with `TenantID` + `EntriesForTen
 
 ### 4.6 Data needs
 
-| Need | Source | Gate |
-| --- | --- | --- |
-| Rename | packet ask F sketch: `RenameTenant(ctx, tenantID, displayName)` dispatching `NewRenameTenantCmd` — vocabulary complete, 3 glue points missing | `gated: needs ask F` |
-| Batched counts | packet ask G sketch: `TenantMemberCounts(ctx, tenantIDs) (map[TenantID]int, error)` — additive read-model query | `gated: needs ask G` |
-| Attribution (a) | packet ask H option (a): `AuditEntry.TenantID` (omitzero) + `EntriesForTenant` | `gated: needs ask H + option (a)` |
-| Attribution (b) | packet ask H option (b): widen the audited event set to tenant lifecycle actions | `gated: needs ask H + option (b)`; tenant card needs (a) regardless |
-| Count column rendering | existing `MemberCount` field/row — unchanged | none |
+| Need                   | Source                                                                                                                                        | Gate                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Rename                 | packet ask F sketch: `RenameTenant(ctx, tenantID, displayName)` dispatching `NewRenameTenantCmd` — vocabulary complete, 3 glue points missing | `gated: needs ask F`                                                |
+| Batched counts         | packet ask G sketch: `TenantMemberCounts(ctx, tenantIDs) (map[TenantID]int, error)` — additive read-model query                               | `gated: needs ask G`                                                |
+| Attribution (a)        | packet ask H option (a): `AuditEntry.TenantID` (omitzero) + `EntriesForTenant`                                                                | `gated: needs ask H + option (a)`                                   |
+| Attribution (b)        | packet ask H option (b): widen the audited event set to tenant lifecycle actions                                                              | `gated: needs ask H + option (b)`; tenant card needs (a) regardless |
+| Count column rendering | existing `MemberCount` field/row — unchanged                                                                                                  | none                                                                |
 
 ### 4.7 Build order
 
@@ -456,19 +464,19 @@ The packet leaves option (a) widen `AuditEntry` with `TenantID` + `EntriesForTen
 
 **Which spec consumes which packet item:**
 
-| Packet item | Spec section | Surface |
-| --- | --- | --- |
-| D1 (impersonation GO, opt-in knob; no API ask) | Spec 1 | impersonate card, banner, exit, audit chips, origin disclosure |
-| Ask A — `RevokeAllSessions` | Spec 3 §3.2 | revoke-all + reason (cheapest ask; leads D3 wave 1) |
-| Ask A extension — single-session revoke (NOT sketched; raise when filing A) | Spec 3 §3.2 | per-row revoke (hidden until then) |
-| Ask B — `SessionsForUser` | Spec 3 §3.2 (+ Spec 1 §1.7 disclosure row) | sessions table, origin/impersonation rows, token prefix |
-| Ask C — `AdminDisableTOTP` | Spec 3 §3.3 | MFA bypass card, mandatory reason, audit disclosure |
-| Ask D — `LockoutStatus` | Spec 3 §3.4 | lockout banner + detail badge (no unlock button — not an ask) |
-| Ask E — bot enumeration ("export FindByOwner + add All") | Spec 2 §2.3 | bots list |
-| Ask F — `RenameTenant` (wire existing vocabulary) | Spec 4 §4.2 | tenant display-name form |
-| Ask G — `TenantMemberCounts` | Spec 4 §4.3 | zero-UI handler swap for the Members column |
-| Ask H — tenant attribution, options (a)/(b) | Spec 4 §4.4 | tenant Activity card + audit tenant chips ((a) only), global lifecycle rows + labels ((b)) |
-| D2/D3 + M2M owner-decisions row (bots wave ordering + second gate) | Spec 2 (gate summary) | whole bots panel |
-| Packet ask H evidence (audited set is user/session-only) | Spec 2 §2.5 + Spec 4 §4.2 | bot/rename audit-honesty copy |
+| Packet item                                                                 | Spec section                               | Surface                                                                                    |
+| --------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| D1 (impersonation GO, opt-in knob; no API ask)                              | Spec 1                                     | impersonate card, banner, exit, audit chips, origin disclosure                             |
+| Ask A — `RevokeAllSessions`                                                 | Spec 3 §3.2                                | revoke-all + reason (cheapest ask; leads D3 wave 1)                                        |
+| Ask A extension — single-session revoke (NOT sketched; raise when filing A) | Spec 3 §3.2                                | per-row revoke (hidden until then)                                                         |
+| Ask B — `SessionsForUser`                                                   | Spec 3 §3.2 (+ Spec 1 §1.7 disclosure row) | sessions table, origin/impersonation rows, token prefix                                    |
+| Ask C — `AdminDisableTOTP`                                                  | Spec 3 §3.3                                | MFA bypass card, mandatory reason, audit disclosure                                        |
+| Ask D — `LockoutStatus`                                                     | Spec 3 §3.4                                | lockout banner + detail badge (no unlock button — not an ask)                              |
+| Ask E — bot enumeration ("export FindByOwner + add All")                    | Spec 2 §2.3                                | bots list                                                                                  |
+| Ask F — `RenameTenant` (wire existing vocabulary)                           | Spec 4 §4.2                                | tenant display-name form                                                                   |
+| Ask G — `TenantMemberCounts`                                                | Spec 4 §4.3                                | zero-UI handler swap for the Members column                                                |
+| Ask H — tenant attribution, options (a)/(b)                                 | Spec 4 §4.4                                | tenant Activity card + audit tenant chips ((a) only), global lifecycle rows + labels ((b)) |
+| D2/D3 + M2M owner-decisions row (bots wave ordering + second gate)          | Spec 2 (gate summary)                      | whole bots panel                                                                           |
+| Packet ask H evidence (audited set is user/session-only)                    | Spec 2 §2.5 + Spec 4 §4.2                  | bot/rename audit-honesty copy                                                              |
 
 **Cross-wave build order (D3's answer, made concrete):** wave 1 = Spec 1 (D1-only, no API) + Spec 3 pieces as asks A→B→C→D land; wave 2 = Spec 2 behind the M2M row with the list last (ask E); Spec 4 pieces ride whichever tag train carries F/G/H. Plan-row cross-references: item 6 (sign out everywhere) → Spec 3 §3.2; item 42 (rename) → Spec 4 §4.2; item 43 (tenant attribution) → Spec 4 §4.4; item 74 (self-edit re-auth) → NOT covered by these four specs — it needs a session API the packet does not sketch (its plan row already says "needs session API — ask"); item 75 (privilege audit chip) → Spec 1 §1.5; item 77 (bot show-once contract) → Spec 2 §2.4.

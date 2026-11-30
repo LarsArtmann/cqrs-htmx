@@ -188,7 +188,10 @@ func main() {
 	ackMW := ackMiddleware(broadcaster, idemStore)
 
 	mux.Handle("/admin/", panel.Middleware()(ackMW(sessionMW(csrfMW(http.StripPrefix("/admin", panel.Handler()))))))
-	mux.Handle("/tenant-admin/", tenantPanel.Middleware()(sessionMW(csrfMW(http.StripPrefix("/tenant-admin", tenantPanel.Handler())))))
+	mux.Handle(
+		"/tenant-admin/",
+		tenantPanel.Middleware()(sessionMW(csrfMW(http.StripPrefix("/tenant-admin", tenantPanel.Handler())))),
+	)
 
 	// The JSON directory search (QUERY ladder, both rungs) + its served spec.
 	// requireSession is the GATE — NewSessionMiddleware only enriches the

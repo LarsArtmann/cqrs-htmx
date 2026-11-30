@@ -89,17 +89,17 @@ if [ "$rows" -eq 0 ]; then
 fi
 while IFS= read -r val; do
   case "$val" in
-    '"'*)
-      printf '%s\n' "${val//\"/}"
-      ;;
-    pattern*)
-      resolved="$(awk -v name="$val" '$1 == name { print $2 }' "$tmp_consts")"
-      if [ -n "$resolved" ]; then
-        printf '%s\n' "$resolved"
-      else
-        err "route row references pattern const $val which routes.go does not define"
-      fi
-      ;;
+  '"'*)
+    printf '%s\n' "${val//\"/}"
+    ;;
+  pattern*)
+    resolved="$(awk -v name="$val" '$1 == name { print $2 }' "$tmp_consts")"
+    if [ -n "$resolved" ]; then
+      printf '%s\n' "$resolved"
+    else
+      err "route row references pattern const $val which routes.go does not define"
+    fi
+    ;;
   esac
 done <"$pattern_values" >"$tmp_patterns"
 sort -u -o "$tmp_patterns" "$tmp_patterns"
@@ -159,17 +159,17 @@ while IFS= read -r line; do
   href="$(printf '%s' "$body" | sed -E 's/.*\{Href: ([^,]*),.*/\1/')"
   target=""
   case "$href" in
-    '"'*)
-      target="${href//\"/}"
-      ;;
-    pattern*)
-      target="$(awk -v name="$href" '$1 == name { print $2 }' "$tmp_consts")"
-      if [ -z "$target" ]; then
-        err "nav item references const $href which routes.go does not define (handler.go:$lineno)"
-        continue
-      fi
-      ;;
-    *) continue ;; # dynamic (entry.Href, config.DashboardURL)
+  '"'*)
+    target="${href//\"/}"
+    ;;
+  pattern*)
+    target="$(awk -v name="$href" '$1 == name { print $2 }' "$tmp_consts")"
+    if [ -z "$target" ]; then
+      err "nav item references const $href which routes.go does not define (handler.go:$lineno)"
+      continue
+    fi
+    ;;
+  *) continue ;; # dynamic (entry.Href, config.DashboardURL)
   esac
   nav_checked=$((nav_checked + 1))
   if ! grep -qxF "$target" "$tmp_patterns"; then
@@ -183,7 +183,7 @@ is_declared_route() { # <literal> — exact, segment-aligned fragment, or family
   lit="$1"
   lit="${lit%%\?*}" # strip query strings: "/audit?q=" filters as "/audit"
   case "$lit" in
-    '#'*) return 0 ;; # in-page anchor
+  '#'*) return 0 ;; # in-page anchor
   esac
   if grep -qxF "$lit" "$tmp_patterns"; then
     return 0
@@ -227,8 +227,8 @@ for f in "$PKG"/*.templ; do
     while IFS= read -r lit; do
       [ -n "$lit" ] || continue
       case "$lit" in
-        /* | '#'*) : ;;
-        *) continue ;;
+      /* | '#'*) : ;;
+      *) continue ;;
       esac
       templ_checked=$((templ_checked + 1))
       if ! is_declared_route "$lit"; then

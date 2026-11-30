@@ -14,10 +14,10 @@ override explicitly awaited.
 
 ## Named consumers
 
-| Consumer | Repo | Evidence | Standing |
-| --- | --- | --- | --- |
-| **Issue Shield** (GitHub issues backup & export, issue-shield.com) | `~/projects/sales-landing-page` | **Stripe Checkout is live in production since 2026-09-19**: `data/pricing.ts` carries three live USD price IDs, the Prisma `Subscription` model persists `stripeSubscriptionId`/`stripeCustomerId`, webhooks (5 event types incl. refunds) are signature-verified, and the dashboard is gated by checkout session ID | **Primary consumer.** Satisfies K1 and the K4 expressibility check on its own |
-| **ssh-key-monitor** (SSH key change-detection, Rust) | `~/projects/ssh-key-monitor` | Named by the owner 2026-11-21 as the second paying consumer; productization path (hosted monitoring tier) not yet scoped | Recorded consumer. Plan-catalog rows land when its hosted tier is scoped; nothing in the design depends on them yet |
+| Consumer                                                           | Repo                            | Evidence                                                                                                                                                                                                                                                                                                             | Standing                                                                                                            |
+| ------------------------------------------------------------------ | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Issue Shield** (GitHub issues backup & export, issue-shield.com) | `~/projects/sales-landing-page` | **Stripe Checkout is live in production since 2026-09-19**: `data/pricing.ts` carries three live USD price IDs, the Prisma `Subscription` model persists `stripeSubscriptionId`/`stripeCustomerId`, webhooks (5 event types incl. refunds) are signature-verified, and the dashboard is gated by checkout session ID | **Primary consumer.** Satisfies K1 and the K4 expressibility check on its own                                       |
+| **ssh-key-monitor** (SSH key change-detection, Rust)               | `~/projects/ssh-key-monitor`    | Named by the owner 2026-11-21 as the second paying consumer; productization path (hosted monitoring tier) not yet scoped                                                                                                                                                                                             | Recorded consumer. Plan-catalog rows land when its hosted tier is scoped; nothing in the design depends on them yet |
 
 Issue Shield's live checkout is precisely the demand artifact ADR 0065 lacked: a product that
 already sells subscriptions and one-time exports through Stripe, today wired by hand in its
@@ -27,11 +27,11 @@ reconciliation) behind the same Stripe account.
 
 ## Plan catalog (the three live plans, verified in `data/pricing.ts`)
 
-| PlanKey (domain) | Live Stripe PriceRef | Currency | Amount | Renewal | Entitlement |
-| --- | --- | --- | --- | --- | --- |
-| `annual_protection` | `price_1UHL6YI1VKvghLb2Lo49swDt` | USD | 49.50 / year | recurring, annual | backup + export |
-| `monthly_protection` | `price_1UHL6jI1VKvghLb2MCKaqSuZ` | USD | 7.36 / month | recurring, monthly | backup + export |
-| `one_time_export` | `price_1UHL6kI1VKvghLb2Lszt21YA` | USD | 18.66 once | none (one-time) | export only |
+| PlanKey (domain)     | Live Stripe PriceRef             | Currency | Amount       | Renewal            | Entitlement     |
+| -------------------- | -------------------------------- | -------- | ------------ | ------------------ | --------------- |
+| `annual_protection`  | `price_1UHL6YI1VKvghLb2Lo49swDt` | USD      | 49.50 / year | recurring, annual  | backup + export |
+| `monthly_protection` | `price_1UHL6jI1VKvghLb2MCKaqSuZ` | USD      | 7.36 / month | recurring, monthly | backup + export |
+| `one_time_export`    | `price_1UHL6kI1VKvghLb2Lszt21YA` | USD      | 18.66 once   | none (one-time)    | export only     |
 
 The Stripe price IDs are quoted here as evidence only. They are public checkout identifiers,
 not secrets — but per the placement rule below they never appear in domain code or events.
