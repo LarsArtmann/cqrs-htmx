@@ -384,8 +384,8 @@ github.com/larsartmann/templ-components/datastar v1.28.0 h1:Fp07emx7MsIgHIuUk2rS
 github.com/larsartmann/templ-components/datastar v1.28.0/go.mod h1:0jtozwVRs6rPA8PuihfFF1tijCDYJIBlKTevSLKIccI=
 github.com/larsartmann/templ-components/errorpage v1.28.0 h1:InfjCejMbJJ+GL1MSScaT2qszGlvjr51aI4AQ2g0vyg=
 github.com/larsartmann/templ-components/errorpage v1.28.0/go.mod h1:0AuOvWdUM0mxANlWy+DS6rNzK2tT/pO+wfjWs86uTRY=
-github.com/larsartmann/templ-components/htmx v1.27.2 h1:zDE/au61pJ57oLQSaRMynOKh+TekRmsdD1mdaQtVrYU=
-github.com/larsartmann/templ-components/htmx v1.27.2/go.mod h1:IJLYhKgyjRjIfK03J5AEJz061kwm16VcPrKG4BbKl7g=
+github.com/larsartmann/templ-components/htmx v1.28.0 h1:HOezoEw4BO4RsRyf+jDojz5+P2WsGQ4CMYM6K4GoeG0=
+github.com/larsartmann/templ-components/htmx v1.28.0/go.mod h1:iAmF+OXcXOQnyvc5A5ceFK1vvhqLrW4dLaMKRSOlhcc=
 github.com/larsartmann/templ-components/icons v1.28.0 h1:+rrhnylgGtimIv+RD/NCFDt9UCIiqAcGspIxii+3wW8=
 github.com/larsartmann/templ-components/icons v1.28.0/go.mod h1:1fIh+C9kTsAyyCanK0kq47+pYUXu4tVxnNSSRlJfCcw=
 github.com/larsartmann/templ-components/utils v1.28.0 h1:r/JLBs3xHjj7szN9HR24j36UnhW/kdC8Sqdk+nynjaY=
