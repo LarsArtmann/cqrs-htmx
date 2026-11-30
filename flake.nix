@@ -401,6 +401,7 @@
                   runtimeInputs = [
                     goPkg
                     pkgs.git
+                    pkgs.procps
                     pkgs.findutils
                     pkgs.gnugrep
                     pkgs.coreutils

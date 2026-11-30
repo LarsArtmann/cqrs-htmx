@@ -51,7 +51,45 @@ declare -A MODULE_DIRS=(
   [totp]=usermgmt/totp
   [webauthn]=usermgmt/webauthn
   [oauth2]=usermgmt/oauth2
+  [htmx]=htmx
+  [httperr]=httperr
 )
+
+# Upstream packages the docs also qualify by alias (event.Rejection,
+# errorfamily.Wrapf, httputil.CSRFConfig). Their declarations live outside
+# this repo, so the check is ADVISORY by default: a miss prints a warning and
+# the gate stays green; SKILL_CLAIMS_STRICT=1 turns a miss into a failure.
+# Each alias resolves to a module path through `go list`; without a Go
+# toolchain, or when SKILL_CLAIMS_EXT_DIRS overrides them (fixture self-test,
+# "alias=dir" pairs), only the override is used.
+declare -A EXT_MODULES=(
+  [event]=github.com/larsartmann/go-cqrs-lite/event/v4
+  [errorfamily]=github.com/larsartmann/go-error-family
+  [httputil]=github.com/larsartmann/httputil
+)
+declare -A EXT_DIRS=()
+STRICT="${SKILL_CLAIMS_STRICT:-0}"
+ext_warn=0
+ext_checked=0
+ext_skipped=""
+for pair in ${SKILL_CLAIMS_EXT_DIRS:-}; do
+  EXT_DIRS["${pair%%=*}"]="${pair#*=}"
+done
+
+resolve_ext_dir() {
+  local alias="$1" dir=""
+  [ -n "${EXT_DIRS[$alias]:-}" ] && return 0
+  command -v go >/dev/null 2>&1 || {
+    ext_skipped="$ext_skipped $alias(no go)"
+    return 1
+  }
+  dir=$(cd "$REPO_ROOT" && GOEXPERIMENT=jsonv2 GOWORK=off go list -m -f '{{.Dir}}' "${EXT_MODULES[$alias]}" 2>/dev/null) || dir=""
+  [ -n "$dir" ] && [ -d "$dir" ] || {
+    ext_skipped="$ext_skipped $alias(unresolved)"
+    return 1
+  }
+  EXT_DIRS["$alias"]="$dir"
+}
 
 # Symbols the docs may name that are NOT Go declarations in this repo
 # (upstream re-exports documented for consumers, method values, fixtures).
@@ -59,7 +97,9 @@ ALLOWLIST="
 cqrshtmx.TemplComponent
 "
 
-# Per-document allowlist: doc-basename TAB token. auditlog/README.md's
+# Per-document allowlist: doc-basename TAB token. dashboardui/README.md's three
+# `htmx.*` names are templ-components' OWN htmx package, not this repo's.
+# auditlog/README.md's
 # quickstart intentionally shadows names — `setup` is the LOCAL VARIABLE
 # returned by WithAuditLog (fields .Opts/.Viewer/.Plugin), and `auditlog` is
 # the UPSTREAM samber-do-auditlog package alias in its import block.
@@ -68,6 +108,9 @@ auditlog/README.md	setup.Opts
 auditlog/README.md	setup.Plugin
 auditlog/README.md	setup.Viewer
 auditlog/README.md	auditlog.Config
+dashboardui/README.md	htmx.CSRFToken
+dashboardui/README.md	htmx.GlobalErrorHandling
+dashboardui/README.md	htmx.PolledRegion
 "
 
 fail=0
@@ -86,9 +129,16 @@ for doc in "${DOCS[@]}"; do
     name="${sym#*.}"
 
     dir="${MODULE_DIRS[$alias]:-}"
+    external=0
     if [ -z "$dir" ]; then
       # Unknown qualifier: not ours to verify (e.g. upstream libs in examples).
-      continue
+      [ -n "${EXT_MODULES[$alias]:-}" ] || continue
+      if ! resolve_ext_dir "$alias"; then
+        continue
+      fi
+      dir="${EXT_DIRS[$alias]}"
+      external=1
+      ext_checked=$((ext_checked + 1))
     fi
 
     seen=$((seen + 1))
@@ -113,7 +163,9 @@ for doc in "${DOCS[@]}"; do
       search=("$REPO_ROOT"/*.go)
       mapfile -t search < <(printf '%s\n' "${search[@]}" | grep -v '_test\.go$' || true)
     else
-      search_args=("$REPO_ROOT/$dir" --include='*.go' --exclude='*_test.go')
+      # An upstream dir is absolute (module cache); a repo dir is relative.
+      case "$dir" in /*) base_dir="$dir" ;; *) base_dir="$REPO_ROOT/$dir" ;; esac
+      search_args=("$base_dir" --include='*.go' --exclude='*_test.go')
     fi
 
     # Declaration sites: standalone (func/type/const/var Name) or inside a
@@ -130,11 +182,21 @@ for doc in "${DOCS[@]}"; do
         "${search_args[@]}" 2>/dev/null &&
         ! grep -rqE "^[[:space:]]*$name([[:space:]]+[A-Za-z0-9_.*]+)?[[:space:]]*=[^=]" \
           "${search_args[@]}" 2>/dev/null; then
+        if [ "$external" -eq 1 ]; then
+          if [ "$STRICT" -eq 1 ]; then
+            echo "✗ skill-claims: $doc names $sym but no declaration '$name' exists in ${EXT_MODULES[$alias]}" >&2
+            fail=1
+          else
+            echo "⚠ skill-claims (advisory): $doc names $sym but no declaration '$name' exists in ${EXT_MODULES[$alias]}" >&2
+            ext_warn=$((ext_warn + 1))
+          fi
+          continue
+        fi
         echo "✗ skill-claims: $doc names $sym but no declaration '$name' exists under $dir/" >&2
         fail=1
       fi
     fi
-  done < <(grep -ohE '\b(cqrshtmx|cqrs|transport|usermgmt|identitymodel|setup|adminui|dashboardui|loginpage|datastar|cqrsadapter|systemadapter|health|auditlog|totp|webauthn|oauth2)\.[A-Z][A-Za-z0-9]*\b' "$doc" | sort -u)
+  done < <(grep -ohE '\b(cqrshtmx|cqrs|transport|usermgmt|identitymodel|setup|adminui|dashboardui|loginpage|datastar|cqrsadapter|systemadapter|health|auditlog|totp|webauthn|oauth2|htmx|httperr|event|errorfamily|httputil)\.[A-Z][A-Za-z0-9]*\b' "$doc" | sort -u)
 done
 
 if [ "$seen" -eq 0 ]; then
@@ -145,4 +207,13 @@ fi
 if [ "$fail" -eq 0 ]; then
   echo "✓ skill-claims: $checked documented symbol(s) all resolve ($((seen - checked)) allowlisted)"
 fi
+if [ "$ext_checked" -gt 0 ]; then
+  if [ "$ext_warn" -eq 0 ]; then
+    echo "✓ skill-claims: $ext_checked upstream symbol(s) resolve in their modules (event, errorfamily, httputil)"
+  else
+    echo "⚠ skill-claims: $ext_warn of $ext_checked upstream symbol(s) do not resolve (advisory; SKILL_CLAIMS_STRICT=1 fails them)"
+    [ "$STRICT" -eq 1 ] || exit 0
+  fi
+fi
+[ -z "$ext_skipped" ] || echo "⚠ skill-claims: upstream aliases not checked:$ext_skipped" >&2
 exit "$fail"

@@ -9,6 +9,9 @@
 #      in a sub-module's files (the bug this gate once had)
 #   4. per-doc allowlist suppresses a documented false positive
 #   5. explicit doc args (the split-brain wrapper's shape)
+#   6. upstream aliases: an existing symbol resolves in the overridden module dir
+#   7. upstream aliases: a missing symbol warns and stays green (advisory)
+#   8. upstream aliases: SKILL_CLAIMS_STRICT=1 turns the miss into a failure
 #
 # Usage: bash scripts/selftests/test-check-skill-claims.sh
 set -uo pipefail
@@ -70,6 +73,25 @@ printf 'Root README mentions `cqrshtmx.RealThing`.\n' >"$R/README.md"
 out=$(SKILL_CLAIMS_ROOT="$R" bash "$TOOL" "$R/README.md" 2>&1)
 rc=$?
 if [ "$rc" -eq 0 ]; then ok "5-explicit-args"; else bad "5-explicit-args" "rc=$rc $out"; fi
+
+# 6-8. upstream aliases over an overridden module dir (no Go toolchain needed)
+mkdir -p "$R/efake"
+printf 'package errorfamily\n\nfunc NewRejection(code, msg string) error { return nil }\n' >"$R/efake/ef.go"
+mkdir -p "$R/evfake"
+printf 'package event\n\nvar Conflict = family(1)\n' >"$R/evfake/ev.go"
+EXT="errorfamily=$R/efake event=$R/evfake"
+printf 'Use `errorfamily.NewRejection` and `htmx.RealThing`.\n' >"$R/README.md"
+mkdir -p "$R/htmx" && printf 'package htmx\n\nfunc RealThing() {}\n' >"$R/htmx/h.go"
+out=$(SKILL_CLAIMS_EXT_DIRS="$EXT" SKILL_CLAIMS_ROOT="$R" bash "$TOOL" "$R/README.md" 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "1 upstream symbol(s) resolve"; then ok "6-upstream-resolves"; else bad "6-upstream-resolves" "rc=$rc $out"; fi
+printf 'The event family: `event.NewRejection` builds one.\n' >"$R/README.md"
+out=$(SKILL_CLAIMS_EXT_DIRS="$EXT" SKILL_CLAIMS_ROOT="$R" bash "$TOOL" "$R/README.md" 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "advisory): $R/README.md names event.NewRejection"; then ok "7-upstream-advisory"; else bad "7-upstream-advisory" "rc=$rc $out"; fi
+out=$(SKILL_CLAIMS_STRICT=1 SKILL_CLAIMS_EXT_DIRS="$EXT" SKILL_CLAIMS_ROOT="$R" bash "$TOOL" "$R/README.md" 2>&1)
+rc=$?
+if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "names event.NewRejection"; then ok "8-upstream-strict"; else bad "8-upstream-strict" "rc=$rc $out"; fi
 
 echo "skill-claims self-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
