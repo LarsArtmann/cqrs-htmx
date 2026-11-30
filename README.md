@@ -529,7 +529,7 @@ mux.Handle("POST /-/track", cqrshtmx.TrackHandler(sink))
 mux.Handle("GET /-/tracker.js", cqrshtmx.TrackerScriptHandler())
 ```
 
-`cqrshtmx.TrackerScriptTag("/-/tracker.js")` renders the script tag for the page head; pass the mount path of the endpoint as the second argument when it is not `/-/track`. Mount the endpoint behind your session middleware, so a signed-in visitor's signals carry the user key. A page needs one tag and two attributes:
+`cqrshtmx.TrackerScriptTag("/-/tracker.js")` renders the script tag for the page head; pass the mount path of the endpoint as the second argument when it is not `/-/track`. Mount the endpoint behind your session middleware, so a signed-in visitor's signals carry the user key. With the [`setup`](setup/README.md) bundle this is one field: `setup.Config{TrackingSink: sink}` mounts both routes behind the session middleware and request enrichment, and `bundle.TrackerScriptTag()` renders the tag. A page needs one tag and two attributes:
 
 ```html
 <script src="/-/tracker.js" defer></script>

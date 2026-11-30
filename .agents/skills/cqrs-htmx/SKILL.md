@@ -793,7 +793,7 @@ mux.Handle("POST /-/track", cqrshtmx.TrackHandler(sink)) // sink implements cqrs
 mux.Handle("GET /-/tracker.js", cqrshtmx.TrackerScriptHandler())
 ```
 
-Put your session middleware and `cqrshtmx.ContextEnrichmentMiddleware(userID)` in front of the endpoint, or signals arrive without a user and without the `X-Client-Id` device key. `cqrshtmx.TrackerScriptTag("/-/tracker.js")` renders the script tag for the page head.
+Put your session middleware and `cqrshtmx.ContextEnrichmentMiddleware(userID)` in front of the endpoint, or signals arrive without a user and without the `X-Client-Id` device key. On the `setup` bundle this is one field: `setup.Config{TrackingSink: sink}` mounts both routes behind that chain and `bundle.TrackerScriptTag()` renders the tag. `cqrshtmx.TrackerScriptTag("/-/tracker.js")` renders the script tag for the page head.
 
 2. In the page: one tag, two attributes. The tracker posts to `/-/track`; with another mount path, pass it as the second argument: `cqrshtmx.TrackerScriptTag("/-/tracker.js", "/t")` adds `data-track-url="/t"`.
 

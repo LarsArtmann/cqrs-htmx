@@ -685,7 +685,9 @@ type Config struct {
 	// consumer HealthChecks — the built-in projections/sse-hub checks skip
 	// naturally on a nil service and nil hub), opt-in LivePath, and the
 	// Handler/Middleware chain composition. Close is a no-op (and stays
-	// idempotent) on a shell bundle.
+	// idempotent) on a shell bundle. Client tracking (TrackingSink) stays
+	// available: its chain needs no service to authenticate against, so it
+	// is the enrichment alone.
 	//
 	// Honesty note: with no HealthChecks configured, /health answers a
 	// constant 200 {"status":"ok"} — with nothing wired there is nothing to
@@ -709,10 +711,10 @@ type Config struct {
 	//     EventStore/EventBus, which become the shell's own inputs.
 	//   - All three panels must be disabled (the dashboard dereferences
 	//     Service.ProjectionHost(); admin and login need the service).
-	//   - The event feeds (SSEPath, DataStarPath) and the machine
-	//     endpoints (EventCatalogPath, ProjectionStatusPath, DebugPath) —
-	//     their gate is the bundle session middleware. They return behind
-	//     an injectable gate in a future release.
+	//   - The event feeds (SSEPath, DataStarPath), the machine endpoints
+	//     (EventCatalogPath, ProjectionStatusPath, DebugPath, DocsPath) and
+	//     the sync pull (SyncPullPath) — their gate is the bundle session
+	//     middleware. They return behind an injectable gate in a future release.
 	//   - AuthHandlerConfig — nothing to configure.
 	//
 	// DisableService implies DisableAuth.

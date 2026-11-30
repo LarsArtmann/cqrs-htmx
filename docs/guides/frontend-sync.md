@@ -35,6 +35,8 @@ mux.Handle("GET /sync-client.js", cqrshtmx.SyncClientHandler())
 
 `journal` is any `event.Journal` — `event.SeekableJournal` implementations (SQL stores) get efficient position-based reads; others fall back to `ReadAll` + in-memory seeking.
 
+On the [`setup`](../../setup/README.md) bundle the read half and both scripts are config: `SyncPullPath` mounts the pull over the shared journal behind the session gate, `SyncPullFilter` is the mandatory permission predicate (the identity journal carries payloads), `SyncBackendID` labels the response, and `SyncClientPath` / `SyncWorkerPath` default beside the pull. The write half stays on your root `App` (`app.SyncPushHandler()` on your own mux).
+
 ## HTML wiring
 
 ```html
