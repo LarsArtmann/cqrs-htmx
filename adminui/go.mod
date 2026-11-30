@@ -11,10 +11,10 @@ require (
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/httputil v1.9.1
 	github.com/larsartmann/templ-components v1.27.2
-	github.com/larsartmann/templ-components/errorpage v1.27.2
+	github.com/larsartmann/templ-components/errorpage v1.28.0
 	github.com/larsartmann/templ-components/htmx v1.27.2
-	github.com/larsartmann/templ-components/icons v1.27.2
-	github.com/larsartmann/templ-components/utils v1.27.2
+	github.com/larsartmann/templ-components/icons v1.28.0
+	github.com/larsartmann/templ-components/utils v1.28.0
 )
 
 require (
