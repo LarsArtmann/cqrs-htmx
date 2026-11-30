@@ -70,7 +70,7 @@ require (
 	github.com/larsartmann/go-sse/sseparse v0.2.1 // indirect
 	github.com/larsartmann/templ-components v1.27.2 // indirect
 	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
-	github.com/larsartmann/templ-components/icons v1.27.2 // indirect
+	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
 	github.com/larsartmann/templ-components/utils v1.28.0 // indirect
 	github.com/lithammer/shortuuid/v3 v3.0.7 // indirect
 	github.com/maruel/natural v1.3.0 // indirect

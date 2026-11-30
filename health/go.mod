@@ -39,7 +39,7 @@ require (
 	github.com/larsartmann/templ-components v1.27.2 // indirect
 	github.com/larsartmann/templ-components/datastar v1.28.0 // indirect
 	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
-	github.com/larsartmann/templ-components/icons v1.27.2 // indirect
+	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
 	github.com/larsartmann/templ-components/utils v1.28.0 // indirect
 	github.com/oklog/ulid/v2 v2.1.2 // indirect
 	github.com/pandatix/go-abnf v0.5.5 // indirect
