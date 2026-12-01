@@ -71,7 +71,7 @@ require (
 	github.com/larsartmann/go-flightrecorder v0.2.2 // indirect
 	github.com/larsartmann/go-retry v0.9.0 // indirect
 	github.com/larsartmann/go-sqlitestore v0.1.2 // indirect
-	github.com/larsartmann/templ-components v1.27.2 // indirect
+	github.com/larsartmann/templ-components v1.28.0 // indirect
 	github.com/larsartmann/templ-components/errorpage v1.28.0 // indirect
 	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
 	github.com/larsartmann/templ-components/utils v1.28.0 // indirect

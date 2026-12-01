@@ -294,8 +294,8 @@ github.com/larsartmann/httputil/server_timing v1.0.3 h1:V1ypfid9TvWznr/qH3p+1uH8
 github.com/larsartmann/httputil/server_timing v1.0.3/go.mod h1:cUEEFxKMtKtSXsNDr0dRtWrso+Ch/U/gLN3QeR5Gf0g=
 github.com/larsartmann/samber-do-auditlog v0.12.3 h1:RJucm9SP8TVog1Yt9qVKN3EH8+OcP/idDvAPCfzlbvI=
 github.com/larsartmann/samber-do-auditlog v0.12.3/go.mod h1:GpNUfks7vi189m707NML4BXjnLDPz/2mDGjk1Uz7eoc=
-github.com/larsartmann/templ-components v1.27.2 h1:ExklASitQVGmn/U88IHYY9wnXAosKivDT6xHQLWzZNg=
-github.com/larsartmann/templ-components v1.27.2/go.mod h1:luBAqs5NpXbtx3LqxuIoCt7HfvJTXWn42TXoOODqhHE=
+github.com/larsartmann/templ-components v1.28.0 h1:/OlDn7Q8clY9eYPTkfA/wxgS6NLRfZoWQM4GgUWwGXU=
+github.com/larsartmann/templ-components v1.28.0/go.mod h1:LRBBe7fW/llm8rexQtPpONUcmvEG+Zkt56zkFhgrWXI=
 github.com/larsartmann/templ-components/datastar v1.28.0 h1:Fp07emx7MsIgHIuUk2rSg0gRbgzn7xl31aHKBWzXJR4=
 github.com/larsartmann/templ-components/datastar v1.28.0/go.mod h1:0jtozwVRs6rPA8PuihfFF1tijCDYJIBlKTevSLKIccI=
 github.com/larsartmann/templ-components/htmx v1.28.0 h1:HOezoEw4BO4RsRyf+jDojz5+P2WsGQ4CMYM6K4GoeG0=
