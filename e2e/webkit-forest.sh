@@ -82,5 +82,5 @@ if [ ! -f "$TARGET/lib/libharfbuzz-icu.so.0" ]; then
   cp -P "$TMP"/usr/lib/x86_64-linux-gnu/libharfbuzz-icu.so* "$TARGET/lib/"
 fi
 
-echo "==> webkit forest ready: $TARGET/lib ($(ls "$TARGET/lib" | wc -l) entries)"
+echo "==> webkit forest ready: $TARGET/lib ($(find "$TARGET/lib" -mindepth 1 | wc -l) entries)"
 echo "    launch with: E2E_WEBKIT_LIBS=$TARGET/lib (plus E2E_WEBKIT_PATH — see e2e/README.md)"
