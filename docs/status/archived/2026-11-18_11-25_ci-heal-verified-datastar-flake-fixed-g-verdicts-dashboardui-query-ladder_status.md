@@ -1,6 +1,6 @@
 # Session report — CI-heal verification, the datastar flake's true root cause, §g verdicts, and the dashboardui QUERY ladder
 
-> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md`](../2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md), which the 08-45 report closes the QUERY-ladder red class this heal report verified (debounce-twin race root-caused, test settles the debounce) and receipts the datastar/G-verdict landings via the fleet rows. Strike depth:
+> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md`](2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md), which the 08-45 report closes the QUERY-ladder red class this heal report verified (debounce-twin race root-caused, test settles the debounce) and receipts the datastar/G-verdict landings via the fleet rows. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-21 (round-48).**
 

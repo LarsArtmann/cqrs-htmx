@@ -1,6 +1,6 @@
 # Status — Adminui Next-Wave Execution (Pareto Plan T01–T32)
 
-> **ANNOTATED 2026-11-24** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_19-25_adminui-next-wave-execution-complete.md`](../2026-11-24_19-25_adminui-next-wave-execution-complete.md), which execution completed; this in-flight half is superseded by the corrected complete record. Strike depth:
+> **ANNOTATED 2026-11-24** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_19-25_adminui-next-wave-execution-complete.md`](2026-11-24_19-25_adminui-next-wave-execution-complete.md), which execution completed; this in-flight half is superseded by the corrected complete record. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-24 (round-23 (2026-11-24)).**
 

@@ -1,5 +1,9 @@
 # Adminui Next Wave — Execution Complete (corrected record)
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which the "adminui next wave" line of the round-48 drain row and the adminui D1 to D3 decision row carry the open surfaces. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Date:** 2026-11-24 19:25 · **Author:** Crush · **Session:** execution of `docs/planning/2026-11-24_06-31_SUPERB-adminui-next-wave-pareto-plan.md` (32 coarse / 229 fine tasks) · **Supersedes the in-flight half of** `2026-11-24_09-16_adminui-next-wave-execution-status.md`
 
 **Headline:** all 32 coarse tasks executed and verified; FULL chromium battery **151/151 green**; workspace gates green (suite, lint 0, surface 67 rows, css exact, corpus/tail ratchets). Three honest corrections of record are in § d) — including one false completion claim this session made and retracted.

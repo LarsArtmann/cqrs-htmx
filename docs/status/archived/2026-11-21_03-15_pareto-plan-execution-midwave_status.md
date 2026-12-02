@@ -1,5 +1,9 @@
 # Pareto-plan execution mid-wave — P01–P11 landed, P12 in flight (2026-11-21 03:15 CET)
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_13-15_pareto-plan-closeout-self-review_status.md`](2026-11-21_13-15_pareto-plan-closeout-self-review_status.md), which the 13-15 closeout finishes the same plan (P14 to P18) and records the CI verdict this midwave report was waiting for. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 > **Scope of this report.** VERIFIED this session, each with its command/artifact:
 > P01's tag receipt (`git show v4.18.1:usermgmt/oauth2/go.mod` → go-jose v4.1.6; worktree
 > `go build`+`go test` green at `1f041a2c`; tag `usermgmt/oauth2/v4.13.1` pushed, peels to the
@@ -17,7 +21,7 @@
 
 Execution context: owner answered K1/K2 with a blanket execute directive (defaults D2 hotfix +
 K2 push approval recorded); plan of record
-[`docs/planning/2026-11-17_18-29_SUPERB-fleet-presentation-fixes-pareto-plan.md`](../planning/2026-11-17_18-29_SUPERB-fleet-presentation-fixes-pareto-plan.md).
+[`docs/planning/2026-11-17_18-29_SUPERB-fleet-presentation-fixes-pareto-plan.md`](../../planning/2026-11-17_18-29_SUPERB-fleet-presentation-fixes-pareto-plan.md).
 Sibling sessions ran CONCURRENTLY the whole window (legalparty, dashboardui accent tokens,
 templ v1.27.2 alignment, third-party bumps) — every commit below is surgical staged-index only
 (gotcha 65), zero sibling files touched except one disclosed mechanical go.sum completion (§d7).

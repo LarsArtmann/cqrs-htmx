@@ -1,5 +1,9 @@
 # legalparty-model execution (issue #45) — session status + self-review
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which the legalparty follow-ups are the "legalparty-model lane" line of the round-48 drain row and the P3 legal-party row (train tag, demo, ELSTER, ISO table, ELF resolver). Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Date:** 2026-11-20 22:18 CET · **Session scope:** execution of [cqrs-htmx#45](https://github.com/LarsArtmann/cqrs-htmx/issues/45) ("identity-model: add a legal party type") with OpenCorporates + LEI (GLEIF) integrations · **Branch:** master · **Module count:** 31
 
 ## Scope of this report (verified vs not)

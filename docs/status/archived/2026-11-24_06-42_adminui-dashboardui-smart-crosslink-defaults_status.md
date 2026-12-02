@@ -1,5 +1,9 @@
 # Status: adminui ↔ dashboardui integration — smart cross-link defaults
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_19-25_adminui-next-wave-execution-complete.md`](2026-11-24_19-25_adminui-next-wave-execution-complete.md), which the adminui completion record of the same day covers the cross-link defaults and their gates. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Date:** 2026-11-24 06:42 CET
 **Scope:** this session only — the adminui/dashboardui "don't work together" diagnosis and the smart-defaults fix built from it. No unrelated research.
 **Head:** `e8ddc7f8` (auto-commit daemon; all session files committed).

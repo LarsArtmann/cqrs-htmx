@@ -1,5 +1,9 @@
 # Pareto plan close-out + brutal self-review — P01–P18 executed, pushed, three owner gates open (2026-11-21 13:15 CET)
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which the "Fleet presentation fixes" P1 row carries the plan execution log and the P14 to P18 closeout tails. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 > **Scope of this report.** The fleet-presentation-fixes plan
 > (`docs/planning/2026-11-17_18-29_SUPERB-fleet-presentation-fixes-pareto-plan.md`)
 > reached DONE this window: P12–P18 closed out (P12's verification legs, CHANGELOG,

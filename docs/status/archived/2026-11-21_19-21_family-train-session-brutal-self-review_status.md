@@ -1,5 +1,9 @@
 # Status report — the family-train session, brutal self-review: twelve tags landed, five lies my own push output told me, and what I forgot (2026-11-21 19:21 CET)
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which the "Harvested tails — 2026-11-21 evening family-train session" P2 row carries items f19 and f20 (the CSP-knob guide section, the skill recipe). Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Scope line — this session only (19:19 CET boundary: the pareto close-out P01–P18 window's report already exists at 13-15; the 14-12 sibling's toolchain round has its own report).** The owner directive was blanket execution of the TODO list. What follows is what I did, what I fumbled, and what I forgot — with the fixes I applied before writing this (three stale trueings + one fan-out re-verify, the fix-on-sight class).
 
 ## a) FULLY DONE

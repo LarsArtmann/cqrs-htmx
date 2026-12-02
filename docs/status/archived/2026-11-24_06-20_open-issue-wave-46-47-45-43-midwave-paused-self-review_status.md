@@ -1,5 +1,9 @@
 # Status Report: Open-Issue Wave (#46 user merge, #47 tenant rename/merge, #45 legal party, #43 appkit Server-Timing), mid-wave, paused for owner instructions
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md`](2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md), which identity-merge wave, paused half; the 19-55 report carries the wave to M25 and the P1 train row carries its next items. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Reported at:** 2026-11-24 06:20 CET (session window 05:15 to 06:20 CET).
 **Trigger:** owner asked for the four open GitHub issues to be broken down, executed and verified, then paused the run for this report.
 **Tree at report time:** `da705a89` (master, auto-commit daemon; nothing was pushed, tagged, closed or commented on GitHub by this session).

@@ -1,5 +1,9 @@
 # Identity-Merge Wave: M08–M25 Executed, Push Blocked at the Train — Status
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which the P1 row "Run the identity-merge release train and close #46/#47" carries this report's open train work and names the report as its status source. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Date:** 2026-11-24 19:55 CET
 **Scope of this report:** this session's run only (resumed ~11:30, finished ~19:30 — M08 close through M25 verdict). The plan of record is `docs/planning/2026-11-24_06-30_SUPERB-identity-merge-open-issue-wave-pareto-plan.md`; its §10 ledger carries per-milestone evidence rows written as each milestone closed.
 **Tree at report time:** master, daemon auto-committing both this wave's and the sibling adminui wave's files; sibling actively editing (handler_audit/dashboard, bulk-action tests, e2e package.json). My kill-switch pins spot-checked GREEN on the current tree minutes ago (`TestService_MergeUsers_Issue46…`, `TestService_MergeTenants_Issue47…`, `TestCommandPostures` all ok).

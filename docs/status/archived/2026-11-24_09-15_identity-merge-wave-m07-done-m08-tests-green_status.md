@@ -1,6 +1,6 @@
 # Status: identity-merge wave — M07 closed, M08 tests green, cqrs-lint receipt = expected tag-gap red
 
-> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md`](../2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md), which identity-merge wave M07/M08 record; the 19-55 report carries M08 to M25. Strike depth:
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md`](2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md), which identity-merge wave M07/M08 record; the 19-55 report carries M08 to M25. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
 

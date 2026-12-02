@@ -1,5 +1,9 @@
 # Status Report: Time-Travel Real-Data Fix + Foreign Merge-WIP Unblock
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md`](2026-11-24_19-55_identity-merge-wave-m08-m25-executed-push-blocked-at-train_status.md), which identity-merge wave, in-flight half; the 19-55 report records M08 to M25. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Date:** 2026-11-24 06:09 CET
 **Scope:** This session's work in cqrs-htmx (dashboardui time-travel UX, prompted by the renamer consumer's "useless" time-travel page) + the foreign `identity-model` merge-event WIP breakage this session had to unblock.
 **Trigger:** `https://renamer.home.lan/cqrs/time-travel/File/StreamMarker:…?v=9` rendered only event types + timestamps with a full-page-reload slider — "useless".

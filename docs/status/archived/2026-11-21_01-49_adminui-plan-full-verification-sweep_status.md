@@ -1,7 +1,11 @@
 # Status: adminui SUPERB plan — full verification sweep, drift repair, and sibling-lane triage
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`2026-11-24_19-25_adminui-next-wave-execution-complete.md`](2026-11-24_19-25_adminui-next-wave-execution-complete.md), which the adminui next wave finished on 2026-11-24; that completion record closes the M11/M12/M15 sweep items, the rest is the round-48 "adminui sweep" line. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Date:** 2026-11-21 01:49 CET
-**Session scope:** verify every receipt of [`docs/planning/2026-11-14_08-45_SUPERB-adminui-tenant-user-management-next-wave-pareto-plan.md`](../planning/2026-11-14_08-45_SUPERB-adminui-tenant-user-management-next-wave-pareto-plan.md) (M00–M17, all logged DONE 2026-11-14) against the current tree — six days of sibling waves (K2 idempotency, templ-1118, v1.27.2 family train, legalparty-model, fleet CI heals) had landed since the log was written — repair what this lane owns, and name precisely what belongs to siblings and the owner.
+**Session scope:** verify every receipt of [`docs/planning/2026-11-14_08-45_SUPERB-adminui-tenant-user-management-next-wave-pareto-plan.md`](../../planning/2026-11-14_08-45_SUPERB-adminui-tenant-user-management-next-wave-pareto-plan.md) (M00–M17, all logged DONE 2026-11-14) against the current tree — six days of sibling waves (K2 idempotency, templ-1118, v1.27.2 family train, legalparty-model, fleet CI heals) had landed since the log was written — repair what this lane owns, and name precisely what belongs to siblings and the owner.
 **Predecessor:** the plan's own §9 execution log (final aggregate row, 2026-11-14) and the fleet lane's 01:34 verdict-wave report (its "still-open e2e green proof" is quoted verbatim below).
 
 ---

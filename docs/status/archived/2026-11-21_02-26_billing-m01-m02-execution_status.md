@@ -1,5 +1,9 @@
 # Billing-lane M01+M02 execution status
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which the v3 billing milestones are the "billing lane" line of the round-48 drain row and the P3 Stripe billing row. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Report:** 2026-11-21 02:26 CET · lane: Stripe billing (M01 first-consumer gate + M02 design ADR), session-start handoff verification, and this report.
 **Scope of verification:** every claim below was re-verified THIS session with a command or file read — `git log`/`git branch -r --contains` (amend `2498705e`, plan commit `bc416577`, ADR commit `6cb4be30` all on `origin/master`), `stat -c %y` (sibling files written 4 min before session start → left untouched), `grep`/`head` over the consumer repos (`sales-landing-page/data/pricing.ts`, Prisma schema, `ssh-key-monitor/README.md`), the repo gate battery post-write (`check-docs-corpus-budget --ratchet` at 64107, `check-docs-links` 2009 OK, `check-todo-hygiene` 87 rows/0 dead, `check-conflict-markers` 2035 files, `check-docs-freshness`, `check-docs-tail-budget --ratchet`), and the pre-push hook (release-train strict 0 unpublished/0 lag + version-drift strict, green). **NOT verified:** Issue Shield's production runtime (I read its repo, never hit its live site/API), ssh-key-monitor's monetization angle (no payment surface exists to verify — the "hosted monitoring tier" wording in the M01 record is my inference, labeled), whether the sibling adminui session is finished (its last write was 01:49; the tree was quiet at 02:26), and the external docs-gates battery's audit-all/cadence numbers beyond the pre-commit hook reporting them red (pre-existing, sibling-lane flood).
 

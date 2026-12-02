@@ -1,6 +1,6 @@
 # Status — e2e browser-cache poisoning healed, SSE-hang fix landed, QUERY ladder close-out, migration W1.3+W1.4
 
-> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_14-12_ci-heal-toolchain-split-brain-round48-docs-round_status.md`](../2026-11-21_14-12_ci-heal-toolchain-split-brain-round48-docs-round_status.md), which its-lanes-are-routed-in-the-round-48-drain-row-migration-items-owner-gated-unchanged. Strike depth:
+> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_14-12_ci-heal-toolchain-split-brain-round48-docs-round_status.md`](2026-11-21_14-12_ci-heal-toolchain-split-brain-round48-docs-round_status.md), which its-lanes-are-routed-in-the-round-48-drain-row-migration-items-owner-gated-unchanged. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-21 (round-23 (2026-11-21)).**
 

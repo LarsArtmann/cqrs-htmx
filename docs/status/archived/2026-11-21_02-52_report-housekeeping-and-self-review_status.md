@@ -1,5 +1,9 @@
 # Status-report housekeeping pass + self-review (billing lane)
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which its open tails are the "housekeeping (02-52)" line of the round-48 drain row. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Report:** 2026-11-21 02:52 CET · lane: the housekeeping pass behind the 02:26 billing M01+M02 status report (TAIL bump, ledger, corpus re-true, gates, commit `139c8e3e`, push) — plus the owner-ordered self-review of that pass.
 **Scope of verification:** every claim below was executed THIS pass with a command — `git status`/`git log`/`git branch -r --contains` (index clean, HEAD on origin before starting), `od -c` (TAIL_BASELINE byte format), `rg -c` (ledger anchor uniqueness), the two gate scripts' enumeration modes read (`find`-based working-tree counting for corpus; README-excluded non-recursive count for tail), the corpus `--update-baseline`/`--ratchet` output, five repo gates, the BuildFlow pre-commit output (107 s, staged-set printed in-invocation), `git show --stat HEAD` post-commit, the pre-push CI-parity output, and `git diff go.sum` at 02:52. **NOT verified:** who/what touched `go.sum` at 02:44 (uncommitted drift, gone by 02:52; three daemon heuristic commits `9470a606`/`310551a8`/`50fc81fb` landed after my push — almost certainly the sibling lane's tidy; attribution beyond that is unknowable from git), the sibling lanes' internals, and anything from the 02:26 report's not-verified list (carried, not re-researched per owner scope).
 

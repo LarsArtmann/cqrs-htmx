@@ -1,5 +1,9 @@
 # Status 2026-11-20 20:25 — go-cqrs-lite round-2 CI heal: 12 reds triaged, 7 cleared, 5 latent failures unmasked (one verification-fidelity error owned)
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which the five unmasked latents are the "go-cqrs-lite CI unmasked latents" P2 row (gosec G202, dgraph VM ordering); the rest of the report is closed history. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 Scope: this session continued from the 11-10 g1/g2/g3 handoff. Owner directive was the standing keep-going loop; this report covers the session's actual run: verdict collection on the go-cqrs-lite CI fixes, the discovery that 12 legs were STILL red behind them, the round-2 heal (4 fix commits + docs ledger, pushed), the post-push CI verdict that exposed 5 more latent failures, and the honest accounting of one real mistake the session made (§d1). cqrs-htmx work: baseline verification + the quiet check-modules composite (105/106). No cqrs-htmx code was touched this session.
 
 ## a) FULLY DONE

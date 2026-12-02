@@ -1,5 +1,9 @@
 # Train Alignment (33 → 0 Lags), Hermetic Green, i18n Batch-3 Close-out — Status
 
+> **ANNOTATED 2026-12-02** — ~~this report~~ **SUPERSEDED** by [`TODO_LIST.md`](../../../TODO_LIST.md), which closeout with zero open items; the train rhythm it records is the standing strict release-train receipt row. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-02 (round-24 (2026-12-02)).**
+
 **Date:** 2026-11-24 21:36 CET
 **Scope of this report:** this GET-SHIT-DONE session's run only (resumed ~20:05 after the 19-25 adminui-wave report; the concurrent identity-merge session finished ~19:55 and a follow-on RELEASE-TRAIN session started mid-session — its commits `619ddb57`/`3ff468d6`/`4cc14c45` are theirs, witnessed not executed here).
 **Tree at report time:** master, clean; adminui build + full suite + lint 0 + surface gate green in BOTH workspace and hermetic mode (hermetic green for the first time since the merge wave landed — the train healed the tag gap mid-session).
