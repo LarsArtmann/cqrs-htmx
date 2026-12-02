@@ -95,7 +95,7 @@ require (
 	github.com/larsartmann/go-flightrecorder v0.2.2 // indirect
 	github.com/larsartmann/go-health v0.10.0 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
-	github.com/larsartmann/go-ndjson v0.0.1 // indirect
+	github.com/larsartmann/go-ndjson v0.1.0 // indirect
 	github.com/larsartmann/go-output v0.38.7 // indirect
 	github.com/larsartmann/go-output/d2 v0.38.7 // indirect
 	github.com/larsartmann/go-output/daghtml v0.38.7 // indirect
