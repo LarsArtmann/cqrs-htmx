@@ -5,7 +5,7 @@
 
 **Updated:** 2026-12-02 (docs-health audit: the tracker report of 2026-11-30 12-51 harvested, nineteen settled status reports archived in round-24, every link re-pointed) · 31 Go modules · open items only.
 
-> Plan of record for the whole backlog (2026-12-02): [`docs/planning/2026-12-02_05-16_SUPERB-whole-backlog-pareto-plan.md`](docs/planning/2026-12-02_05-16_SUPERB-whole-backlog-pareto-plan.md) — 27 tasks, 144 steps, every row mapped in its §5.
+> Plan of record (2026-12-02): [the whole-backlog pareto plan](docs/planning/2026-12-02_05-16_SUPERB-whole-backlog-pareto-plan.md), 27 tasks, 144 steps.
 > Current thread: [CURRENT_FOCUS.md](CURRENT_FOCUS.md). History lives in [CHANGELOG.md](CHANGELOG.md); session reports in `docs/status/`.
 
 ## Status Legend
@@ -154,7 +154,6 @@
 - [ ] **`architecture-gate` policy decision + preflight self-test (owner-gated).** The new `architecture-gate-preflight` probe (`ebfcd5e2`) makes the gate SKIP honestly while `SSH_PRIVATE_KEY` is unset — never a false green, never a permanent red. Owner call: configure the secret and DROP the final `continue-on-error` (enforce the EventCatalog breaking-change gate for real), or keep the skip. Either way the probe deserves a fixture self-test. Source: 15-06 §f14/§f15/§g2.
 
 - [ ] **Repository-protection decision (owner).** Verified 2026-10-27: master has NO branch protection (`branches/master/protection` → 404) and NO rulesets (`[]`), so every check is advisory and a skipped job cannot wedge a merge (which is what made the skip-based architecture-gate fix safe). Decide whether to require the currently-passing checks (test / lint / build / checks) and whether `DontMergeMeYet` ("Ready to merge") is the intended merge gate. Source: 15-06 §f19/§f20.
-
 
 - [ ] **FEATURES.md VERIFY pass, then a row-symbol gate.** Eleven rows were written or trued on 2026-11-28 (the 09-00 report, a14 and b4) and the rest of the file still carries its 2026-11-05 state; verify every remaining row against the code, then build the claim-lint idea parked under Documentation polish ideas in `ROADMAP.md` (a gate that asserts each symbol a feature row names exists in source). Sources: the 09-00 report §f9, the 14-00 report §f10 and the 19-05 report §f10. Verify: every row carries a 2026-11 verification or is corrected, and the gate runs in `check-modules` with a planted-drift self-test.
 
