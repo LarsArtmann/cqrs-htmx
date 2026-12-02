@@ -339,7 +339,7 @@ Independent Go modules under one repo — import only what you use.
 | Module                                     | Import path                           | What it gives you                                                                                                                                                                  |
 | ------------------------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **root**                                   | `github.com/larsartmann/cqrs-htmx/v4` | The `App` builder, `HandlerOption` values, middleware, context IDs, error→HTTP mapping, SSE + `transport/` surface, frontend sync, OpenAPI builder, EventCatalog, embedded htmx.js |
-| [identity-model](identity-model/README.md) | `…/cqrs-htmx/identity-model/v4`       | Pure domain types: branded IDs, 27 event payloads, 21 commands, fold functions, Casbin-backed Authz engine — zero IO                                                               |
+| [identity-model](identity-model/README.md) | `…/cqrs-htmx/identity-model/v4`       | Pure domain types: branded IDs, 33 event payloads, 27 commands, fold functions, Casbin-backed Authz engine — zero IO                                                               |
 | [usermgmt](usermgmt/README.md)             | `…/cqrs-htmx/usermgmt/v4`             | Event-sourced identity `Service` (register/login/logout/me, roles, tenants, bots), `/auth/*` HTTP handlers, SQL + in-memory stores, session middleware                             |
 | [usermgmt/webauthn](usermgmt/README.md)    | `…/cqrs-htmx/usermgmt/webauthn/v4`    | WebAuthn passkeys — inject as `ServiceConfig.WebAuthn`                                                                                                                             |
 | [usermgmt/totp](usermgmt/README.md)        | `…/cqrs-htmx/usermgmt/totp/v4`        | TOTP MFA — inject as `ServiceConfig.TOTP`                                                                                                                                          |
@@ -358,31 +358,46 @@ Dependency direction is strict: identity-model is the pure domain source of trut
 
 ### Dependency footprint
 
-Generated 2026-11-21 by `scripts/checks/dep-footprint.sh` — **never hand-edit these numbers**; regenerate and paste whenever any go.mod changes (a release-checklist step). `direct` = non-indirect requires in the module's go.mod; `closure` = the module graph build list (`GOWORK=off go list -m all` line count); `go` = the module's go directive. The script measures all 32 module directories in the repo (examples and test scaffolding included); this table shows the published modules.
+Generated 2026-12-02 by `scripts/checks/dep-footprint.sh` — **never hand-edit these numbers**; regenerate and paste whenever any go.mod changes (a release-checklist step). `direct` = non-indirect requires in the module's go.mod; `closure` = the module graph build list (`GOWORK=off go list -m all` line count); `go` = the module's go directive. The script measures all 32 module directories in the repo (examples and test scaffolding included); this table shows the published modules.
 
-| Module            | direct | closure | go floor |
-| ----------------- | ------ | ------- | -------- |
-| root              | 19     | 78      | 1.27.3   |
-| identity-model    | 8      | 59      | 1.27.3   |
-| usermgmt          | 30     | 245     | 1.27.3   |
-| usermgmt/webauthn | 2      | 24      | 1.27     |
-| usermgmt/totp     | 2      | 9       | 1.27     |
-| usermgmt/oauth2   | 4      | 6       | 1.27     |
-| adminui           | 12     | 230     | 1.27.3   |
-| dashboardui       | 25     | 231     | 1.27.3   |
-| loginpage         | 7      | 230     | 1.27.3   |
-| setup             | 24     | 272     | 1.27.3   |
-| datastar          | 7      | 64      | 1.27.3   |
-| huma              | 6      | 120     | 1.27.3   |
-| health            | 6      | 103     | 1.27.3   |
-| auditlog          | 4      | 86      | 1.27     |
-| systemadapter     | 22     | 247     | 1.27.3   |
-| legalparty-model  | 9      | 74      | 1.27.3   |
-| gfl-usermgmt      | 7      | 242     | 1.27.3   |
+| Module                       | direct | closure | go floor |
+|------------------------------| ------ | ------- | -------- |
+| adminui                      |     12 |     232 |     1.27   |
+| auditlog                     |      4 |      86 |     1.27   |
+| dashboardui                  |     25 |     229 |     1.27   |
+| datastar                     |      7 |      56 |     1.27   |
+| e2e/server                   |     22 |     309 |     1.27   |
+| examples/admin-demo          |     12 |     236 |     1.27   |
+| examples/async-startup-demo  |      1 |     272 |     1.27   |
+| examples/basic               |      8 |      77 |     1.27   |
+| examples/catalog-demo        |     10 |     235 |     1.27   |
+| examples/dashboard-demo      |     12 |     200 |     1.27   |
+| examples/datastar-demo       |     10 |      63 |     1.27   |
+| examples/middleware-demo     |      9 |     154 |     1.27   |
+| examples/middleware-showcase |      3 |      67 |     1.27   |
+| examples/observability-demo  |     11 |     156 |     1.27   |
+| examples/samber-do-demo      |     15 |     286 |     1.27   |
+| examples/setup-demo          |      7 |     272 |     1.27   |
+| examples/sync-demo           |      6 |      67 |     1.27   |
+| examples/system-demo         |      6 |     246 |     1.27   |
+| gfl-usermgmt                 |      7 |     244 |     1.27   |
+| .                            |     19 |      78 |     1.27   |
+| health                       |      6 |     103 |     1.27   |
+| huma                         |      6 |     120 |     1.27   |
+| identity-model               |      8 |      51 |     1.27   |
+| integration_test             |     37 |     336 |     1.27   |
+| legalparty-model             |     10 |      76 |     1.27   |
+| loginpage                    |      7 |     232 |     1.27   |
+| setup                        |     25 |     275 |     1.27   |
+| systemadapter                |     22 |     249 |     1.27   |
+| usermgmt                     |     30 |     231 |     1.27   |
+| usermgmt/oauth2              |      4 |       6 |     1.27   |
+| usermgmt/totp                |      2 |       9 |     1.27   |
+| usermgmt/webauthn            |      2 |      24 |     1.27   |
 
 ### Subpackages in the root module
 
-The root module is not one flat package. Four packages sit beside `cqrshtmx`, each
+The root module is not one flat package. Four façade-replaced packages sit beside `cqrshtmx` (`openapi/`, `transport/`, `authztest/` and `result/` are further importable packages), each
 independently importable when you want one concern without the whole handler builder:
 
 | Package        | Import path                                        | What it owns                                                                                                                                                 |
