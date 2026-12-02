@@ -1264,6 +1264,8 @@
                       bash bash scripts/selftests/test-check-todo-hygiene.sh
                       bash bash scripts/checks/check-conflict-markers.sh
                       bash bash scripts/selftests/test-check-conflict-markers.sh
+                      bash bash scripts/checks/check-goos-filename.sh
+                      bash bash scripts/selftests/test-check-goos-filename.sh
                       bash bash scripts/checks/check-debug-files.sh
                       bash bash scripts/selftests/test-check-debug-files.sh
                       bash bash scripts/selftests/test-e2e-kill-strays.sh
@@ -1350,6 +1352,8 @@
                         "todo-hygiene-self-test:bash scripts/selftests/test-check-todo-hygiene.sh"
                         "conflict-markers:bash scripts/checks/check-conflict-markers.sh"
                         "conflict-markers-self-test:bash scripts/selftests/test-check-conflict-markers.sh"
+                        "goos-filename:bash scripts/checks/check-goos-filename.sh"
+                        "goos-filename-self-test:bash scripts/selftests/test-check-goos-filename.sh"
                         "debug-files:bash scripts/checks/check-debug-files.sh"
                         "debug-files-self-test:bash scripts/selftests/test-check-debug-files.sh"
                         "e2e-kill-strays-self-test:bash scripts/selftests/test-e2e-kill-strays.sh"
@@ -2006,6 +2010,45 @@
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-check-conflict-markers.sh
+                  '';
+                }
+              );
+            };
+
+            check-goos-filename = {
+              type = "app";
+              meta.description = "Refuse a Go file whose NAME carries a GOOS/GOARCH build constraint its //go:build line does not declare (gotcha 74: tracking_js_test.go was silently never compiled)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "check-goos-filename";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.gawk
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/check-goos-filename.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-check-goos-filename = {
+              type = "app";
+              meta.description = "Fixture self-test for check-goos-filename.sh (13 cases: clean/untagged _js_test.go/tagged pass/_linux.go/non-platform token/compound line/other token/late line/testdata/untracked/non-repo/unknown argument)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-check-goos-filename";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-check-goos-filename.sh
                   '';
                 }
               );

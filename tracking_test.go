@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -784,6 +785,13 @@ func TestTrackerScriptHandler(t *testing.T) {
 		t.Fatalf("GET status = %d, want 200", first.Code)
 	}
 
+	// The tracker is larger than net/http's implicit-length buffer, so the
+	// size must be stated by the handler: without it a client cannot tell a
+	// truncated response from the whole script, and HEAD answers without one.
+	if want := strconv.Itoa(first.Body.Len()); first.Header().Get("Content-Length") != want || want == "0" {
+		t.Errorf("Content-Length = %q, want the served byte count %s", first.Header().Get("Content-Length"), want)
+	}
+
 	if got := first.Header().Get("Content-Type"); got != "text/javascript; charset=utf-8" {
 		t.Errorf("Content-Type = %q", got)
 	}
@@ -811,11 +819,12 @@ func TestTrackerScriptHandler(t *testing.T) {
 	}
 
 	// net/http discards a HEAD response's body on the wire; the handler level
-	// only owes the same status and validator as GET.
+	// owes the same status, validator and size as GET.
 	head := serveTrack(handler, httptest.NewRequest(http.MethodHead, "/-/tracker.js", nil))
-	if head.Code != http.StatusOK || head.Header().Get("ETag") != etag {
-		t.Errorf("HEAD = %d with ETag %q, want 200 and the GET validator %q",
-			head.Code, head.Header().Get("ETag"), etag)
+	if head.Code != http.StatusOK || head.Header().Get("ETag") != etag ||
+		head.Header().Get("Content-Length") != strconv.Itoa(len(script)) {
+		t.Errorf("HEAD = %d with ETag %q and Content-Length %q, want 200, the GET validator %q and the GET size %d",
+			head.Code, head.Header().Get("ETag"), head.Header().Get("Content-Length"), etag, len(script))
 	}
 
 	post := serveTrack(handler, httptest.NewRequest(http.MethodPost, "/-/tracker.js", nil))
@@ -825,6 +834,52 @@ func TestTrackerScriptHandler(t *testing.T) {
 
 	if got := cqrshtmx.AssetETag("cqrs-tracker", []byte(script)); got != etag {
 		t.Errorf("ETag %s is not AssetETag of the served bytes (%s)", etag, got)
+	}
+}
+
+// deviceKeyFacts are the byte-identical lines both browser scripts must carry.
+var deviceKeyFacts = []string{
+	`const CLIENT_ID_KEY = "cqrs-htmx-client-id";`,
+	`const ENC = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";`,
+	`/^[0-9A-HJKMNP-TV-Z]{26}$/`,
+	"const bytes = new Uint8Array(16);",
+	"for (let i = 0; i < 10; i++)",
+	"for (let i = 0; i < 16; i++)",
+	"return timePart + randPart;",
+	"localStorage.getItem(CLIENT_ID_KEY)",
+	"localStorage.setItem(CLIENT_ID_KEY, cid)",
+}
+
+// TestTrackerDeviceKeyMatchesSyncClient pins the duplicated device-key block:
+// tracking/tracker.js and sync/sync-client.js are two standalone no-build
+// scripts, so the block cannot be shared code. If the storage key or the ULID
+// shape drifts between them, the server counts one browser as two devices.
+func TestTrackerDeviceKeyMatchesSyncClient(t *testing.T) {
+	t.Parallel()
+
+	tracker := serveTrack(
+		cqrshtmx.TrackerScriptHandler(),
+		httptest.NewRequest(http.MethodGet, "/-/tracker.js", nil),
+	).Body.String()
+
+	syncClient, err := os.ReadFile("sync/sync-client.js")
+	if err != nil {
+		t.Fatalf("read sync/sync-client.js: %v", err)
+	}
+
+	for path, script := range map[string]string{
+		"tracking/tracker.js": tracker,
+		"sync/sync-client.js": string(syncClient),
+	} {
+		if !strings.Contains(script, "function ulid()") {
+			t.Errorf("%s: no ulid() generator (the pin would pass vacuously)", path)
+		}
+
+		for _, fact := range deviceKeyFacts {
+			if !strings.Contains(script, fact) {
+				t.Errorf("%s lost the shared device-key fact %q", path, fact)
+			}
+		}
 	}
 }
 

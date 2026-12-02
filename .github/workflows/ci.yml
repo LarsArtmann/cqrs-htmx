@@ -228,6 +228,14 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # The root module's JS suites (tracking/jstests, sync/jstests) run
+      # under `go test` through node:test. runJSSuite is FATAL without a node
+      # runtime under CI=true, so the toolchain is pinned here instead of
+      # inheriting whatever the runner image ships.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
       # systemadapter + examples/system-demo replace
       # go-cqrs-lite/metaengine/projectionadapter/v4 with the sibling master
       # (unpublished v4.5.0 API; removal condition in AGENTS.md). The replace
@@ -802,6 +810,16 @@ jobs:
 
       - name: Session route wrapper self-test
         run: bash scripts/selftests/test-check-session-route-wrappers.sh
+
+      # Gotcha 74: a Go file whose name ends in a GOOS/GOARCH token is
+      # constraint-gated by the compiler whether or not the author meant it
+      # (tracking_js_test.go never compiled on the host, so its Node suite
+      # never ran). A name-implied constraint must be declared in //go:build.
+      - name: GOOS/GOARCH filename gate
+        run: bash scripts/checks/check-goos-filename.sh
+
+      - name: GOOS/GOARCH filename gate self-test
+        run: bash scripts/selftests/test-check-goos-filename.sh
 
       # ADR-0057: the four authorization anti-patterns that made the 2026-11-02
       # consumer audit expensive — ephemeral grants, untyped engine calls, raw
