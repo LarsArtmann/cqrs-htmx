@@ -45,7 +45,7 @@ Everything below is limited to this run's own work and what it noticed on the wa
 | a7 | **`check-skill-claims` reads the upstream aliases** | `htmx` and `httperr` checked like any in-repo module; `event`, `errorfamily`, `httputil` resolved through `go list` into the module cache, advisory by default, strict under `SKILL_CLAIMS_STRICT=1`; self-test cases 6–8; `cc4b343d` |
 | a8 | **`bump-dep`'s flake app lists `procps`**, so its live-sweep warning names the owning command under `nix run` | `flake.nix`, `cc4b343d` |
 | a9 | **Executed rows retired in the same pass they were executed** | the `check-skill-claims` widening row and the `procps` half of the gate-micro-items remainder are gone from TODO_LIST; CHANGELOG carries both |
-| a10 | **A rule-F violation of my own batch 06 is fixed** (`go test`s in AGENTS.md:37) | `annotate` gate went FAIL → PASS on that one word |
+| a10 | **A rule-F violation of my own batch 06 is fixed** (`go test` runs in AGENTS.md:37) | `annotate` gate went FAIL → PASS on that one word |
 | a11 | **The duplicate `### Housekeeping` heading under CHANGELOG `[Unreleased]` is merged** | `37908550` |
 
 ## b) PARTIALLY DONE

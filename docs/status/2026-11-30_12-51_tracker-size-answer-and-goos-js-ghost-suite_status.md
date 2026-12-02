@@ -178,7 +178,7 @@ Everything below is limited to this run's own work and what it noticed on the wa
    tracked Go file whose final name token is `js`, `wasm`, `linux`, etc. unless it is a real
    platform file; or assert every expected test appears in `go test -list`. Impact: one silent
    suite cost four days of false confidence. Effort: S.
-2. **Make a skipped JS suite loud.** `runJSSuite` currently `t.Skip`s when Node is missing, and
+2. **Make a skipped JS suite loud.** `runJSSuite` currently skips through `t.Skip` when Node is missing, and
    the skip is only visible in verbose output. In CI, fail; locally, log the count. Impact: the
    verification seam cannot quietly disappear. Effort: S.
 3. **Give browser assets a size report.** One script that prints raw / gzip / minified for the
