@@ -34,7 +34,7 @@ Every row below was checked against the tree by command before it was ranked.
 | TODO row | Verdict                               | Evidence                                                                                              |
 | -------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | 156      | Shared-tree branch guard — **DONE**   | `PREFLIGHT_EXPECTED_BRANCH` in `scripts/tools/preflight-tree-check.sh:88-92`, fixture cases in `scripts/selftests/test-preflight-tree-check.sh:114,124`, runbook line `docs/runbooks/session-start.md:17`. The row never recorded it. |
-| 204      | README TOC decision — **DONE**        | `df3a9399 docs(readme): add annotated table of contents`; the README carries a 16-entry contents list. The decision was YES. |
+| 205      | README TOC decision — **DONE**        | `df3a9399 docs(readme): add annotated table of contents`; the README carries a 16-entry contents list. The decision was YES. |
 | 175      | Recount the e2e specs — **DONE**      | trued 2026-12-02: 104 tests over 26 spec files × 5 servers in AGENTS.md.                                                              |
 | 57       | axe sweeps for remaining adminui pages — **DONE by its own text**, box never ticked | the row says "DONE 2026-11-24 … 8/8 green".                                                            |
 | 12–14    | Three real tasks filed under **"Status Legend"** | they are P2 work (e2e merge specs, gfl merge feature, legalparty retention test) sitting between the legend and the legend keys. Misfiled, not done. |
@@ -45,7 +45,7 @@ Every row below was checked against the tree by command before it was ranked.
 | 163      | tracker hardening                     | confirmed open: no GOOS gate, no CI Node step, no `Content-Length` assertion, `t.Skip` at `js_suite_test.go:19`. |
 
 These retirements are applied to `TODO_LIST.md` in the same change as this plan
-(rows 156, 204, 175; rows 12–14 move under P2).
+(rows 156, 175, 205; rows 12–14 move under P2).
 
 ## 2. The Pareto split
 
@@ -124,7 +124,7 @@ turn green or become executable when the task lands. Row numbers are
 | T03 | Post-tag conversion A: `examples/basic` on the props seam + the three browser specs; bump its `go.mod`; green | 4 % | High | 100 | adopters see the seam used | 183                                                                                                            | 182 (adminui adoption decision)                                                                      |
 | T04 | Post-tag conversion B: `bump-dep` sweep to v4.20.0; rebase `feat/client-tracking-setup`; land the six red checks green; fast-forward | 4 % | High | 100 | setup consumers get tracking | 184, 163 (the browser spec half)                                                                               | setup's own tag                                                                                        |
 | T05 | Tracker hardening: GOOS-filename gate + fixture, Node pinned in CI, `runJSSuite` fails under `CI=true`, `Content-Length` test, device-key drift test, size report, direct jstest CI step | 4 % | High | 100 | a suite that cannot vanish | 163                                                                                                            | —                                                                                                     |
-| T06 | TODO_LIST rebuild pass: split rows 35 and 106 into per-item rows; move rows 12–14 under P2; retire rows 57, 156, 204, 175; re-run `check-todo-hygiene` | 4 % | Medium | 60 | the backlog is usable | 12–14 (moved), 57, 156, 175, 204 (retired); 35, 106 (split)                                                   | every later harvest                                                                                    |
+| T06 | TODO_LIST rebuild pass: split rows 35 and 106 into per-item rows; move rows 12–14 under P2; retire rows 57, 156, 175, 205; re-run `check-todo-hygiene` | 4 % | Medium | 60 | the backlog is usable | 12–14 (moved), 57, 156, 175, 204 (retired); 35, 106 (split)                                                   | every later harvest                                                                                    |
 | T07 | README and FEATURES honesty: unreleased labels on `Views`/`QuerySet`/`OOBTempl`/`TrackHandler`; module rows for legalparty-model and gfl-usermgmt; full sub-package table; FEATURES metrics re-derived `[quiet]`; row-symbol gate | 4 % | High | 100 | a reader is not promised what the tag lacks | 158, 146 (this quarter's sweep)                                                                                | —                                                                                                     |
 | T08 | One owner-decision packet: every class-C decision on one row each (question, recommendation, wrong-answer cost, where it is recorded), replacing the scatter across four proposals and twelve ROADMAP questions | 20 % | Critical | 60 | the owner answers once | collects 28 rows' decision halves (see §2.4)                                                                   | the execution half of each of those rows                                                             |
 | T09 | Small-truth batch A: single-source the `*Service` ceilings; `EventSourcedSetup` no-mirror pin; the two `TOTPDisabled` fold decisions with a test; API-surface pin for adminui and setup; nested-module tag subject decision | 20 % | Medium | 100 | later extractions stay cheap | 171, 172, 173, 174, 176                                                                                        | ADR-0038 continuation                                                                                 |
@@ -139,7 +139,7 @@ turn green or become executable when the task lands. Row numbers are
 | T18 | identity-model and authz code: reject empty email in `decideChangeEmail` with a test (verify first whether the 2026-11-27 `ChangeEmail` change already covers it), `Role`/`Action` validation or drop the `Valid()` implication, `RolesInAllDomains` doc | 80 % | High | 100 | a bug class closed | 94, 95 (items 1–3)                                                                                             | —                                                                                                     |
 | T19 | Docs polish A: production-readiness guide §10 teaches `Config.CSPBuilder` first with the demo adoption; the skill gains the CSP-knob recipe; fan-out sync re-verified | 80 % | Medium | 45 | consumers find the one-liner | 101, 102                                                                                                       | —                                                                                                     |
 | T20 | Host and fleet hygiene record: `df -h /mnt/buildcache`, BuildFlow state DB size, the two BuildFlow checkouts' divergence; written as one memo for the owner's reconcile decision | 80 % | Low | 30 | the box stops producing false reds | 54, 75, 97, 196 (this month's reading)                                                                         | —                                                                                                     |
-| T21 | v5 preparation: refresh `docs/guides/v5-removal-inventory.md` against the tree; upgrade-codemod Track A spike (one rule, dry-run, golden fixture); `RequireSession` home decision drafted | 80 % | Medium | 100 | the v5 window is cheap | 202, 203, 197 (prep), 28 (inventory half)                                                                     | —                                                                                                     |
+| T21 | v5 preparation: refresh `docs/guides/v5-removal-inventory.md` against the tree; upgrade-codemod Track A spike (one rule, dry-run, golden fixture); `RequireSession` home decision drafted | 80 % | Medium | 100 | the v5 window is cheap | 202, 204, 197 (prep), 28 (inventory half)                                                                     | —                                                                                                     |
 | T22 | Parked lanes, re-verified not re-opened: DataStar Tier 4, Stripe billing, appkit, metaengine W3/W4, props-seam deferred tail; one line each on whether the trigger fired | 80 % | Low | 30 | no parked row is mistaken for work | 116, 127, 182, 185, 188, 190, 192                                                                              | —                                                                                                     |
 | T23 | Docs polish B: skill truth passes for `references/realtime.md`, `references/usermgmt.md`, the module READMEs, the httputil rows of `core-api.md`; `docs/screenshots/README.md` index; `docs/README.md` landing page | 80 % | Medium | 100 | adopters read current API | 149, 82 (README-links contract stays owner)                                                                  | —                                                                                                     |
 | T24 | Standing rhythms, this cycle's run: quarterly README↔FEATURES sweep (if T07 did not finish it), strict release-train receipt, erraudit TOTAL receipt and window check, SidebarNav criterion re-check at the current family pin | 80 % | Low | 60 | the calendar items do not rot | 122 (bench leg `[quiet]`), 125, 146, 162 (train receipt), 177 (`[quiet]`), 236                                     | —                                                                                                     |
@@ -193,7 +193,7 @@ prepares and waits.
 | 32  | Split TODO row 35 (fleet-libs follow-through) into one row per open item with its evidence               | T06    | Medium | 12     | the backlog is usable |
 | 33  | Split TODO row 106 (upstream asks) into one row per ask, each tagged with its repo                       | T06    | Medium | 12     | the backlog is usable |
 | 34  | Move rows 12–14 under P2; delete the two DONE sub-rows inside row 56 (axe sweeps)                       | T06    | Medium | 8      | the backlog is usable |
-| 35  | Retire rows 57, 156, 175, 204 with a CHANGELOG housekeeping line                                         | T06    | Medium | 8      | the backlog is usable |
+| 35  | Retire rows 57, 156, 175, 205 with a CHANGELOG housekeeping line                                         | T06    | Medium | 8      | the backlog is usable |
 | 36  | `nix run .#check-todo-hygiene`; fix any rule it names                                                    | T06    | Medium | 6      | the backlog is usable |
 | 37  | README: "What you get" bullets for `Views`/`QuerySet`/`OOBTempl` carry an unreleased-on-master marker   | T07    | High   | 10     | readers |
 | 38  | README: Client tracking section names the tag it ships with; no installable claim before it              | T07    | High   | 8      | readers |
@@ -310,35 +310,66 @@ carry). Maximum effort per task: 12 minutes.
 
 ## 5. Coverage proof — every TODO row lands somewhere
 
-| TODO lines | Coarse task(s) | Class |
-| ---------- | -------------- | ----- |
-| 12, 13, 14 | T10 (14), T16 (12 after the tag), T22 (13 rides the identity-model tag) | A, B |
-| 24, 25 | T02, T08 | A, C |
-| 26, 27, 28 | T27 (receipts), T21 (inventory), T25/T26 (open tails) | B |
-| 30, 32, 34, 37, 38, 39, 41 | T08 (decision halves), T17 (upstream halves), T25/T26 (code tails) | B, C, D |
-| 35, 36 (if present), 43 | T06 (split), T25/T26 | B |
-| 47, 49, 53, 55, 105, 106, 108–112, 119–124, 136, 150, 193–195 | T17 (drafts), T08 (filing ticks), T13 (CI wiring of 124) | D |
-| 48, 50, 51, 52, 56, 58, 59, 60, 61 | T13 (51, 59 item 3), T16 (52, 60), T08 (61 a/b), T06 (58 stays as a gotcha candidate check) | B, C |
-| 63, 64, 65–98 | T11, T25, T26 | B |
-| 100, 101, 102 | T19 | B |
-| 104 | T17 (rule-heuristic review rides the cqrs-lint asks) | D |
-| 114–117 | T22 (116 parked), T16 (117's open items) | E, B |
-| 125, 126, 127 | T24 (125), T22 (127), T20 (126 rides the BuildFlow hygiene memo) | E |
-| 129 | T17 (GCL doc-only classifier draft) | D |
-| 130, 134–140, 142, 144 | T16 (130), T17 (136), T08 (135, 137 policy), T13 (138 CI wiring, 144 templ chain check) | B, C |
-| 146, 147, 148, 149 | T24 (146), T16 (147), T08 (148 tick), T23 (149) | B, C |
-| 152, 154 | T08 | C |
-| 156 | done (§1) | — |
-| 158, 160, 162 | T07, T14, T27 | B |
-| 163, 165–178 | T05 (163), T09 (171–174, 176), T12 (166, 167), T10 (168, 169), T15 (170), T24 (175 done, 177), T27 (162), T08 (178) | B, C |
-| 182–186 | T22 (182, 185), T03 (183 unblocks it), T04 (184), T10 (186), T08 (188 promotion) | A, E |
-| 190–192, 197, 198, 200, 202, 203 | T22 (190, 192), T21 (191 prep, 197, 202, 203), T08 (198, 200) | E, C |
-| 196 | T20 | E |
-| 199 | T24 (the quiet-window coverage re-pin) | E |
-| 201 (if present), 204, 205 | done or covered by T24 | — |
-| 236 | T24 | E |
+Line numbers are `TODO_LIST.md` at `4e035a2d`, before the T06 rebuild moves them.
 
-No TODO line is outside this table.
+| TODO line(s) | Coarse task(s) | Class |
+| --- | --- | --- |
+| 12 | T10, T16 | B |
+| 13, 114, 116, 127, 185, 190, 192 | T22 | E |
+| 14, 168–169 | T10 | B |
+| 24–25 | T02, T08 | C |
+| 26, 41 | T25, T26 | B |
+| 27 | T27, T25, T26 | B |
+| 28 | T21, T25, T26 | B |
+| 30, 34 | T08, T25 | C |
+| 32 | T08, T17 | C |
+| 35 | T06 | B |
+| 37–39, 111, 135, 137, 148, 152, 154, 178, 198, 200 | T08 | C |
+| 43, 64–65 | T26 | B |
+| 47, 49, 53, 55, 104–105, 108–110, 119, 129, 136, 139, 150, 193, 195 | T17 | D |
+| 48, 112, 115, 142 | T25 | B |
+| 50, 52, 117, 130, 147 | T16 | B |
+| 51, 124, 138, 144 | T13 | B |
+| 54 | T20, T08 | C |
+| 56 | T06 (the two DONE sub-rows), T08 (the two owner decisions) | C |
+| 57, 156, 175, 205 | done (§1) | — |
+| 58 | T25 (write it as a gotcha or drop it) | B |
+| 59 | T13 (item 3), T25 | B |
+| 60 | T16 (e), T25 | B |
+| 61 | T08 (a, b), T25 | C |
+| 63, 165 | T11 | B |
+| 66–98 | T11, T25, T26 | B |
+| 100 | T26 (source check) | B |
+| 101–102 | T19 | B |
+| 106 | T06 (split), T17 | D |
+| 121 | T08 (S55 tick) | C |
+| 122 | T24, T27 | B |
+| 123 | T17 (watch the filed trio) | D |
+| 125, 199, 236 | T24 | E |
+| 126 | T20 (memo), T08 | C |
+| 134 | T08 (policy) | C |
+| 146 | T07, T24 | B |
+| 149 | T23 | B |
+| 158 | T07 | B |
+| 160 | T14 | B |
+| 162, 177 | T27 | B |
+| 163 | T05 | B |
+| 166–167 | T12 | B |
+| 170 | T15 | B |
+| 171–174, 176 | T09 | B |
+| 182 | T03 unblocks it, T22 | B |
+| 183 | T03 | B |
+| 184 | T04 | B |
+| 186 | T10, T22 | B |
+| 188 | T22, T08 | C |
+| 191 | T21, T22 | B |
+| 194 | T08 (tag decision) | C |
+| 196 | T20 | E |
+| 197, 202 | T21 | B |
+| 203 | T20 (the scorecard variance reading) | B |
+| 204 | T21, T08 | C |
+
+No TODO row is outside this table.
 
 ## 6. Execution graph
 
@@ -346,7 +377,7 @@ No TODO line is outside this table.
 flowchart LR
   subgraph one["1 % → 51 %"]
     T01[T01 push + CI green]
-    T02[T02 root v4.20.0 train\nowner tags]
+    T02[T02 root v4.20.0 train (owner tags)]
     T08[T08 one owner-decision packet]
   end
   subgraph four["4 % → 64 %"]
