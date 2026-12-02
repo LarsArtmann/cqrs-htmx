@@ -24,7 +24,7 @@ Until the tag nothing on `master` needs it: the ADR-0038 increments, the skill a
 
 - **Root `v4.20.0`** — the train above. Tags and pushes are owner actions in this repo.
 - **Commit policy for sessions on the daemon-shared tree (2026-11-28 14:00 report §g.1)** — the daemon commits heuristic snapshots; a session that lands named commits works on its own branch in a private worktree and fast-forwards `master` (the `feat/client-tracking-*` shape). Say whether that is the norm for every session.
-- **audit-all: drain or re-pin (2026-11-28 14:00 report §g.2)** — 668 unharvested historical items against a pin of 263: 205 in the 32 live reports, 463 in archived ones. Raising the pin needs an owner tick.
+- **audit-all: drain or re-pin (2026-11-28 14:00 report §g.2)** — 696 unharvested historical items against a pin of 263 (re-measured 2026-12-02; most now sit in archived files, which the gate replays, so archiving drains nothing). Raising the pin needs an owner tick.
 - **ADR-0038 continuation (2026-11-28 09:00 report §g.3)** — four increments remain (the three OAuth2 delegates, `SessionService`, `UserService`, `MembershipService`). Running default: no dedicated wave; each lands when a change touches its aggregate.
 - **`Service.ChangeEmail`** ships as changed (refuses invalid and taken addresses, stores lower-cased) — running default, unanswered since the 2026-11-27 23:08 report.
 - **§g.1 (20-47 report)** — the NixOS system templ (0.3.1123, unpublished master build) is the hook-poison's last standing cause: repin it to a published release (one-line system-flake change, owner-side), or ask for a runbook patch note first.
