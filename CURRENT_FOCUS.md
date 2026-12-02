@@ -4,11 +4,11 @@
 > Rewrite this file when the focus changes; never append history to it (that is what
 > [CHANGELOG.md](CHANGELOG.md) and `docs/status/` are for).
 
-**As of:** 2026-11-28 14:00 CET (every number below was re-measured by command that day) · **Owner:** Lars · **Module count:** 31 (`go.work`)
+**As of:** 2026-12-02 04:00 CET (every number below was re-measured by command that day) · **Owner:** Lars · **Module count:** 31 (`go.work`)
 
 ## The active thread
 
-**Everything queues behind the next root tag — `v4.20.0` — and the tag is one owner action.** The last train is from 2026-11-24 (root v4.19.1, identity-model v4.18.1, usermgmt v4.21.1, adminui / dashboardui / setup v4.18.1, loginpage v4.19.1, systemadapter v4.14.1, health v4.15.1, datastar v4.13.1, huma v4.1.1; legalparty-model has no tag yet). Since then `master` carries unpublished work in nine modules' `[Unreleased]` sections: root 11 entries (the props seam `QuerySet`/`Views`/`OnLoad`, client tracking's `TrackHandler`), adminui 31, dashboardui 4 (one BREAKING: the `/-/` route prefix is gone), identity-model 2, usermgmt 3 (the `BotService`/`TenantService` composition), systemadapter 1, datastar 2, oauth2 2, totp 1.
+**Everything queues behind the next root tag — `v4.20.0` — and the tag is one owner action.** The last train is from 2026-11-24 (root v4.19.1, identity-model v4.18.1, usermgmt v4.21.1, adminui / dashboardui / setup v4.18.1, loginpage v4.19.1, systemadapter v4.14.1, health v4.15.1, datastar v4.13.1, huma v4.1.1; legalparty-model has no tag yet). Since then `master` carries unpublished work in seven modules' `[Unreleased]` sections: root 18 entries (the props seam `QuerySet`/`Views`/`OnLoad`, client tracking's `TrackHandler`, the setup sync-pull mount), adminui 31, dashboardui 4 (one BREAKING: the `/-/` route prefix is gone), identity-model 2, usermgmt 5 (the `BotService`/`TenantService` composition), systemadapter 1, datastar 2.
 
 A sub-module test or example may only assert PUBLISHED root behavior (gotcha 30), so three pieces are red by construction until the tag exists, in this order:
 
@@ -36,7 +36,8 @@ Until the tag nothing on `master` needs it: the ADR-0038 increments, the skill a
 
 ## Known standing reds (measured 2026-11-28)
 
-- **docs-gates 8 of 10:** `cadence` is ARCHIVE-OVERDUE (32 live reports against 15) and `audit-all` reads 668 against 263. The archive round is the fix for both and needs a verdict on every row of 17 reports.
-- **`GOTOOLCHAIN=local` flake apps on `setup` and `integration_test`:** `go.work` and both modules declare go 1.27.4 while the flake's `pkgs.go_1_27` ships 1.27.3, so `.#coverage-gate`'s setup leg is a load error until the fleet rev moves (TODO row 1, addendum 3). CI runs 1.27.4 and is green.
-- **Green:** CI at `64ea7092` (all jobs; `test` was red for six hours on two dashboardui contract tests and is fixed in `320c01ef`), the strict release-train gate (go-flightrecorder v0.2.2 swept across 19 modules, `64ea7092`), version drift.
+- **docs-gates 9 of 10 (re-measured 2026-12-02):** only `audit-all` is red, 696 unharvested items against the pin of 263; `cadence` is green again after archive round-24 (8 live reports against 15).
+- **CI at `4bec424f` (the 2026-12-01 push) is red on two jobs, both fixed in the tree on 2026-12-02 and waiting for the next push:** `lint (adminui)` (two struct literals that omitted their embedded struct) and `checks` (the docs-freshness scan, a templ-components v1.27.2 claim in `docs/agents-notes.md` against a v1.28.0 tree). The last green push is `930e5d73` (2026-11-29).
+- **Go floor:** `go.work`, `setup` and `integration_test` declare `go 1.27` since `f00dc607`; the 1.27.4 load error on the `GOTOOLCHAIN=local` flake apps is gone by construction.
+- **Green (2026-12-02):** `check-docs-links`, `check-skill-claims` (361 symbols), the readme quick-start compile against published `v4.19.1`, `check-todo-hygiene`, the status row and annotation gates, the corpus and tail ratchets, and the adminui lint with the ambient golangci 2.15.0 after the two-literal fix.
 - **Not re-measured since 2026-11-21:** erraudit TOTAL=354.
