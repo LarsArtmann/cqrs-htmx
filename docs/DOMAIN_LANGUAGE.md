@@ -148,6 +148,7 @@ Immutable records of domain changes.
 | TenantSuspended         | A tenant was suspended (inactive but not deleted)                                                                          | Tenant     |
 | TenantReactivated       | A suspended tenant was reactivated                                                                                         | Tenant     |
 | TenantDeleted           | A tenant was deleted (tombstone)                                                                                           | Tenant     |
+| CredentialUsed        | A sign-in recorded which credential was used, with the sign counter and backup state                                                                                                      | User       |
 | BotRegistered           | A bot was registered with an API token                                                                                     | Bot        |
 | BotDeleted              | A bot was deleted (tombstone)                                                                                              | Bot        |
 | SessionStarted        | A session was created for an actor with its origin (direct login or impersonation)                                                               | Auth audit |
@@ -161,9 +162,9 @@ Immutable records of domain changes.
 | TenantMerged            | The survivor side of a tenant merge: the absorbed tenants recorded on the survivor's stream                                | Tenant     |
 | TenantMergedInto        | The loser tombstone: this tenant stream was merged into a survivor and is terminal                                         | Tenant     |
 | BotTransferred          | A bot moved to a new owner, keeping its ID and token hash                                                                  | Bot        |
-| BillToOpened            | A tenant's billing link was created, naming the first legal party bills go to                                              | BillTo     |
-| BillToRedirected        | A tenant's bills now go to another legal party; the previous party stays journaled                                         | BillTo     |
-| BillToClosed            | A tenant's billing link closed (terminal, retained)                                                                        | BillTo     |
+| BillToOpened            | A tenant's billing link was created, naming the first legal party bills go to                                              | BillTo (legalparty-model) |
+| BillToRedirected        | A tenant's bills now go to another legal party; the previous party stays journaled                                         | BillTo (legalparty-model) |
+| BillToClosed            | A tenant's billing link closed (terminal, retained)                                                                        | BillTo (legalparty-model) |
 
 ## Commands
 
@@ -192,6 +193,7 @@ Intents that trigger state changes.
 | DeleteTenant          | Delete a tenant (tombstone; cascades memberships)             | TenantDeleted                                                              | Tenant     |
 | RegisterBot           | Register a bot with an API token for automated access         | BotRegistered                                                              | Bot        |
 | DeleteBot             | Delete a bot (tombstone)                                      | BotDeleted                                                                 | Bot        |
+| RecordCredentialUse  | Record a credential sign-in (counter and backup state) after a successful ceremony                                                                        | CredentialUsed                                                             | User       |
 | MergeUsers            | Fold duplicate users into a survivor (adopt assets, record)   | CredentialAdded/ExternalAccountLinked/TOTPEnabled/EmailVerified/UserMerged | User       |
 | MergeUserInto         | Tombstone a duplicate user as merged into a survivor (last)   | UserMergedInto                                                             | User       |
 | RenameTenant          | Change a tenant's display name in place                       | TenantRenamed                                                              | Tenant     |
