@@ -67,7 +67,7 @@ func TestEventFilter_Matches(t *testing.T) {
 		{"matching stream type", EventFilter{StreamType: "TestAgg"}, true},
 		{"non-matching stream type", EventFilter{StreamType: "Other"}, false},
 		{"non-matching stream ID", EventFilter{StreamID: "nonexistent"}, false},
-		{"matching stream ID", EventFilter{StreamID: evt.StreamID().String()}, true},
+		{"matching stream ID", EventFilter{StreamID: evt.StreamID().Get()}, true},
 	}
 
 	for _, tt := range tests {

@@ -75,7 +75,9 @@ func (l Loader[T]) PageOnly() Loader[T] {
 // LoadQuery adapts a dispatched query into a loader. dispatch runs the query
 // (wrap a *query.Dispatcher with [FromDispatcher]); build produces the query
 // value for this request. The result is asserted to V, so a mismatched result
-// type is a rejection rather than a silent zero field.
+// type is a rejection rather than a silent zero field. A nil result is a value
+// when V is an interface type and applies as the zero value, the same as
+// [Load]; for any other V it is a mismatch and a rejection.
 //
 // This is the adapter that keeps the per-query posture: the dispatcher's gate
 // still answers for `query/<Name>`, so a loader can never grant more than the
@@ -105,6 +107,14 @@ func LoadQuery[T any, V any](
 			result, err := dispatch(ctx, qry)
 			if err != nil {
 				return nil, err
+			}
+
+			if result == nil {
+				var zero V
+
+				if any(zero) == nil {
+					return nil, nil
+				}
 			}
 
 			typed, ok := result.(V)

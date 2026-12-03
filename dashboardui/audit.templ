@@ -39,7 +39,7 @@ templ commandRows(basePath, nonce string, cmds []*command.PersistedCommand) {
 		<tr>
 			@auditedTimeTypeCells(cmd.ReceivedAt(), string(cmd.Type()))
 			<td>{ string(cmd.StreamType()) }</td>
-			<td><span class="mono">{ truncate(cmd.StreamID().String(), listIDWidth) }</span> @copyButton(cmd.StreamID().String(), "", nonce)</td>
+			<td><span class="mono">{ truncate(cmd.StreamID().Get(), listIDWidth) }</span> @copyButton(cmd.StreamID().Get(), "", nonce)</td>
 			<td><span class="mono">{ truncate(cmd.ID().String(), eventIDWidth) }</span> @copyButton(cmd.ID().String(), "", nonce)</td>
 			<td>@buttonLink("View", basePath+"/commands/"+cmd.ID().String(), "", display.ButtonSecondary, false)</td>
 		</tr>

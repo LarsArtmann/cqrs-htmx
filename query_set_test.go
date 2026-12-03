@@ -471,9 +471,27 @@ var _ = Describe("QuerySet", func() {
 					return &bddTemplComponent{html: props.Name}
 				})), querySetPageRequest())
 
-			GinkgoWriter.Printf("BODY: %s\n", w.Body.String())
 			Expect(w.code()).To(Equal(http.StatusOK))
 			Expect(w.Body.String()).To(Equal("fault=<nil>"))
+		})
+
+		It("rejects a nil result for a value-typed V", func() {
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.LoadQuery[querySetProps, int]("Count",
+					func(_ context.Context, _ query.Query) (any, error) { return nil, nil },
+					func(_ context.Context) (query.Query, error) { return &countWidgetsQuery{}, nil },
+					func(props *querySetProps, value int) { props.Count = value }),
+			)
+
+			var sink error
+
+			app := newQuerySetTestApp(&sink)
+			serve(app.QuerySet(set,
+				cqrshtmx.RenderTemplResult(func(props querySetProps) cqrshtmx.TemplComponent {
+					return &bddTemplComponent{html: "ok"}
+				})), querySetPageRequest())
+
+			Expect(errorfamily.Code(sink)).To(Equal("unexpected_result_type"))
 		})
 
 		It("maps a render failure through the App-level error handler", func() {

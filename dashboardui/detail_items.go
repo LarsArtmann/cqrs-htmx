@@ -158,16 +158,17 @@ func attributionItems(userID id.UserID, deviceKey, nonce string) []display.Defin
 
 // metadataItems builds the correlation, causation, actor, and request
 // definition items shared by the command, query, and event detail pages.
-// Blank IDs and zero actors are omitted.
-func metadataItems(corrID, causID, reqID string, actorID prefixedActorID, nonce string) []display.DefinitionItem {
+// Zero IDs and zero actors are omitted: a zero typed ID would render as an
+// all-zero placeholder string, which is noise rather than information.
+func metadataItems(corrID id.CorrelationID, causID id.CausationID, reqID id.RequestID, actorID prefixedActorID, nonce string) []display.DefinitionItem {
 	items := make([]display.DefinitionItem, 0, maxMetadataItems)
 
-	if corrID != "" {
-		items = append(items, defItemCopy("Correlation ID", monoSpan(esc(corrID)), corrID, nonce))
+	if !corrID.IsZero() {
+		items = append(items, defItemCopy("Correlation ID", monoSpan(esc(corrID.String())), corrID.String(), nonce))
 	}
 
-	if causID != "" {
-		items = append(items, defItemCopy("Causation ID", monoSpan(esc(causID)), causID, nonce))
+	if !causID.IsZero() {
+		items = append(items, defItemCopy("Causation ID", monoSpan(esc(causID.String())), causID.String(), nonce))
 	}
 
 	if !actorID.IsZero() {
@@ -175,8 +176,8 @@ func metadataItems(corrID, causID, reqID string, actorID prefixedActorID, nonce 
 		items = append(items, defItemCopy("Actor ID", monoSpan(esc(actorPrefixed)), actorPrefixed, nonce))
 	}
 
-	if reqID != "" {
-		items = append(items, defItemCopy("Request ID", monoSpan(esc(reqID)), reqID, nonce))
+	if !reqID.IsZero() {
+		items = append(items, defItemCopy("Request ID", monoSpan(esc(reqID.String())), reqID.String(), nonce))
 	}
 
 	return items
@@ -189,8 +190,8 @@ func commandMetaItems(cmd *command.PersistedCommand, nonce string) []display.Def
 	meta := cmd.Metadata()
 
 	metaItems := metadataItems(
-		meta.CorrelationID.String(), meta.CausationID.String(),
-		meta.RequestID.String(), meta.ActorID, nonce,
+		meta.CorrelationID, meta.CausationID,
+		meta.RequestID, meta.ActorID, nonce,
 	)
 	attribution := attributionItems(
 		meta.UserID, meta.Custom[command.MetadataKey(event.MetadataKeyClientID)], nonce,
@@ -199,7 +200,7 @@ func commandMetaItems(cmd *command.PersistedCommand, nonce string) []display.Def
 	items = append(items,
 		defItem("Command Type", string(cmd.Type())),
 		defItem("Stream Type", string(cmd.StreamType())),
-		defItemCopy("Stream ID", monoSpan(esc(cmd.StreamID().String())), cmd.StreamID().String(), nonce),
+		defItemCopy("Stream ID", monoSpan(esc(cmd.StreamID().Get())), cmd.StreamID().Get(), nonce),
 		defItem("Received At", cmd.ReceivedAt().Format("2006-01-02 15:04:05")),
 		defItemCopy("Command ID", monoSpan(esc(cmd.ID().String())), cmd.ID().String(), nonce),
 	)
@@ -214,8 +215,8 @@ func queryMetaItems(q *query.PersistedQuery, nonce string) []display.DefinitionI
 	meta := q.Metadata()
 
 	metaItems := metadataItems(
-		meta.CorrelationID.String(), meta.CausationID.String(),
-		meta.RequestID.String(), meta.ActorID, nonce,
+		meta.CorrelationID, meta.CausationID,
+		meta.RequestID, meta.ActorID, nonce,
 	)
 	attribution := attributionItems(
 		meta.UserID, meta.Custom[query.MetadataKey(event.MetadataKeyClientID)], nonce,
@@ -263,7 +264,7 @@ func dlqEntryErrorItems(entry projectionhost.DeadLetterEntry, nonce string) []di
 func snapshotMetaItems(snap *snapshot.Snapshot, nonce string) []display.DefinitionItem {
 	return []display.DefinitionItem{
 		defItem("Stream Type", string(snap.StreamType)),
-		defItemCopy("Stream ID", monoSpan(esc(snap.StreamID.String())), snap.StreamID.String(), nonce),
+		defItemCopy("Stream ID", monoSpan(esc(snap.StreamID.Get())), snap.StreamID.Get(), nonce),
 		defItem("Version", snap.Version.String()),
 		defItem("Created At", snap.CreatedAt.Format(time.RFC3339)),
 		defItem("State Size", humanByteSize(len(snap.State))),
@@ -292,7 +293,7 @@ func (d *Dashboard) snapshotStateText(state []byte) string {
 func eventMetaItems(evt event.Event, meta event.Metadata, nonce string) []display.DefinitionItem {
 	items := []display.DefinitionItem{
 		defItem("Stream Type", string(evt.StreamType())),
-		defItemCopy("Stream ID", monoSpan(esc(evt.StreamID().String())), evt.StreamID().String(), nonce),
+		defItemCopy("Stream ID", monoSpan(esc(evt.StreamID().Get())), evt.StreamID().Get(), nonce),
 		defItem("Version", evt.Version().String()),
 		defItem("Schema Version", strconv.FormatInt(int64(evt.SchemaVersion()), 10)),
 		defItem("Encoding", string(evt.Encoding())),
@@ -300,9 +301,22 @@ func eventMetaItems(evt event.Event, meta event.Metadata, nonce string) []displa
 	}
 
 	items = append(items, metadataItems(
-		meta.CorrelationID.String(), meta.CausationID.String(),
-		meta.RequestID.String(), meta.ActorID, nonce,
+		meta.CorrelationID, meta.CausationID,
+		meta.RequestID, meta.ActorID, nonce,
 	)...)
+
+	// The typed Causation value (event metadata only) carries the causing
+	// command: when it names one, the causation entry renders as
+	// "command type (command id)" instead of the bare causation ID.
+	if meta.Causation != nil && meta.Causation.CommandType != "" {
+		detail := meta.Causation.CommandType + " (" + meta.Causation.CommandID.String() + ")"
+		for i, item := range items {
+			if item.Term == "Causation ID" {
+				items[i] = defItemCopy("Causation ID", monoSpan(esc(detail)), detail, nonce)
+				break
+			}
+		}
+	}
 
 	if deadline, ok := evt.Deadline(); ok {
 		items = append(items, defItem("Deadline", deadline.Format(time.RFC3339)))
