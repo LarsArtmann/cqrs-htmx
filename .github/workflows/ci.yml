@@ -236,6 +236,12 @@ jobs:
         with:
           node-version: "24"
 
+      # Every zero-dependency Node suite, run directly and wire-visibly. The
+      # Go wrappers under `go test` are the local path; this line survives a
+      # wrapper that silently never ran (gotcha 74).
+      - name: Run every Node test suite directly
+        run: node --test $(git ls-files '*/jstests/*.test.js')
+
       # systemadapter + examples/system-demo replace
       # go-cqrs-lite/metaengine/projectionadapter/v4 with the sibling master
       # (unpublished v4.5.0 API; removal condition in AGENTS.md). The replace
@@ -820,6 +826,12 @@ jobs:
 
       - name: GOOS/GOARCH filename gate self-test
         run: bash scripts/selftests/test-check-goos-filename.sh
+
+      - name: Browser script size budget
+        run: bash scripts/checks/check-browser-script-size.sh
+
+      - name: Browser script size budget self-test
+        run: bash scripts/selftests/test-check-browser-script-size.sh
 
       # ADR-0057: the four authorization anti-patterns that made the 2026-11-02
       # consumer audit expensive — ephemeral grants, untyped engine calls, raw

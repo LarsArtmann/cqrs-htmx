@@ -1266,6 +1266,8 @@
                       bash bash scripts/selftests/test-check-conflict-markers.sh
                       bash bash scripts/checks/check-goos-filename.sh
                       bash bash scripts/selftests/test-check-goos-filename.sh
+                      bash bash scripts/checks/check-browser-script-size.sh
+                      bash bash scripts/selftests/test-check-browser-script-size.sh
                       bash bash scripts/checks/check-debug-files.sh
                       bash bash scripts/selftests/test-check-debug-files.sh
                       bash bash scripts/selftests/test-e2e-kill-strays.sh
@@ -1354,6 +1356,8 @@
                         "conflict-markers-self-test:bash scripts/selftests/test-check-conflict-markers.sh"
                         "goos-filename:bash scripts/checks/check-goos-filename.sh"
                         "goos-filename-self-test:bash scripts/selftests/test-check-goos-filename.sh"
+                        "browser-script-size:bash scripts/checks/check-browser-script-size.sh"
+                        "browser-script-size-self-test:bash scripts/selftests/test-check-browser-script-size.sh"
                         "debug-files:bash scripts/checks/check-debug-files.sh"
                         "debug-files-self-test:bash scripts/selftests/test-check-debug-files.sh"
                         "e2e-kill-strays-self-test:bash scripts/selftests/test-e2e-kill-strays.sh"
@@ -2050,6 +2054,50 @@
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-check-goos-filename.sh
                   '';
+                }
+              );
+            };
+
+            check-browser-script-size = {
+              type = "app";
+              meta.description = "Size report (raw, gzip -9, min+gzip) and raw-byte budget for every first-party browser script a Go file embeds; --report prints the table without a verdict";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "check-browser-script-size";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.esbuild
+                    pkgs.gawk
+                    pkgs.git
+                    pkgs.gnugrep
+                    pkgs.gzip
+                  ];
+                  text = '''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/check-browser-script-size.sh "$@"
+                  ''';
+                }
+              );
+            };
+
+            test-check-browser-script-size = {
+              type = "app";
+              meta.description = "Fixture self-test for check-browser-script-size.sh (20 cases: within budget/row sizes/over budget/no row/stale row/vendored min.js/not embedded/--report/arguments/non-repo/directory token/comments/_test.go embed/non-numeric ceiling/missing budget/glob token/root-level file)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-check-browser-script-size";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.esbuild
+                    pkgs.gawk
+                    pkgs.git
+                    pkgs.gnugrep
+                    pkgs.gzip
+                  ];
+                  text = '''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-check-browser-script-size.sh
+                  ''';
                 }
               );
             };
