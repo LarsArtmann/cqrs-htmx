@@ -52,6 +52,7 @@ func missingNodeIsFatal(env func(string) string) bool {
 // test lines (`ok 3 name` / `not ok 3 name`, top level and nested).
 func judgeJSSuite(out string) (int, []string) {
 	passed := 0
+
 	var failed []string
 
 	for line := range strings.SplitSeq(out, "\n") {
