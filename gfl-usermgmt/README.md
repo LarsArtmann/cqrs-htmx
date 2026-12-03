@@ -6,18 +6,19 @@ projections, untouched — described as one GFL document
 ([usermgmt.gfl](usermgmt.gfl)) and compiled into an executable test suite.
 Compare the artifacts here against the hand-written originals a directory over.
 
-**Headline: 32 prose scenarios → 32 generated tests (23/23 parity with the
-hand-written suite — 11 happy + 12 rejection — plus 9 read-model and
-audit-journal assertions the hand-written suite never had), green under
-`-race` in ~1s, against the production deciders wired by
-`systemadapter.DomainConfig()`.**
+**Headline: 34 prose scenarios → 34 generated tests (23/23 parity with the
+hand-written suite — 11 happy + 12 rejection — plus 11 scenarios it never
+had: read-model and audit-journal assertions and the two deletion
+cascades), green under `-race` in ~1.5s, against the production deciders
+wired by `systemadapter.DomainConfig()`.**
 
 ## The comparison
 
 | usermgmt hand-rolls                                                                                 | Where                                                  | GFL equivalent here                                                                                                                                                                                                                                           | Command                                   |
 | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| 23 `scenario.Given(...).When(...).Then(...)` tests, each ~35 lines of marshal + adapter boilerplate | `es_scenario*_test.go`                                 | 32 scenarios in prose + 40 bindings, compiled to `usermgmt_test.go`                                                                                                                                                                                           | `gfl generate tests` (below)              |
-| `DeleteTenant` cascade: the service loop-dispatches `RemoveMember` per member                       | `service_tenant.go` (legacy loop, kept)                | ADR-0154 bus deriver in `systemadapter` + the cascade scenario (emitted events, dispatched commands, read model emptied)                                                                                                                                      | deriver + `gfl generate tests`            |
+| 23 `scenario.Given(...).When(...).Then(...)` tests, each ~35 lines of marshal + adapter boilerplate | `es_scenario*_test.go`                                 | 34 scenarios in prose + 44 bindings, compiled to `usermgmt_test.go`                                                                                                                          | `gfl generate tests` (below)              |
+| `DeleteTenant` cascade: the service loop-dispatches `RemoveMember` per member                       | `service_tenant.go` (legacy loop, kept)                | ADR-0154 bus deriver in `systemadapter` + the cascade scenario (emitted events, dispatched commands, read model emptied)                                                                      | deriver + `gfl generate tests`            |
+| `DeleteUser` membership cleanup: the service loop-dispatches `RemoveMember` per membership (sessions still revoked service-side) | `service_misc.go` | `UserDeleted` → `RemoveMember` ADR-0154 deriver in `systemadapter` (same shape as the tenant one) + cascade scenario; bots/Casbin slices remain service-side | deriver + `gfl generate tests`            |
 | `TestEventCatalog_InventoryMatchesEventConstants` (code-vs-code drift police)                       | `es_event_catalog_test.go`                             | spec-vs-universe drift gate with nearest-match suggestions + [events_sync_test.go](events_sync_test.go) (universe-vs-code)                                                                                                                                    | `gfl validate --events-file`              |
 | `ArchitectureCatalog()` (hand-built topology, one flat service)                                     | `es_architecture_catalog.go`                           | [usermgmt.dot](usermgmt.dot) / [usermgmt.png](usermgmt.png) — the feature graph with typed edges                                                                                                                                                              | `gfl parse`                               |
 | `GET /events/catalog` served from runtime registration (`DefaultEventCatalog()`)                    | `es_event_catalog.go` + `es_event_catalog_artifact.go` | the endpoint now serves the committed generated artifact `usermgmt/event-catalog.json` (byte-identical, ETag-verified); the spec-side gate chains through `usermgmt.gfl` → [usermgmt-events.json](usermgmt-events.json) → identity-model constants → artifact | `gfl validate --events-file` + sync tests |
@@ -76,22 +77,23 @@ not-found across user, tenant, membership, bot) have GFL counterparts.
 
 | Hand-written (usermgmt)           | LOC | GFL rebuild (here)                          |     LOC |
 | --------------------------------- | --: | ------------------------------------------- | ------: |
-| `es_scenario*_test.go` (23 tests) | 602 | `usermgmt.gfl` (32 scenarios, 7 features)   |     283 |
-|                                   |     | `gfl.bindings.json` (40 patterns)           |     177 |
-|                                   |     | `helpers.go` (the only hand-written Go)     |     351 |
-|                                   |     | **authored total**                          | **811** |
-|                                   |     | `usermgmt_test.go` (generated, DO NOT EDIT) |     222 |
+| `es_scenario*_test.go` (23 tests) | 602 | `usermgmt.gfl` (34 scenarios, 7 features)   |     301 |
+|                                   |     | `gfl.bindings.json` (44 patterns)           |     193 |
+|                                   |     | `helpers.go` (the only hand-written Go)     |     391 |
+|                                   |     | **authored total**                          | **885** |
+|                                   |     | `usermgmt_test.go` (generated, DO NOT EDIT) |     242 |
 
-The authored total is ~35% MORE raw lines — and buys 9 extra scenarios the
+The authored total is ~47% MORE raw lines — and buys 11 extra scenarios the
 hand-written suite never had (audit-journal entries, the tenant-events-out
-asymmetry, membership/bot-token/email-lookup read models) on top of 23/23
-parity. The win is what the lines ARE: 283 lines are prose a product owner
-can read and a graph/DOT/catalog are generated from, the bindings are 40
-reusable patterns (not per-test boilerplate), and every regeneration picks
-up parser/generator fixes for free. The hand-written side additionally
-carries per-test event marshaling and adapter closures that the generated
-side never needs. See [VALUE-MAP.md](VALUE-MAP.md) for where else in
-cqrs-htmx this trade pays off — and where it deliberately does not.
+asymmetry, membership/bot-token/email-lookup read models, both deletion
+cascades) on top of 23/23 parity. The win is what the lines ARE: 301 lines
+are prose a product owner can read and a graph/DOT/catalog are generated
+from, the bindings are 44 reusable patterns (not per-test boilerplate), and
+every regeneration picks up parser/generator fixes for free. The
+hand-written side additionally carries per-test event marshaling and
+adapter closures that the generated side never needs. See
+[VALUE-MAP.md](VALUE-MAP.md) for where else in cqrs-htmx this trade pays
+off — and where it deliberately does not.
 
 ## Honest coverage gaps (GFL today)
 
@@ -102,10 +104,21 @@ cqrs-htmx this trade pays off — and where it deliberately does not.
   a tenant with a member removes the member" pins it end to end: emitted
   events, the full dispatched-command list (`DeleteTenant`, `RemoveMember`),
   and the emptied membership read model.
-- **Remaining service-level cascades**: `DeleteUser` → membership + Casbin
-  cleanup and `UpdateRoles` → session revocation live in the service layer,
-  not the event journal, so journal-asserting generated specs cannot pin
-  them — the same deriver-promotion shape closes them when they matter.
+- **DeleteUser membership cascade: CLOSED (2026-11-22, W3 of GFL's
+  worth-verdict plan).** `UserDeleted` → one `RemoveMember` per membership
+  via an ADR-0154 bus deriver in `systemadapter` (same shape as the tenant
+  one, projection catch-up awaited); the scenario "Deleting a user with a
+  membership removes it" pins emitted events, the dispatched-command
+  list (`DeleteUser`, `RemoveMember`), and the emptied membership view.
+  Sessions are still revoked service-side (`service_misc.go` — the only
+  session revocation site in the codebase).
+- **Remaining service-level cleanup**: bots and Casbin policy removal on
+  `DeleteUser` live in the service layer, not the event journal — the same
+  deriver-promotion shape closes them when they matter. ("UpdateRoles →
+  session revocation" was listed here before; no such behavior exists —
+  nothing in the service layer revokes sessions on a role change. If
+  role-change-revokes-sessions is wanted, it is new design work, routed to
+  the owner queue.)
 - **AuthAudit**: LoginSucceeded/LoginFailed/Session* are emitted by the
   service layer around HTTP flows, not by a decider — modeled as a feature
   with relationships only, no executable scenarios.
@@ -132,14 +145,14 @@ cqrs-htmx this trade pays off — and where it deliberately does not.
 
 | File                            | Role                                                                                            |
 | ------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `usermgmt.gfl`                  | The spec: 7 features, 32 scenarios, typed relationships                                         |
-| `gfl.bindings.json`             | Step-to-Go bindings (40 patterns)                                                               |
+| `usermgmt.gfl`                  | The spec: 7 features, 34 scenarios, typed relationships                                         |
+| `gfl.bindings.json`             | Step-to-Go bindings (44 patterns)                                                               |
 | `helpers.go`                    | The only hand-written Go: fixed streams + one helper per binding                                |
 | `usermgmt_test.go`              | Generated (DO NOT EDIT) — the executable suite                                                  |
 | `events_sync_test.go`           | Pins `usermgmt-events.json` to identity-model's 27 constants                                    |
 | `usermgmt-events.json`          | The event universe for the drift gate                                                           |
 | `usermgmt.dot` / `usermgmt.png` | Feature graph (v2 DOT generator + graphviz)                                                     |
-| `eventcatalog/`                 | EventCatalog MDX export (56 resources: 24 services/events + 32 scenario flows via `--bindings`) |
+| `eventcatalog/`                 | EventCatalog MDX export (58 resources: 24 services/events + 34 scenario flows via `--bindings`) |
 
 ## Reproduce
 
