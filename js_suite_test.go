@@ -50,7 +50,10 @@ func missingNodeIsFatal(env func(string) string) bool {
 
 // judgeJSSuite reads a TAP stream and returns the passed count and the failed
 // test lines (`ok 3 name` / `not ok 3 name`, top level and nested).
-func judgeJSSuite(out string) (passed int, failed []string) {
+func judgeJSSuite(out string) (int, []string) {
+	passed := 0
+	var failed []string
+
 	for line := range strings.SplitSeq(out, "\n") {
 		trimmed := strings.TrimSpace(line)
 		switch {
