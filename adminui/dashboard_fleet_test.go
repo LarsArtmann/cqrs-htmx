@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
-	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
 )
 
 // TestRender_DashboardTenantFleetCardsOnce pins the tenant-fleet cards at one
