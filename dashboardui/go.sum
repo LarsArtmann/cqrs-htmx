@@ -162,8 +162,8 @@ github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3 h1:t6+zJntr/N9ah7HEUHab3X
 github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3/go.mod h1:RzBMkLnFnOXEx5R5OVj4pRs+cYToWDQbT0BaOFMUutM=
 github.com/larsartmann/go-cqrs-lite/metaengine/projectionadapter/v4 v4.6.3 h1:hMaLNISxPjQZSeq+D23vbBy8DQG30l3Nny/EkldlYsY=
 github.com/larsartmann/go-cqrs-lite/metaengine/projectionadapter/v4 v4.6.3/go.mod h1:tgj3i5D6ZIv+Kkolocf68FAiMVh0NpWbmrEdWgWFAW4=
-github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.9.2 h1:pCz3KnLQPzdlhirtGAPDYPkqE8ukDk6bqzJGtihonw4=
-github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.9.2/go.mod h1:mltT3FZ3kwf4bIkez1Bsnj/dYPIMyA6kNAKJ8WTWKa0=
+github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.10.0 h1:VmlHXTEQ9hHtuF/2TUThpMx+agNXY/EChsXeQsNiIpA=
+github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.10.0/go.mod h1:OqCi7e6o7MXlZZBG9Eftt50e6tQwjqDDxtEYeISRI+g=
 github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.27.0 h1:COAoqWLxuvUdzqV1dVV7W9OLmvedRSIaVAl01ZAIQ50=
 github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.27.0/go.mod h1:ZQW/mF11atieQLSN/eI1X62/8j5v5y+xYbluluVu8sY=
 github.com/larsartmann/go-cqrs-lite/middleware/v4 v4.7.2 h1:Vzel6eXmS9dum1Pi7tdViiOlSzcH02ajCUXYK6LL5HQ=
@@ -190,8 +190,8 @@ github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2 h1:h7624nwPbDVqIpCX
 github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2/go.mod h1:yl5xmDZ2IbDv6WkBMzbeJ8mNenfWRpXpImfj1gTTTus=
 github.com/larsartmann/go-cqrs-lite/storage/v4 v4.11.2 h1:zhyol1BPEsOGTDQMlCuuviH+4agZkmlqJKzB+TBRCYk=
 github.com/larsartmann/go-cqrs-lite/storage/v4 v4.11.2/go.mod h1:CBR3yh5slsqn2l59VhfQ4GE8MUnhdTTcyNx3rktkiX0=
-github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.1 h1:ltHuDrP16kXv3bYlVK/4Vi6+6jxI+gxLxuKzLL6IQYA=
-github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.1/go.mod h1:9w+idbicI8Jmd0AF2VLf7NQp0LuiwbB4o5VgsN4mqco=
+github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0 h1:AxuBiscIUZw9ovId2YiQNBqRglGjxpZaRgpSeMNNJb4=
+github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0/go.mod h1:svg9EmON6JA8wuCKgu6nCAOkd81xd32K6EWOaFw0xw0=
 github.com/larsartmann/go-cqrs-lite/testutil/pgtestcontainer/v4 v4.2.3 h1:6MvhIwZpxMUf9bLN2qBcL4oNtk/s09se2hc4gWJCEgM=
 github.com/larsartmann/go-cqrs-lite/testutil/pgtestcontainer/v4 v4.2.3/go.mod h1:UO3RXsNhk/wo6EAdm3jzjtjJRN4JkeviTvco4sJffmg=
 github.com/larsartmann/go-cqrs-lite/testutil/v4 v4.3.4 h1:pjLtfnaGP1L2xssLxK+zrgagDSZ1gPinUYhyMMLbGQA=
