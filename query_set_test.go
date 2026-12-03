@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -384,22 +386,111 @@ var _ = Describe("QuerySet", func() {
 			Expect(w.Body.String()).To(Equal("standalone"))
 		})
 
-		It("maps a request-guard refusal to its HTTP status without an App", func() {
+		It("maps an unroutable fragment target to a 400 before any loader runs without an App", func() {
+			loaded := false
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.Load("name", func(_ context.Context) (string, error) {
+					loaded = true
+
+					return "standalone", nil
+				}, func(props *querySetProps, value string) { props.Name = value }),
+			)
+			views := cqrshtmx.Views(
+				cqrshtmx.Page(func(props querySetProps) cqrshtmx.TemplComponent {
+					return &bddTemplComponent{html: "page"}
+				}),
+				cqrshtmx.Region("panel", func(props querySetProps) cqrshtmx.TemplComponent {
+					return &bddTemplComponent{html: "panel"}
+				}),
+			)
+
+			handler := cqrshtmx.QuerySetHandler(set, views)
+
+			w := serve(handler, querySetFragmentRequest("nowhere"))
+			Expect(w.code()).To(Equal(http.StatusBadRequest))
+			Expect(loaded).To(BeFalse())
+		})
+
+		It("passes a failing view component through the App-level error handler", func() {
 			set := cqrshtmx.NewQuerySet(
 				cqrshtmx.Load("name", func(_ context.Context) (string, error) {
 					return "standalone", nil
 				}, func(props *querySetProps, value string) { props.Name = value }),
 			)
 
-			handler := cqrshtmx.QuerySetHandler(set,
-				cqrshtmx.RequestGuard(func(_ *http.Request, _ any) error {
-					return errorfamily.NewRejection("guarded", "no")
-				}),
-				cqrshtmx.RenderTempl(&bddTemplComponent{html: "x"}))
+			var sink error
 
-			w := serve(handler, querySetPageRequest())
-			Expect(w.code()).To(Equal(http.StatusBadRequest))
-			Expect(w.Body.String()).To(Equal(""))
+			app := newQuerySetTestApp(&sink)
+			serve(app.QuerySet(set, cqrshtmx.Views(
+				cqrshtmx.Page(func(querySetProps) cqrshtmx.TemplComponent {
+					return &failingTemplComponent{}
+				}),
+			)), querySetPageRequest())
+
+			Expect(errorfamily.Code(sink)).To(Equal("component_failed"))
+		})
+
+		It("passes a failing out-of-band component through the App-level error handler", func() {
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.Load("name", func(_ context.Context) (string, error) {
+					return "standalone", nil
+				}, func(props *querySetProps, value string) { props.Name = value }),
+			)
+
+			var sink error
+
+			app := newQuerySetTestApp(&sink)
+			serve(app.QuerySet(set, cqrshtmx.Views(
+				cqrshtmx.Region("panel", func(querySetProps) cqrshtmx.TemplComponent {
+					return &bddTemplComponent{html: "panel"}
+				}),
+				cqrshtmx.Page(func(querySetProps) cqrshtmx.TemplComponent {
+					return &bddTemplComponent{html: "page"}
+				}),
+				cqrshtmx.OOB("badge", func(querySetProps) cqrshtmx.TemplComponent {
+					return &failingTemplComponent{}
+				}),
+			)), querySetFragmentRequest("panel"))
+
+			Expect(errorfamily.Code(sink)).To(Equal("component_failed"))
+		})
+
+		It("applies a nil interface-typed result as the zero value", func() {
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.LoadQuery[querySetProps, error]("LastFault",
+					func(_ context.Context, _ query.Query) (any, error) { return nil, nil },
+					func(_ context.Context) (query.Query, error) { return &countWidgetsQuery{}, nil },
+					func(props *querySetProps, value error) {
+						props.Name = fmt.Sprintf("fault=%v", value)
+					}),
+			)
+
+			app := newQuerySetTestApp(nil)
+			w := serve(app.QuerySet(set,
+				cqrshtmx.RenderTemplResult(func(props querySetProps) cqrshtmx.TemplComponent {
+					return &bddTemplComponent{html: props.Name}
+				})), querySetPageRequest())
+
+			Expect(w.code()).To(Equal(http.StatusOK))
+			Expect(w.Body.String()).To(Equal("fault=<nil>"))
+		})
+
+		It("maps a render failure through the App-level error handler", func() {
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.Load("name", func(_ context.Context) (string, error) {
+					return "standalone", nil
+				}, func(props *querySetProps, value string) { props.Name = value }),
+			)
+
+			var sink error
+
+			app := newQuerySetTestApp(&sink)
+			serve(app.QuerySet(set,
+				cqrshtmx.Render(func(http.ResponseWriter, *http.Request, any) error {
+					return errorfamily.NewRejection("render_failed", "no")
+				})), querySetPageRequest())
+
+			Expect(errorfamily.Code(sink)).To(Equal("render_failed"))
 		})
 
 		It("maps a render failure without an App", func() {
@@ -1065,6 +1156,13 @@ var _ = Describe("QuerySet", func() {
 		})
 	})
 })
+
+// failingTemplComponent is a view component whose render fails.
+type failingTemplComponent struct{}
+
+func (m *failingTemplComponent) Render(context.Context, io.Writer) error {
+	return errorfamily.NewRejection("component_failed", "the view could not render")
+}
 
 // countWidgetsQuery is the dispatched query the LoadQuery specs register.
 type countWidgetsQuery struct{}
