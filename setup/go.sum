@@ -172,6 +172,8 @@ github.com/larsartmann/go-codec v0.3.4 h1:lnUHCVyZOvuXjiund2mNG6erB8RlX4geZ8g3hC
 github.com/larsartmann/go-codec v0.3.4/go.mod h1:2Z91tpQbj3nZkAQZoIxR+lTkFSUtKr/7yZA1IipDHqE=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1 h1:y/dfijYgI7dntkIesnYZVRFC/zkaXroYKe8wdOqMzpc=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1/go.mod h1:e0p6VzejwsmTHrsF6KihOHkiXuimxiJ1VGpoeTx/qUA=
+github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0 h1:0IlxIRmAGRUKkIrGT/DOhuSS32V2MXMStGBOD1yGdS8=
+github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0/go.mod h1:myvLk5I2X0Qdo/Jot/Y0d6HeVgOp7toHVtQQ0KTejOw=
 github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2 h1:1CbDwBAPSnQrNzz0Rv+/8mjlDWo4Th2daranYR89kWg=
 github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2/go.mod h1:sBuHorL+NTkjEDDIuEkWfAwrW5PjuLG/cjqI8rT/Mjk=
 github.com/larsartmann/go-cqrs-lite/commandlifecycle/v4 v4.3.2 h1:Bcloxpxp74Mii9shoypTMi2HRVnV1aSy7xdn9IdfxiQ=
