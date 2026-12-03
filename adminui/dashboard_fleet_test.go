@@ -5,6 +5,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
+	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
 )
 
 // TestRender_DashboardTenantFleetCardsOnce pins the tenant-fleet cards at one
@@ -42,20 +45,21 @@ func TestRender_DashboardTenantFleetCardsOnce(t *testing.T) {
 func TestSuperAdminStats_TenantFleetValues(t *testing.T) {
 	t.Parallel()
 
-	h, svc := newTestPanel(t, nil)
+	_, svc := newTestPanel(t, nil)
 	mustCreateTenant(t, svc, "acme")
 	mustCreateTenant(t, svc, "ghost")
 	if err := svc.SuspendTenant(t.Context(), identitymodel.NewTenantID("ghost"), "test"); err != nil {
 		t.Fatalf("SuspendTenant: %v", err)
 	}
 
+	h, err := New(Config{Service: svc, Authorizer: RequireAuthenticated()})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
 	cards := h.superAdminStats(pageData{})
 	byLabel := map[string]statCard{}
 	for _, c := range cards {
 		byLabel[c.Label] = c
-		if strings.HasSuffix(c.Label, "tenants") || c.Label == "Tenants" {
-			t.Logf("%s=%s", c.Label, c.Value)
-		}
 	}
 	if got := byLabel["Tenants"].Value; got != "3" {
 		t.Errorf("Tenants = %q, want 3 (acme + ghost + the default tenant)", got)
