@@ -2072,10 +2072,10 @@
                     pkgs.gnugrep
                     pkgs.gzip
                   ];
-                  text = '''
+                  text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/checks/check-browser-script-size.sh "$@"
-                  ''';
+                  '';
                 }
               );
             };
@@ -2094,10 +2094,10 @@
                     pkgs.gnugrep
                     pkgs.gzip
                   ];
-                  text = '''
+                  text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-check-browser-script-size.sh
-                  ''';
+                  '';
                 }
               );
             };

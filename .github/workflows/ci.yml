@@ -238,9 +238,16 @@ jobs:
 
       # Every zero-dependency Node suite, run directly and wire-visibly. The
       # Go wrappers under `go test` are the local path; this line survives a
-      # wrapper that silently never ran (gotcha 74).
+      # wrapper that silently never ran (gotcha 74), and fails when no suite
+      # is found at all.
       - name: Run every Node test suite directly
-        run: node --test $(git ls-files '*/jstests/*.test.js')
+        run: |
+          mapfile -t suites < <(git ls-files '*/jstests/*.test.js')
+          if [ "${#suites[@]}" -eq 0 ]; then
+            echo "no */jstests/*.test.js suite is tracked" >&2
+            exit 1
+          fi
+          node --test "${suites[@]}"
 
       # systemadapter + examples/system-demo replace
       # go-cqrs-lite/metaengine/projectionadapter/v4 with the sibling master
