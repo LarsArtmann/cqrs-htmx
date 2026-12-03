@@ -160,8 +160,8 @@ github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3 h1:t6+zJntr/N9ah7HEUHab3X
 github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3/go.mod h1:RzBMkLnFnOXEx5R5OVj4pRs+cYToWDQbT0BaOFMUutM=
 github.com/larsartmann/go-cqrs-lite/metaengine/projectionadapter/v4 v4.6.3 h1:hMaLNISxPjQZSeq+D23vbBy8DQG30l3Nny/EkldlYsY=
 github.com/larsartmann/go-cqrs-lite/metaengine/projectionadapter/v4 v4.6.3/go.mod h1:tgj3i5D6ZIv+Kkolocf68FAiMVh0NpWbmrEdWgWFAW4=
-github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.9.2 h1:pCz3KnLQPzdlhirtGAPDYPkqE8ukDk6bqzJGtihonw4=
-github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.9.2/go.mod h1:mltT3FZ3kwf4bIkez1Bsnj/dYPIMyA6kNAKJ8WTWKa0=
+github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.10.0 h1:VmlHXTEQ9hHtuF/2TUThpMx+agNXY/EChsXeQsNiIpA=
+github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.10.0/go.mod h1:OqCi7e6o7MXlZZBG9Eftt50e6tQwjqDDxtEYeISRI+g=
 github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.27.0 h1:COAoqWLxuvUdzqV1dVV7W9OLmvedRSIaVAl01ZAIQ50=
 github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.27.0/go.mod h1:ZQW/mF11atieQLSN/eI1X62/8j5v5y+xYbluluVu8sY=
 github.com/larsartmann/go-cqrs-lite/middleware/v4 v4.7.2 h1:Vzel6eXmS9dum1Pi7tdViiOlSzcH02ajCUXYK6LL5HQ=
