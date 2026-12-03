@@ -196,7 +196,7 @@ func (h *Handler) superAdminStats(p pageData) []statCard {
 	svc := h.config.Service
 	users := svc.ReadModel().AllUsers()
 	verified, mfa, passkey, oauth := adoptionCounts(users)
-	tenants := svc.AllTenants()
+	tenants := h.allTenants()
 	stats := make([]statCard, 0, 8)
 	suspended := 0
 	for _, t := range tenants {

@@ -45,6 +45,9 @@ type Handler struct {
 	// memberCount is the read seam behind the tenants list's member counts:
 	// one call is one TenantMembers query. Tests wrap it to count reads.
 	memberCount func(ctx context.Context, tenantID identitymodel.TenantID) int
+	// allTenants is the read seam behind the dashboard's platform stats: one
+	// call is one whole-fleet read. Tests wrap it to count reads.
+	allTenants func() []*usermgmt.Tenant
 }
 
 // New builds an admin panel from config, applying defaults to empty fields and
@@ -82,6 +85,7 @@ func New(config Config) (*Handler, error) {
 		adminFavicon: adminFavicon,
 		clock:        time.Now,
 		memberCount:  countTenantMembers(config.Service),
+		allTenants:   config.Service.AllTenants,
 	}
 	h.nav = buildNav(config, h.labels)
 	h.table = h.buildRouteTable()

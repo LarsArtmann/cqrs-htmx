@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
+	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
 )
 
 // TestRender_DashboardTenantFleetCardsOnce pins the stat cards (matched on
@@ -40,7 +41,8 @@ func TestRender_DashboardTenantFleetCardsOnce(t *testing.T) {
 }
 
 // TestSuperAdminStats_TenantFleetValues pins the fleet values off the one
-// tenant slice the stats read: total and suspended count must agree.
+// tenant slice the stats read: total and suspended count must agree, and the
+// whole-fleet read happens exactly once.
 func TestSuperAdminStats_TenantFleetValues(t *testing.T) {
 	t.Parallel()
 
@@ -55,7 +57,15 @@ func TestSuperAdminStats_TenantFleetValues(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
+	reads := 0
+	h.allTenants = func() []*usermgmt.Tenant {
+		reads++
+		return svc.AllTenants()
+	}
 	cards := h.superAdminStats(pageData{})
+	if reads != 1 {
+		t.Errorf("AllTenants read %d times for the platform stats, want exactly once", reads)
+	}
 	byLabel := map[string]statCard{}
 	for _, c := range cards {
 		byLabel[c.Label] = c

@@ -384,6 +384,40 @@ var _ = Describe("QuerySet", func() {
 			Expect(w.Body.String()).To(Equal("standalone"))
 		})
 
+		It("maps a request-guard refusal to its HTTP status without an App", func() {
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.Load("name", func(_ context.Context) (string, error) {
+					return "standalone", nil
+				}, func(props *querySetProps, value string) { props.Name = value }),
+			)
+
+			handler := cqrshtmx.QuerySetHandler(set,
+				cqrshtmx.RequestGuard(func(_ *http.Request, _ any) error {
+					return errorfamily.NewRejection("guarded", "no")
+				}),
+				cqrshtmx.RenderTempl(&bddTemplComponent{html: "x"}))
+
+			w := serve(handler, querySetPageRequest())
+			Expect(w.code()).To(Equal(http.StatusBadRequest))
+			Expect(w.Body.String()).To(Equal(""))
+		})
+
+		It("maps a render failure without an App", func() {
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.Load("name", func(_ context.Context) (string, error) {
+					return "standalone", nil
+				}, func(props *querySetProps, value string) { props.Name = value }),
+			)
+
+			handler := cqrshtmx.QuerySetHandler(set,
+				cqrshtmx.Render(func(w http.ResponseWriter, _ *http.Request, _ any) error {
+					return errorfamily.NewRejection("render_failed", "no")
+				}))
+
+			w := serve(handler, querySetPageRequest())
+			Expect(w.code()).To(Equal(http.StatusBadRequest))
+		})
+
 		It("maps a fatal loader error to its HTTP status without an App", func() {
 			set := cqrshtmx.NewQuerySet(
 				cqrshtmx.Load("broken", func(_ context.Context) (string, error) {
@@ -446,6 +480,56 @@ var _ = Describe("QuerySet", func() {
 				querySetPageRequest())
 
 			Expect(sink).To(MatchError(buildErr))
+		})
+
+		It("maps a query builder that returns a nil query", func() {
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.LoadQuery("CountWidgets", func(_ context.Context, _ query.Query) (any, error) {
+					return 3, nil
+				}, func(_ context.Context) (query.Query, error) { return nil, nil },
+					func(_ *querySetProps, _ int) {}),
+			)
+
+			var sink error
+
+			app := newQuerySetTestApp(&sink)
+			serve(app.QuerySet(set, cqrshtmx.RenderTempl(&bddTemplComponent{html: "x"})), querySetPageRequest())
+
+			Expect(errorfamily.Code(sink)).To(Equal("query_build_returned_nil"))
+		})
+
+		It("maps a dispatch failure of the built query", func() {
+			dispatchErr := errorfamily.NewRejection("query_refused", "no")
+
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.LoadQuery("CountWidgets", func(_ context.Context, _ query.Query) (any, error) {
+					return nil, dispatchErr
+				}, func(_ context.Context) (query.Query, error) { return &countWidgetsQuery{}, nil },
+					func(_ *querySetProps, _ int) {}),
+			)
+
+			var sink error
+
+			app := newQuerySetTestApp(&sink)
+			serve(app.QuerySet(set, cqrshtmx.RenderTempl(&bddTemplComponent{html: "x"})), querySetPageRequest())
+
+			Expect(sink).To(MatchError(dispatchErr))
+		})
+
+		It("maps a result of an unexpected type", func() {
+			set := cqrshtmx.NewQuerySet(
+				cqrshtmx.LoadQuery[querySetProps, int]("CountWidgets",
+					func(_ context.Context, _ query.Query) (any, error) { return "three", nil },
+					func(_ context.Context) (query.Query, error) { return &countWidgetsQuery{}, nil },
+					func(_ *querySetProps, _ int) {}),
+			)
+
+			var sink error
+
+			app := newQuerySetTestApp(&sink)
+			serve(app.QuerySet(set, cqrshtmx.RenderTempl(&bddTemplComponent{html: "x"})), querySetPageRequest())
+
+			Expect(errorfamily.Code(sink)).To(Equal("unexpected_result_type"))
 		})
 
 		It("accepts a loader with a nil apply (the value is simply unused)", func() {
