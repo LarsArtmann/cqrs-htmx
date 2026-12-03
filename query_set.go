@@ -91,46 +91,70 @@ func LoadQuery[T any, V any](
 	loader := Loader[T]{name: name}
 
 	if dispatch != nil && build != nil {
-		loader.run = func(ctx context.Context) (any, error) {
-			qry, err := build(ctx)
-			if err != nil {
-				return nil, err
-			}
-
-			if qry == nil {
-				return nil, errorfamily.NewRejection("query_build_returned_nil",
-					"loader "+name+" built a nil query")
-			}
-
-			enrichQueryFromContext(ctx, qry)
-
-			result, err := dispatch(ctx, qry)
-			if err != nil {
-				return nil, err
-			}
-
-			if result == nil {
-				var zero V
-
-				if any(zero) == nil {
-					return nil, nil
-				}
-			}
-
-			typed, ok := result.(V)
-			if !ok {
-				return nil, errorfamily.NewRejection("unexpected_result_type",
-					fmt.Sprintf("loader %s: unexpected result type %T", name, result)).
-					WithCause(httperr.ErrDecodeFailed)
-			}
-
-			return typed, nil
-		}
+		loader.run = dispatchLoaderRun[V](name, dispatch, build)
 	}
 
 	loader.apply = applier(apply)
 
 	return loader
+}
+
+// dispatchLoaderRun is the load function [LoadQuery] installs: it builds the
+// query for the request, lets the dispatcher's own gate answer, and narrows
+// the result to V.
+func dispatchLoaderRun[V any](
+	name string,
+	dispatch DispatchFunc,
+	build func(ctx context.Context) (query.Query, error),
+) func(ctx context.Context) (any, error) {
+	return func(ctx context.Context) (any, error) {
+		qry, err := build(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		if qry == nil {
+			return nil, errorfamily.NewRejection("query_build_returned_nil",
+				"loader "+name+" built a nil query")
+		}
+
+		enrichQueryFromContext(ctx, qry)
+
+		result, err := dispatch(ctx, qry)
+		if err != nil {
+			return nil, err
+		}
+
+		typed, err := narrowQueryResult[V](name, result)
+		if err != nil {
+			return nil, err
+		}
+
+		return typed, nil
+	}
+}
+
+// narrowQueryResult turns one dispatch result into V. A nil result is a value
+// only when V is an interface type: it then comes back as V's zero value,
+// which [applyLoaded] applies. Every other nil or mismatched result is a
+// rejection, never a silent zero field.
+func narrowQueryResult[V any](name string, result any) (V, error) {
+	if result == nil {
+		var zero V
+
+		if any(zero) == nil {
+			return zero, nil
+		}
+	}
+
+	typed, ok := result.(V)
+	if !ok {
+		return typed, errorfamily.NewRejection("unexpected_result_type",
+			fmt.Sprintf("loader %s: unexpected result type %T", name, result)).
+			WithCause(httperr.ErrDecodeFailed)
+	}
+
+	return typed, nil
 }
 
 // DispatchFunc runs one query and returns its result. *query.Dispatcher

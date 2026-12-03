@@ -76,6 +76,28 @@ func attributedCommand(userID id.UserID, deviceKey string) *command.PersistedCom
 	return persisted
 }
 
+var _ = Describe("zero metadata IDs", func() {
+	It("omits the correlation, causation, and request items when each typed ID is zero", func() {
+		streamID := id.NewStreamID()
+
+		basic, err := command.New("Catalog.Reindex", streamID)
+		Expect(err).NotTo(HaveOccurred())
+
+		persisted, err := command.NewPersistedCommand(
+			basic.Type(), id.NewStreamRef(id.StreamType("catalog"), streamID), nil,
+			command.WithPersistedCommandID(basic.ID()),
+			command.WithCommandMetadata(basic.Metadata()),
+		)
+		Expect(err).NotTo(HaveOccurred())
+
+		terms := itemTerms(commandMetaItems(persisted, "nonce"))
+
+		Expect(terms).NotTo(ContainElement("Correlation ID"))
+		Expect(terms).NotTo(ContainElement("Causation ID"))
+		Expect(terms).NotTo(ContainElement("Request ID"))
+	})
+})
+
 var _ = Describe("audit record attribution items", func() {
 	const deviceKey = "01HZDEVICEDEVICEDEVICEDEVICE0"
 
