@@ -606,10 +606,11 @@ func TestRenderPagination_WithExtraParams(t *testing.T) {
 // ===== List Streams Paged Helper =====
 
 func TestListStreamsPaged_NilReader(t *testing.T) {
-	d := mustTestDashboard(t)
+	// New derives a StreamReader from the journal (Config.withDefaults), so
+	// the nil-reader branch of ListStreamsPaged is only reachable on a
+	// hand-built Dashboard.
+	d := &Dashboard{config: Config{}}
 	r := httptest.NewRequest(http.MethodGet, "/", nil)
-
-	streams, _, err := d.listStreamsPaged(r)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
