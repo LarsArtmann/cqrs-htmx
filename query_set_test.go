@@ -471,6 +471,7 @@ var _ = Describe("QuerySet", func() {
 					return &bddTemplComponent{html: props.Name}
 				})), querySetPageRequest())
 
+			GinkgoWriter.Printf("BODY: %s\n", w.Body.String())
 			Expect(w.code()).To(Equal(http.StatusOK))
 			Expect(w.Body.String()).To(Equal("fault=<nil>"))
 		})
