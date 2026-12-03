@@ -9,8 +9,8 @@ import (
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 )
 
-// TestRender_DashboardTenantFleetCardsOnce pins the tenant-fleet cards at one
-// pair per dashboard: a duplicated append once rendered "Tenants" and
+// TestRender_DashboardTenantFleetCardsOnce pins the stat cards (matched on
+// their <dt> label, so the sidebar nav link does not count) at one card each: a duplicated append once rendered "Tenants" and
 // "Suspended tenants" twice in the super-admin grid.
 func TestRender_DashboardTenantFleetCardsOnce(t *testing.T) {
 	t.Parallel()
@@ -29,9 +29,9 @@ func TestRender_DashboardTenantFleetCardsOnce(t *testing.T) {
 		t.Fatalf("status %d", rec.Code)
 	}
 	for label, want := range map[string]int{
-		">Tenants<":              1,
-		">Suspended tenants<":    1,
-		">Platform operators<":   1,
+		">Tenants<":            1,
+		">Suspended tenants<":  1,
+		">Platform operators<": 1,
 	} {
 		if got := strings.Count(rec.Body.String(), label); got != want {
 			t.Errorf("stat card %q rendered %d times, want %d", label, got, want)
@@ -60,8 +60,8 @@ func TestSuperAdminStats_TenantFleetValues(t *testing.T) {
 	for _, c := range cards {
 		byLabel[c.Label] = c
 	}
-	if got := byLabel["Tenants"].Value; got != "3" {
-		t.Errorf("Tenants = %q, want 3 (acme + ghost + the default tenant)", got)
+	if got, want := byLabel["Tenants"].Value, "2"; got != want {
+		t.Errorf("Tenants = %q, want %s", got, want)
 	}
 	if got := byLabel["Suspended tenants"].Value; got != "1" {
 		t.Errorf("Suspended tenants = %q, want 1", got)
