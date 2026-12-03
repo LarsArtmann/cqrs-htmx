@@ -196,9 +196,10 @@ func (h *Handler) superAdminStats(p pageData) []statCard {
 	svc := h.config.Service
 	users := svc.ReadModel().AllUsers()
 	verified, mfa, passkey, oauth := adoptionCounts(users)
+	tenants := svc.AllTenants()
 	stats := make([]statCard, 0, 8)
 	suspended := 0
-	for _, t := range svc.AllTenants() {
+	for _, t := range tenants {
 		if t.Suspended {
 			suspended++
 		}
@@ -251,8 +252,7 @@ func (h *Handler) superAdminStats(p pageData) []statCard {
 				Href:  p.BasePath + "/users?filter=admin",
 			},
 		}...)
-	stats = append(stats, tenantFleetCards(svc, p, suspended)...)
-	stats = append(stats, tenantFleetCards(svc, p, suspended)...)
+	stats = append(stats, tenantFleetCards(len(tenants), p, suspended)...)
 	return stats
 }
 
@@ -281,11 +281,11 @@ func adoptionCounts(users []*identitymodel.User) (verified, mfa, passkey, oauth 
 // tenantFleetCards are the tenant fleet cards (total + suspended count) that
 // close the super-admin grid; split out of superAdminStats to keep both
 // functions under the length gate.
-func tenantFleetCards(svc *usermgmt.Service, p pageData, suspended int) []statCard {
+func tenantFleetCards(tenantCount int, p pageData, suspended int) []statCard {
 	return []statCard{
 		{
 			Label: "Tenants",
-			Value: strconv.Itoa(len(svc.AllTenants())),
+			Value: strconv.Itoa(tenantCount),
 			Icon:  iconTenants,
 			Tone:  display.StatTonePurple,
 			Href:  p.BasePath + "/tenants",
