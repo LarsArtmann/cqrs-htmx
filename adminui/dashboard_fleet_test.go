@@ -29,9 +29,9 @@ func TestRender_DashboardTenantFleetCardsOnce(t *testing.T) {
 		t.Fatalf("status %d", rec.Code)
 	}
 	for label, want := range map[string]int{
-		">Tenants<":            1,
-		">Suspended tenants<":  1,
-		">Platform operators<": 1,
+		">Tenants</dt>":            1,
+		">Suspended tenants</dt>":  1,
+		">Platform operators</dt>": 1,
 	} {
 		if got := strings.Count(rec.Body.String(), label); got != want {
 			t.Errorf("stat card %q rendered %d times, want %d", label, got, want)
