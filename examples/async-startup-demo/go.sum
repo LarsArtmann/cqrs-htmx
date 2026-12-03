@@ -201,8 +201,8 @@ github.com/larsartmann/go-cqrs-lite/projection/v4 v4.4.2 h1:G8gewUt+OA5ElZpG8nBy
 github.com/larsartmann/go-cqrs-lite/projection/v4 v4.4.2/go.mod h1:DH8T81EISKuU57IsXuZhV/e2wwK52VlwfH0X2SePSEE=
 github.com/larsartmann/go-cqrs-lite/projectionhost/v4 v4.7.2 h1:PdqCDDfNcSlFQh2Xs+P2YVioLEr3DjEQeqW2zMS9HqI=
 github.com/larsartmann/go-cqrs-lite/projectionhost/v4 v4.7.2/go.mod h1:okpxWUDj1gFPMnugy+LUR63FfysbboEVP69oTALQGVQ=
-github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1 h1:TQXQy2GgpoRNiMFWY4ye6sw8k/PsdJFgQEQxsM4jmNA=
-github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1/go.mod h1:9u9VxUbAQMTV5c8rAn03Mv7INSAka+VY22UnVxK4tdc=
+github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0 h1:JRqH8LkNki5Vmj3YJ1d+k/y2EkhIUThvZbdIO5srNrI=
+github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0/go.mod h1:B8W4c/PPTrh/qJPJVf0WM0zZyvZ6Jz/Vu++zy64oWAc=
 github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 h1:YtlkO7+wTXNTzskWbqf2xKAZC+HGe+gp0oejzJahqhg=
 github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2/go.mod h1:JFGAWfaNItRWzmUBog4Q3aZOhSGmtWHeP55pBlPE0g0=
 github.com/larsartmann/go-cqrs-lite/scenario/v4 v4.4.3 h1:xJp/fIYFqvnXHuCFkcGw7kmj3aRW7RyGERi2km3MZGU=

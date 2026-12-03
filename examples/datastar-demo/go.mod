@@ -7,7 +7,7 @@ require (
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
-	github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1
+	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0
 	github.com/larsartmann/go-datastar v0.7.0
 	github.com/larsartmann/go-datastar/broadcast v0.7.0
 	github.com/larsartmann/go-datastar/datastartest v0.7.0

@@ -83,8 +83,8 @@ github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.5 h1:bdnrl2fP8YZ4tgzmsLq9P6NvPX
 github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.5/go.mod h1:eBQ5SZ+eetNzO37fPrLyxNVCnlBLDN3IIN0r1jQezG8=
 github.com/larsartmann/go-cqrs-lite/prometheus/v4 v4.3.5 h1:hyVBP/b71WNdgNUk+Hgx7RLmOSsCSj2qKY4GX+kdvDA=
 github.com/larsartmann/go-cqrs-lite/prometheus/v4 v4.3.5/go.mod h1:JvbBlZ9YB2u3ilJc0sGJEngSi4zv833gQctTBcncOX4=
-github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1 h1:TQXQy2GgpoRNiMFWY4ye6sw8k/PsdJFgQEQxsM4jmNA=
-github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1/go.mod h1:9u9VxUbAQMTV5c8rAn03Mv7INSAka+VY22UnVxK4tdc=
+github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0 h1:JRqH8LkNki5Vmj3YJ1d+k/y2EkhIUThvZbdIO5srNrI=
+github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0/go.mod h1:B8W4c/PPTrh/qJPJVf0WM0zZyvZ6Jz/Vu++zy64oWAc=
 github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 h1:YtlkO7+wTXNTzskWbqf2xKAZC+HGe+gp0oejzJahqhg=
 github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2/go.mod h1:JFGAWfaNItRWzmUBog4Q3aZOhSGmtWHeP55pBlPE0g0=
 github.com/larsartmann/go-cqrs-lite/schema/v4 v4.7.2 h1:GOBGCV3koHln88nTIGk7YRqGe4R8S6gufvUZHB2DUJw=
