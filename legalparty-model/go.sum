@@ -75,8 +75,8 @@ github.com/larsartmann/go-error-family v0.12.0 h1:HEtocvwaPe9udDusqDqV0pxN9Wx98K
 github.com/larsartmann/go-error-family v0.12.0/go.mod h1:gB43rKC69SoPilihuze43OFqKYMGQxDNUi/25PF9MgE=
 github.com/larsartmann/go-flightrecorder v0.2.2 h1:YRYsRobmmnu8OqaW4oHnm1qNLPpDdEh87oew6uoyDOw=
 github.com/larsartmann/go-flightrecorder v0.2.2/go.mod h1:NxxLAmwI1yMtq89xXtS7kfKFq34+RUHjUwVVpnnMn4I=
-github.com/larsartmann/go-legalparty v0.3.0 h1:VsVmu0Qm91P/fAvJygCMz1499V0C1GQvGWQQ8B89P9Q=
-github.com/larsartmann/go-legalparty v0.3.0/go.mod h1:TSHzW7j3YkaFoORVnDHoMhMHQbrq9og3SDQ0BTAZgiw=
+github.com/larsartmann/go-legalparty v0.4.0 h1:ED+WsznFjrChzrUJGFyHdT/OTLYCvkZTELP9gii4o60=
+github.com/larsartmann/go-legalparty v0.4.0/go.mod h1:TSHzW7j3YkaFoORVnDHoMhMHQbrq9og3SDQ0BTAZgiw=
 github.com/maruel/natural v1.3.0 h1:VsmCsBmEyrR46RomtgHs5hbKADGRVtliHTyCOLFBpsg=
 github.com/maruel/natural v1.3.0/go.mod h1:v+Rfd79xlw1AgVBjbO0BEQmptqb5HvL/k9GRHB7ZKEg=
 github.com/maypok86/otter/v2 v2.4.0 h1:1XpRRWaq9DRIqZV7UtglS4VLzYKSsnFOQmzV+KZxLb0=
