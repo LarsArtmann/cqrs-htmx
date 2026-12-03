@@ -218,8 +218,8 @@ github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2 h1:h7624nwPbDVqIpCX
 github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2/go.mod h1:yl5xmDZ2IbDv6WkBMzbeJ8mNenfWRpXpImfj1gTTTus=
 github.com/larsartmann/go-cqrs-lite/storage/v4 v4.11.2 h1:zhyol1BPEsOGTDQMlCuuviH+4agZkmlqJKzB+TBRCYk=
 github.com/larsartmann/go-cqrs-lite/storage/v4 v4.11.2/go.mod h1:CBR3yh5slsqn2l59VhfQ4GE8MUnhdTTcyNx3rktkiX0=
-github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.1 h1:ltHuDrP16kXv3bYlVK/4Vi6+6jxI+gxLxuKzLL6IQYA=
-github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.1/go.mod h1:9w+idbicI8Jmd0AF2VLf7NQp0LuiwbB4o5VgsN4mqco=
+github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0 h1:AxuBiscIUZw9ovId2YiQNBqRglGjxpZaRgpSeMNNJb4=
+github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0/go.mod h1:svg9EmON6JA8wuCKgu6nCAOkd81xd32K6EWOaFw0xw0=
 github.com/larsartmann/go-cqrs-lite/systemcatalog/v4 v4.0.1 h1:nK+CR89Z7e29d5GIataYrWQOzHBZKt0fCu+Xg2QW0dg=
 github.com/larsartmann/go-cqrs-lite/systemcatalog/v4 v4.0.1/go.mod h1:kmVlnd7MFNTe2dJ6Bf9gTbLGxi8sKEjUEgtmnUzqANQ=
 github.com/larsartmann/go-cqrs-lite/systemscenario/v4 v4.3.1 h1:S2AkAur9w/l2YToFdGjLYttE0UheArdS7Ai4N1Xeq/k=
