@@ -4,7 +4,8 @@
 # Verifies the domain count drift detector:
 #   - Default run passes (docs are in sync with source)
 #   - The reported event/command counts are positive numbers
-#   - The counts match known totals (21 events, 20 commands)
+#   - The counts match a recount of the identity-model source (no pinned
+#     literals that rot when a wave adds events or commands)
 #   - Drift is detected using an isolated fake repo (no real files modified)
 #
 # Usage: ./scripts/selftests/test-check-domain-counts.sh
