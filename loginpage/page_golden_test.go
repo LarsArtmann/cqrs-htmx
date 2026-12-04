@@ -18,14 +18,14 @@ var updateGolden = flag.Bool("update", false, "regenerate golden artifacts") //n
 
 // TestPage_FullRenderGolden pins the WHOLE rendered login page against
 // testdata/page.golden.html: the full-document HTML exactly as production
-// mounts it — the layout.Base shell (title, stylesheet link, brand SVG
+// mounts it: the layout.Base shell (title, stylesheet link, brand SVG
 // favicon, light-theme body class, noindex), the card with the passkey form,
 // the OAuth2 buttons, and the registration section, plus the nonce-stamped
 // config-JSON and inline WebAuthn scripts. The render is deterministic by
 // construction: a constant CSP nonce, the fixed light theme, and no request
 // (empty CSRF meta/field, no ?error message). Markup drift here means a
 // change that can break the JS contract (lp-* IDs), the CSP nonce
-// attributes, or the compiled Tailwind class coverage — review the diff,
+// attributes, or the compiled Tailwind class coverage: review the diff,
 // then regenerate with -update.
 func TestPage_FullRenderGolden(t *testing.T) {
 	const golden = "testdata/page.golden.html"
@@ -43,7 +43,7 @@ func TestPage_FullRenderGolden(t *testing.T) {
 		},
 	}, nil)
 	// A nil Service has no WebAuthn provider, so the passkey form and the
-	// registration section are enabled by hand — the richest page shape,
+	// registration section are enabled by hand, the richest page shape,
 	// matching what renderWithWebAuthn pins piecemeal. The per-request
 	// fields are fixed constants for byte-identical output.
 	data.WebAuthn = true
@@ -73,7 +73,7 @@ func TestPage_FullRenderGolden(t *testing.T) {
 	}
 	if got != string(want) {
 		const fix = "regenerate with: go test . -run TestPage_FullRenderGolden -update"
-		t.Fatalf("%s drifted — %s\nreview the diff, then %s",
+		t.Fatalf("%s drifted: %s\nreview the diff, then %s",
 			golden, firstDiffLine(got, string(want)), fix)
 	}
 }

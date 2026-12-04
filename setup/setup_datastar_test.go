@@ -301,7 +301,7 @@ func streamDatastarFeed(
 
 // streamRecorder wraps the recorder a handler goroutine streams into so the
 // test can poll the body while the stream is still open: bytes.Buffer is not
-// safe for concurrent use, so the wrapper is the synchronization point — one
+// safe for concurrent use, so the wrapper is the synchronization point: one
 // mutex around every handler-side write and every test-side read.
 type streamRecorder struct {
 	*httptest.ResponseRecorder

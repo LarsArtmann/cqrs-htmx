@@ -153,7 +153,7 @@ func TestDomainEventToSSE_WireFormatGolden(t *testing.T) {
 // TestDomainEventToSSE_StreamIDIdentityForm pins the streamId wire form to the
 // id module's IDENTITY form. StreamID.String() is the branded display form
 // ("StreamMarker:<ulid>", AGENTS.md gotcha 25) while sync_pull's streamId
-// carries the bare .Get() value — when the id module branded String(), the
+// carries the bare .Get() value, when the id module branded String(), the
 // envelope kept emitting the display form and the two wires split silently
 // under this file's golden tests. Built through the production constructor
 // (id.NewStreamID()) so the pin survives constructor changes: if the envelope

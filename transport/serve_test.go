@@ -500,7 +500,7 @@ func TestServeDomainEvents_FilteredReplay(t *testing.T) {
 	}()
 
 	// Both matching replay events on the wire prove the filtered replay has
-	// finished — then disconnect.
+	// finished, then disconnect.
 	waitUntilCondition(t, "both filtered replay events flushed", func() bool {
 		return strings.Count(rec.body(), `"streamType":"user"`) == 2
 	})
@@ -582,7 +582,7 @@ func TestServeDomainEvents_ReplayBeforeSubscribe_Ordering(t *testing.T) {
 	close(store.release)
 
 	// The live event on the wire proves replay + live delivery drained the
-	// open replay window — then it is safe to disconnect.
+	// open replay window, then it is safe to disconnect.
 	waitUntilBodyContains(t, rec, "live-during-replay")
 	cancel()
 	<-done
@@ -785,7 +785,7 @@ func waitForSubscribers(t *testing.T, b *sse.Broadcaster[sse.Event], want int) {
 // streamRecorder wraps the recorder a handler goroutine streams into so the
 // test can poll the body while the stream is still open: bytes.Buffer is not
 // safe for concurrent use and (in the current toolchain) carries no lock of
-// its own, so — like deliverySignalWriter below — the wrapper is the
+// its own, so (like deliverySignalWriter below) the wrapper is the
 // synchronization point: one mutex around every handler-side write and every
 // test-side read.
 type streamRecorder struct {
@@ -854,7 +854,7 @@ func waitUntilCondition(t *testing.T, what string, cond func() bool) {
 }
 
 // lockedBuffer collects slog output written by a handler goroutine while the
-// test polls it — a plain bytes.Buffer would race.
+// test polls it: a plain bytes.Buffer would race.
 type lockedBuffer struct {
 	mu  sync.Mutex
 	buf bytes.Buffer
@@ -1120,7 +1120,7 @@ func TestServeDomainEvents_PanickingFilterPredicateDoesNotKillReplay(t *testing.
 	}()
 
 	// The surviving event on the wire proves the recovered replay continued
-	// past the panicking predicate — then it is safe to disconnect.
+	// past the panicking predicate, then it is safe to disconnect.
 	waitUntilBodyContains(t, rec, "fine")
 	cancel()
 

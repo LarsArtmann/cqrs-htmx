@@ -334,7 +334,7 @@ func TestFoldUser_SignInEvents(t *testing.T) {
 // TestFoldUser_AppendsDoNotWriteThroughToPreviousState pins clone-before-append
 // for the two appending folds. FoldUser hands each helper a shallow copy of the
 // caller's state, so an in-place append onto a slice with spare capacity would
-// write the new element into the previous state's backing array — a second fold
+// write the new element into the previous state's backing array: a second fold
 // over that state would then see the element again.
 func TestFoldUser_AppendsDoNotWriteThroughToPreviousState(t *testing.T) {
 	v := CurrentSchemaVersion

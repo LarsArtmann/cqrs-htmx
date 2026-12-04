@@ -173,8 +173,8 @@ func scanPlantedSource(t *testing.T, src string) []string {
 }
 
 // serviceMirrorFindings reports every type expression in file that refers to
-// the identifier Service — written Service, *Service, or <alias>.Service with
-// an alias that imports the usermgmt package — inside a struct field or a
+// the identifier Service (written Service, *Service, or <alias>.Service with
+// an alias that imports the usermgmt package) inside a struct field or a
 // function parameter/result list. Each finding is "file:line: <type text>".
 func serviceMirrorFindings(fset *token.FileSet, file *ast.File) []string {
 	aliases := usermgmtImportAliases(file)

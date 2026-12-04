@@ -46,8 +46,8 @@ func (e Effect) Valid() bool {
 // Role is a named role used in RBAC group policies.
 //
 // Roles live in one of two namespaces: global roles granted in
-// [WildcardDomain] — super_admin and the admin panel's bootstrap admin (see
-// [AdminRoles]) — and tenant roles granted in a single tenant domain (see
+// [WildcardDomain]: super_admin and the admin panel's bootstrap admin (see
+// [AdminRoles]), and tenant roles granted in a single tenant domain (see
 // [AssignableRoles]; super_admin is global-only).
 type Role string
 

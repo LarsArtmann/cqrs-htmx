@@ -175,7 +175,7 @@ func TestServeDomainEvents_ReplayLiveSeam_NoDuplicateDelivery(t *testing.T) {
 	close(store.release)
 
 	// The final live event on the wire proves replay and live delivery have
-	// fully drained the seam — then it is safe to disconnect.
+	// fully drained the seam, then it is safe to disconnect.
 	waitUntilBodyContains(t, rec, "fresh-3")
 	cancel()
 	<-done

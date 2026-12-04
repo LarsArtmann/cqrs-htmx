@@ -110,7 +110,7 @@ func TestDecideRegisterUser_WhitespaceEmailRejected(t *testing.T) {
 // of the change-email and register guards: an external account's identity is
 // its (provider, subject) pair and the email is informational (the payload
 // serialises it with omitempty), so a provider that sends no email claim must
-// still link — a blank address is accepted, never refused.
+// still link: a blank address is accepted, never refused.
 func TestDecideLinkExternalAccount_BlankEmailAccepted(t *testing.T) {
 	t.Parallel()
 

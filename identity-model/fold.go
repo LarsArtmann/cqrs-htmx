@@ -209,7 +209,7 @@ func FoldUser(
 	// Sign-in factors beyond credentials: TOTP and linked external identities.
 	case EventTOTPEnabled:
 		next, err = applyTOTPEnabled(next, evt)
-	// Decided: no applyX decoder — the payload carries only the schema
+	// Decided: no applyX decoder: the payload carries only the schema
 	// version, so the factor switches off undecoded; a fold test pins it.
 	case EventTOTPDisabled:
 		next.TOTPEnabled = false

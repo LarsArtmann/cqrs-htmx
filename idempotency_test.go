@@ -120,7 +120,7 @@ func TestMemoryIdempotencyStore_SweepRemovesExpiredEntries(t *testing.T) {
 
 	// Poll until the expired entry reports unseen: the background sweeper
 	// removes expired entries at 10ms intervals (Seen's lazy deletion on
-	// read is the fallback observable — the public API cannot distinguish
+	// read is the fallback observable: the public API cannot distinguish
 	// the two paths, so the condition is simply "no longer seen").
 	deadline := time.Now().Add(5 * time.Second)
 
@@ -131,7 +131,7 @@ func TestMemoryIdempotencyStore_SweepRemovesExpiredEntries(t *testing.T) {
 		}
 
 		if time.Now().After(deadline) {
-			t.Fatalf("expired idempotency entry %q still seen after 5s — sweeper did not remove it", "will-expire")
+			t.Fatalf("expired idempotency entry %q still seen after 5s: sweeper did not remove it", "will-expire")
 		}
 
 		time.Sleep(10 * time.Millisecond)

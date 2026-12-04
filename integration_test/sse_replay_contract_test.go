@@ -56,7 +56,7 @@ func setupSSEStack(t *testing.T) (http.HandlerFunc, *usermgmt.Service) {
 
 // streamRecorder wraps the recorder a handler goroutine streams into so the
 // test can poll the body while the stream is still open: bytes.Buffer is not
-// safe for concurrent use, so the wrapper is the synchronization point — one
+// safe for concurrent use, so the wrapper is the synchronization point: one
 // mutex around every handler-side write and every test-side read.
 type streamRecorder struct {
 	*httptest.ResponseRecorder
@@ -72,6 +72,8 @@ func (w *streamRecorder) Write(p []byte) (int, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 
+	//nolint:wrapcheck // test double passthrough: the root module's lint
+	// config excludes wrapcheck for _test.go files; this module's does not.
 	return w.ResponseRecorder.Write(p)
 }
 
@@ -85,7 +87,7 @@ func (w *streamRecorder) body() string {
 }
 
 // waitUntilCondition polls a stream condition with a 5s deadline and a 10ms
-// tick, in the style of transport/serve_test.go's helper of the same name —
+// tick, in the style of transport/serve_test.go's helper of the same name,
 // copied rather than imported because this module pins the published wire
 // contracts and must not reach into the root module's test code.
 func waitUntilCondition(t *testing.T, what string, cond func() bool) {
@@ -123,8 +125,8 @@ func streamOnce(t *testing.T, h http.HandlerFunc, path, lastEventID string) stri
 		close(done)
 	}()
 
-	// The handler writes its opening frames in order — retry hint, the
-	// connected event, then the replayed/backfill domain frames — each frame
+	// The handler writes its opening frames in order: retry hint, the
+	// connected event, then the replayed/backfill domain frames, each frame
 	// a single Write, all before it settles into the live-event pump. Wait
 	// for the first replayed domain frame instead of sleeping past the
 	// writes: once "event: event" is on the body, the retry and connected

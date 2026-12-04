@@ -353,7 +353,7 @@ func eventually(t *testing.T, timeout time.Duration, cond func() bool) {
 	}
 }
 
-// workersStarted reports whether every registered worker has left idle —
+// workersStarted reports whether every registered worker has left idle,
 // Start's per-worker goroutines are up (a journal-only worker settles at
 // live while subscribed or stopped once fully drained; idle means the
 // goroutine has not started yet). This is the observable the old fixed

@@ -39,7 +39,7 @@ func DomainEventToSSE(evt event.Event) sse.Event {
 		StreamType: string(evt.StreamType()),
 		// streamId carries the IDENTITY form (.Get()): StreamID.String() is the
 		// branded display form ("StreamMarker:<ulid>", gotcha 25) and must never
-		// ride the wire — sync_pull already emits .Get(). Pinned by
+		// ride the wire: sync_pull already emits .Get(). Pinned by
 		// TestDomainEventToSSE_StreamIDIdentityForm.
 		StreamID:   evt.StreamID().Get(),
 		Version:    evt.Version().UInt64(),
