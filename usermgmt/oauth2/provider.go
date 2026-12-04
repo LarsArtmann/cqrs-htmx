@@ -523,5 +523,6 @@ func (p *initializedProvider) fetchUserInfo(ctx context.Context, token *oauth2.T
 		EmailVerified:     raw.EmailVerified,
 		DisplayName:       name,
 		PreferredUsername: preferredUsername,
+		Claims:            allClaims,
 	}, nil
 }

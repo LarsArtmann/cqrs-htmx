@@ -7,6 +7,8 @@
 #   - The counts match a recount of the identity-model source (no pinned
 #     literals that rot when a wave adds events or commands)
 #   - Drift is detected using an isolated fake repo (no real files modified)
+#   - The two extra total shapes ("pre-registers all NN events" and the
+#     "NN-command + NN-event inventory" shorthand) detect planted stale counts
 #
 # Usage: ./scripts/selftests/test-check-domain-counts.sh
 # Exit: 0 = all tests pass, 1 = at least one test fails
@@ -156,6 +158,40 @@ if [ "$EXIT_CODE" -ne 0 ]; then
   pass=$((pass + 1))
 else
   echo "  FAIL: Drifted command count should be detected"
+  fail=$((fail + 1))
+fi
+
+# 4d: Drifted "pre-registers all NN events" shape should fail
+echo "The default catalog pre-registers all 99 events." >"$FAKE_REPO/AGENTS.md"
+set +e
+OUTPUT=$(bash "$TMPDIR/fake-checker.sh" 2>&1)
+EXIT_CODE=$?
+set -e
+if [ "$EXIT_CODE" -ne 0 ]; then
+  echo "  PASS: Drifted pre-register shape (99 vs 2) correctly detected"
+  pass=$((pass + 1))
+else
+  echo "  FAIL: Drifted pre-register shape should be detected"
+  echo "        Output: $OUTPUT"
+  fail=$((fail + 1))
+fi
+
+# 4e: Drifted "NN-command + NN-event inventory" shape should fail (both the
+# "+" and the "and" spelling)
+cat >"$FAKE_REPO/AGENTS.md" <<'EOF'
+The wiring derives the full 21-command + 27-event inventory from DomainConfig().
+The wiring derives the full 21-command and 27-event inventory from DomainConfig().
+EOF
+set +e
+OUTPUT=$(bash "$TMPDIR/fake-checker.sh" 2>&1)
+EXIT_CODE=$?
+set -e
+if [ "$EXIT_CODE" -ne 0 ]; then
+  echo "  PASS: Drifted inventory shape (21/27 vs 2/2) correctly detected"
+  pass=$((pass + 1))
+else
+  echo "  FAIL: Drifted inventory shape should be detected"
+  echo "        Output: $OUTPUT"
   fail=$((fail + 1))
 fi
 

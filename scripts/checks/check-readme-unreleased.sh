@@ -166,9 +166,9 @@ bullet_txt=()
 cur=""
 for k in "${!sec[@]}"; do
   line="${sec[k]}"
-  if [[ "$line" == "- "* ]]; then
+  if [[ $line == "- "* ]]; then
     cur="$k"
-  elif [ -z "$line" ] || [[ "$line" == "#"* ]] || [[ "$line" =~ ^\*\*[^*]+\*\*[[:space:]]*$ ]]; then
+  elif [ -z "$line" ] || [[ $line == "#"* ]] || [[ $line =~ ^\*\*[^*]+\*\*[[:space:]]*$ ]]; then
     cur=""
   fi
   owner[k]="$cur"
@@ -184,7 +184,7 @@ for k in "${!sec[@]}"; do
 done
 
 ident_re='^[A-Z][A-Za-z0-9_]*$'
-bt_re="\`[^\`]+\`"
+bt_re='`[^`]+`'
 for k in "${!sec[@]}"; do
   line="${sec[k]}"
   ln="$((start + k + 2))"
@@ -192,7 +192,7 @@ for k in "${!sec[@]}"; do
   while IFS= read -r tok; do
     tok="${tok#\`}"
     tok="${tok%\`}"
-    if [[ "$tok" =~ $ident_re ]]; then
+    if [[ $tok =~ $ident_re ]]; then
       add_mention "$tok" "$ln" 0
     fi
   done < <(grep -oE "$bt_re" <<<"$line" || true)

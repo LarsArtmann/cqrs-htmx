@@ -8,6 +8,7 @@
 #   F4  fresh daemon commit only (churn is expected)     -> exit 0
 #   F5  daemon commit burst within the window            -> exit 1, names "commits within"
 #   F6  run outside a git repository                     -> exit 2
+#   F7  parked (unmerged) branch warns, merged one silent -> exit 0 (warn-only)
 #
 # Usage: ./scripts/selftests/test-preflight-tree-check.sh
 # Exit: 0 = all tests pass, 1 = at least one test fails
@@ -95,6 +96,22 @@ ok=0
 grep -q "commits within" "$tmp/f5.out" || ok=1
 report $ok "F5 daemon burst exceeds velocity exits 1 (got $rc)"
 
+# F7 parked branches (warn-only): one merged lane, one parked lane
+r="$tmp/f7"
+new_repo "$r" && old_commit "$r" "initial"
+git -C "$r" checkout -q -b merged-lane && old_commit "$r" "merged lane work"
+git -C "$r" checkout -q main && git -C "$r" merge -q --ff-only merged-lane
+git -C "$r" checkout -q -b parked-lane && old_commit "$r" "parked lane work"
+git -C "$r" checkout -q main
+(cd "$r" && PREFLIGHT_RECENCY_SECONDS=300 bash "$CHECKER") >"$tmp/f7.out" 2>&1
+rc=$?
+ok=0
+[ $rc -eq 0 ] || ok=1
+grep -q "parked-lane" "$tmp/f7.out" || ok=1
+grep -q "WARNING" "$tmp/f7.out" || ok=1
+grep -q "merged-lane" "$tmp/f7.out" && ok=1
+report $ok "F7 unmerged branch warns, merged branch silent, exits 0 (got $rc)"
+
 # F6 outside a repo
 mkdir -p "$tmp/f6" && cd "$tmp/f6" || exit 1
 bash "$CHECKER" >"$tmp/f6.out" 2>&1
@@ -140,6 +157,7 @@ chmod +x "$MARKER_DIR/bump-dep.sh-marker"
 bash "$MARKER_DIR/bump-dep.sh-marker" &
 MPID=$!
 out=$(cd "$M17REPO" && PREFLIGHT_RECENCY_SECONDS=0 bash "$CHECKER" 2>&1)
+for cpid in $(pgrep -P "$MPID" 2>/dev/null); do kill "$cpid" 2>/dev/null; done
 kill "$MPID" 2>/dev/null
 rm -rf "$MARKER_DIR" "$SLOG"
 if grep -q "dependency-sweep log was written" <<<"$out" &&

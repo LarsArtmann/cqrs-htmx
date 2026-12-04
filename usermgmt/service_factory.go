@@ -247,6 +247,8 @@ func NewService(config ServiceConfig) (*Service, error) {
 		// and a Register/ChangeEmail/import for the same address serialize on
 		// one lock (same lock order: registrationMu, then the stripe).
 		svc.oauth2Svc.emailMu = &svc.emailMu
+		svc.oauth2Svc.roleMapper = config.OAuth2RoleMapper
+		svc.oauth2Svc.memberships = svc.membershipReadModel
 	}
 
 	svc.wireLockoutEviction()

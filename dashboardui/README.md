@@ -201,22 +201,22 @@ events, _ := core.LoadRecentEvents(ctx, cfg, id.EventID{}, 50)
 The dashboard reads from go-cqrs-lite introspection interfaces. Each optional
 interface activates a panel:
 
-| Config Field      | Interface                        | Panel Activated                           |
-| ----------------- | -------------------------------- | ----------------------------------------- |
-| `EventSource`     | `event.EventSource`              | Aggregates, Aggregate Detail, Time-Travel |
-| `EventByIDLoader` | `LoadByEventID(ctx, id.EventID)` | Event Detail (O(1) lookup)                |
-| `Journal`         | `event.Journal`                  | Events, Overview, Command Fates           |
-| `SeekableJournal` | `event.SeekableJournal`          | Events (paginated), Command Fates         |
-| `StreamReader`    | `listing.StreamReader`           | Aggregate Browser                         |
-| `ProjectionHost`  | `*projectionhost.Host`           | Projections, Projection Reset             |
-| `DeadLetterStore` | `projectionhost.DeadLetterStore` | Dead-Letter Queue (delete/purge)          |
-| `CommandJournal`  | `command.CommandJournal`         | Command Audit                             |
-| `QueryJournal`    | `query.QueryJournal`             | Query Audit                               |
-| `SnapshotStore`   | `snapshot.SnapshotStore`         | Snapshot Inspector                        |
-| `EventBus`        | `event.Bus`                      | SSE Live Updates                          |
-| `SSEHeartbeatInterval` | `time.Duration`             | SSE keep-alive frames (default: 15s; non-positive disables) |
-| `SSEMaxReplay`    | `int`                            | SSE first-connect replay cap (0 = transport default: 1000) |
-| `NonceFunc`       | `func(*http.Request) string`     | CSP nonce source for inline scripts (nil = `httputil.NonceFromRequest`) |
+| Config Field           | Interface                        | Panel Activated                                                         |
+| ---------------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| `EventSource`          | `event.EventSource`              | Aggregates, Aggregate Detail, Time-Travel                               |
+| `EventByIDLoader`      | `LoadByEventID(ctx, id.EventID)` | Event Detail (O(1) lookup)                                              |
+| `Journal`              | `event.Journal`                  | Events, Overview, Command Fates                                         |
+| `SeekableJournal`      | `event.SeekableJournal`          | Events (paginated), Command Fates                                       |
+| `StreamReader`         | `listing.StreamReader`           | Aggregate Browser                                                       |
+| `ProjectionHost`       | `*projectionhost.Host`           | Projections, Projection Reset                                           |
+| `DeadLetterStore`      | `projectionhost.DeadLetterStore` | Dead-Letter Queue (delete/purge)                                        |
+| `CommandJournal`       | `command.CommandJournal`         | Command Audit                                                           |
+| `QueryJournal`         | `query.QueryJournal`             | Query Audit                                                             |
+| `SnapshotStore`        | `snapshot.SnapshotStore`         | Snapshot Inspector                                                      |
+| `EventBus`             | `event.Bus`                      | SSE Live Updates                                                        |
+| `SSEHeartbeatInterval` | `time.Duration`                  | SSE keep-alive frames (default: 15s; non-positive disables)             |
+| `SSEMaxReplay`         | `int`                            | SSE first-connect replay cap (0 = transport default: 1000)              |
+| `NonceFunc`            | `func(*http.Request) string`     | CSP nonce source for inline scripts (nil = `httputil.NonceFromRequest`) |
 
 Only `EventSource` OR `Journal` OR `SeekableJournal` is required (at least one
 event-reading interface). Everything else is opt-in.

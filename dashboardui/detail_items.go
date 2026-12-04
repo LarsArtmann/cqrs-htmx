@@ -160,7 +160,13 @@ func attributionItems(userID id.UserID, deviceKey, nonce string) []display.Defin
 // definition items shared by the command, query, and event detail pages.
 // Zero IDs and zero actors are omitted: a zero typed ID would render as an
 // all-zero placeholder string, which is noise rather than information.
-func metadataItems(corrID id.CorrelationID, causID id.CausationID, reqID id.RequestID, actorID prefixedActorID, nonce string) []display.DefinitionItem {
+func metadataItems(
+	corrID id.CorrelationID,
+	causID id.CausationID,
+	reqID id.RequestID,
+	actorID prefixedActorID,
+	nonce string,
+) []display.DefinitionItem {
 	items := make([]display.DefinitionItem, 0, maxMetadataItems)
 
 	if !corrID.IsZero() {

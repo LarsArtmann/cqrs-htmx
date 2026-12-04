@@ -460,7 +460,10 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "land";
-                  runtimeInputs = [ pkgs.coreutils pkgs.git ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.git
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/tools/land.sh "$@"
@@ -475,7 +478,10 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "resync";
-                  runtimeInputs = [ pkgs.coreutils pkgs.git ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.git
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/tools/resync.sh "$@"
@@ -490,7 +496,11 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "hermetic-tests";
-                  runtimeInputs = [ pkgs.coreutils pkgs.git pkgs.go ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.git
+                    pkgs.go
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/tools/hermetic-tests.sh "$@"
@@ -505,7 +515,11 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "test-landing-helpers";
-                  runtimeInputs = [ pkgs.coreutils pkgs.git pkgs.go ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.git
+                    pkgs.go
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-landing-helpers.sh
@@ -1577,7 +1591,11 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "check-readme-unreleased";
-                  runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.git ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.git
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/checks/check-readme-unreleased.sh "$@"
@@ -1592,7 +1610,11 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "test-check-readme-unreleased";
-                  runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.git ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.git
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-check-readme-unreleased.sh
@@ -2166,7 +2188,11 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "check-features-claims";
-                  runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.git ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.git
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/checks/check-features-claims.sh "$@"
@@ -2181,7 +2207,11 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "test-check-features-claims";
-                  runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.git ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.git
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-check-features-claims.sh
@@ -2196,7 +2226,12 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "dep-footprint";
-                  runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.go pkgs.jq ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.findutils
+                    pkgs.go
+                    pkgs.jq
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/checks/dep-footprint.sh "$@"
@@ -2211,7 +2246,13 @@
               program = pkgs.lib.getExe (
                 pkgs.writeShellApplication {
                   name = "test-dep-footprint";
-                  runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.diffutils pkgs.gnugrep pkgs.go ];
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.findutils
+                    pkgs.diffutils
+                    pkgs.gnugrep
+                    pkgs.go
+                  ];
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-dep-footprint.sh

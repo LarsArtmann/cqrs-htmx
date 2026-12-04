@@ -234,6 +234,7 @@ func resolveServiceConfig(cfg Config) usermgmt.ServiceConfig {
 		TOTP:                  cfg.TOTP,
 		WebAuthn:              cfg.WebAuthn,
 		OAuth2:                cfg.OAuth2,
+		OAuth2RoleMapper:      cfg.OAuth2RoleMapper,
 		SessionTTL:            cfg.SessionTTL,
 		Logger:                cfg.Logger,
 		OnProjectionFailed:    cfg.OnProjectionFailed,

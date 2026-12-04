@@ -35,3 +35,21 @@ Plan T20; feeds TODO rows 56, 99 and 195. All readings taken live 2026-12-04 01:
 1. Row 56 — recover or drop: the lowercase tree is deleted but its fix `c830330e3` sits unmerged in the capital repo; cherry-pick/merge it (plus the pin train) or close the row as abandoned.
 2. Row 99 — schedule the `cache.home.lan/*` prune/provenance probe; not run here (fleet substituter).
 3. Row 195 — decide /mnt/buildcache reclaim (78% used, 47G free, worsening since 2026-10-11; rust/ + sccache/ candidates unverified) and whether stop-copy-vacuum-verify for the 465 MiB cache.db merits a maintenance window.
+
+## 6. Dependabot updater failures (triaged 2026-12-04)
+
+Closes the d9/f30 question: the five failed updater runs of 2026-11-29 (13:11–13:12 UTC) were read via `gh run view <id> --log` (public log; the network/updates detail pages need write access, but the ERROR lines are in the Actions log). Verdict: **all five are config-class, none transient or permissions-related**. The Go-module runs share one root cause: every `replace` pointing into `/home/lars/projects/go-cqrs-lite/...` is unreachable from GitHub's updater (`Dependabot::PathDependenciesNotReachable`, e.g. `/home/lars/projects/go-cqrs-lite/id/v4`), so any job whose graph reaches a replaced path dies; the green "Graph Update" jobs since (12-01, 12-02, 12-03) simply cover module sets with no such path dependency. The recurring `Failed to parse GITHUB_REGISTRIES_PROXY environment variable` warning also appears in green runs and is benign.
+
+| Run id       | Time (UTC 11-29) | Job                                    | Conclusion | Failure reason (quoted from the log) |
+| ------------ | ---------------- | -------------------------------------- | ---------- | ------------------------------------ |
+| 46266176263  | 13:11:53         | go_modules in /. - Update              | failure    | `Error processing modernc.org/sqlite (Dependabot::PathDependenciesNotReachable)`: "The following path based dependencies could not be retrieved: /home/lars/projects/go-cqrs-lite/id/v4" |
+| 46266176382  | 13:11:53         | go_modules in /usermgmt - Update       | failure    | `Error processing github.com/go-sql-driver/mysql (Dependabot::PathDependenciesNotReachable)`: same unreachable `/home/lars/projects/go-cqrs-lite/id/v4` |
+| 46266176252  | 13:11:53         | go_modules in /integration_test - Update | failure  | `Error processing modernc.org/sqlite (Dependabot::PathDependenciesNotReachable)`: same unreachable path dependency |
+| 46266199298  | 13:12:09         | npm_and_yarn in /e2e - Update          | failure    | "Error during file fetching; aborting: Dependabot detected that Bun is misconfigured in this repository … This project has a `bun.lock` file but no `package-lock.json`, `yarn.lock` or `pnpm-lock.yaml` … Set `package-ecosystem: \"bun\"` in your dependabot.yml" |
+| 46266222215  | 13:12:24         | go_modules in /huma - Update           | failure    | `Error processing github.com/danielgtaylor/huma/v2 (Dependabot::PathDependenciesNotReachable)`: same unreachable path dependency |
+
+- What is green again: every Dependabot run since 11-29 is success (all `Configured Graph Update` / `Graph Update` dynamic runs on 12-01, 12-02 and 12-03, incl. id 47146049621 and 47146051108), as are the 12-01 `github_actions in /` updates; the 12-01 CI failure 46660112728 is on the Dependabot actions-bump PR branch, an updater-triggered CI run, not an updater failure.
+- What remains for the owner (config fixes, not re-runs):
+  1. Point the go-module `replace` directives at a fetchable form (commit the go-cqrs-lite pins or use a module proxy path) so `Update` jobs stop dying on `/home/lars/projects/...` paths.
+  2. Add `package-ecosystem: "bun"` (or migrate /e2e off `bun.lock`) in `.github/dependabot.yml` for the /e2e directory.
+  3. After both land, confirm the next scheduled `Update` jobs (not just Graph Updates) conclude success.

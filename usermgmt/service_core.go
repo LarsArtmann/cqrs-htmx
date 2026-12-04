@@ -162,8 +162,9 @@ type ServiceConfig struct {
 	// a user dropped from an IdP group loses the role at the next login.
 	// Nil keeps the fixed first-login roles (viewer, user).
 	//
-	// Return an error to leave the roles untouched; the login still succeeds.
-	// An empty slice removes every global role (the login still succeeds).
+	// The plain-user roles (viewer, user) always stay; an empty result
+	// yields a plain user. Return an error to leave the roles untouched; the
+	// login still succeeds.
 	OAuth2RoleMapper OAuth2RoleMapper
 
 	// ReadModelDB, when set, creates SQL-backed read models (User, Membership,

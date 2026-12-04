@@ -44,6 +44,12 @@ type Config struct {
 	TOTP     identitymodel.TOTPProvider
 	WebAuthn identitymodel.WebAuthnProvider
 	OAuth2   identitymodel.OAuth2Provider
+	// OAuth2RoleMapper lets the identity provider decide which roles a user
+	// holds globally. It runs on every OAuth2 login with the claims of the
+	// verified ID token and replaces the roles an earlier mapping granted, so
+	// the default AdminAuthorizer admits exactly the users the IdP marks as
+	// admins. Nil keeps the fixed first-login roles (viewer, user).
+	OAuth2RoleMapper usermgmt.OAuth2RoleMapper
 
 	// Service, when set, adopts an already-constructed *usermgmt.Service
 	// instead of building one. This is the composition seam for consumers that

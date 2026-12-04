@@ -94,8 +94,8 @@ if [ "$rc" -eq 0 ] &&
   [ "${#lines[@]}" -eq 4 ] &&
   [ "${lines[0]}" = '| Module | direct | closure | go floor |' ] &&
   [ "${lines[1]}" = '| ------ | ------ | ------- | -------- |' ] &&
-  [[ "${lines[2]}" == '| .      | '* ]] &&
-  [[ "${lines[3]}" == '| sub    | '* ]]; then
+  [[ ${lines[2]} == '| .      | '* ]] &&
+  [[ ${lines[3]} == '| sub    | '* ]]; then
   ok "fixture repo root: header plus two rows"
 else
   bad "fixture-root" "rc=$rc lines=${#lines[@]} (expected header + '.' + 'sub' rows)"

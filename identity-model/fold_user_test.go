@@ -377,7 +377,12 @@ func TestFoldUser_AppendsDoNotWriteThroughToPreviousState(t *testing.T) {
 		}
 		for i, c := range snapshot[oldLen:cap(snapshot)] {
 			if !reflect.DeepEqual(c, WebAuthnCredential{}) {
-				t.Fatalf("FoldUser(%s) wrote through to the previous state's backing array at index %d: %#v", EventCredentialAdded, oldLen+i, c)
+				t.Fatalf(
+					"FoldUser(%s) wrote through to the previous state's backing array at index %d: %#v",
+					EventCredentialAdded,
+					oldLen+i,
+					c,
+				)
 			}
 		}
 	})
@@ -401,15 +406,29 @@ func TestFoldUser_AppendsDoNotWriteThroughToPreviousState(t *testing.T) {
 
 		want := ExternalAccount{Provider: "gitlab", Subject: "gitlab-1", LinkedAt: evt.OccurredAt()}
 		if len(got.ExternalAccounts) != oldLen+1 || !reflect.DeepEqual(got.ExternalAccounts[oldLen], want) {
-			t.Fatalf("FoldUser(%s)\n got: %#v\nwant append of: %#v", EventExternalAccountLinked, got.ExternalAccounts, want)
+			t.Fatalf(
+				"FoldUser(%s)\n got: %#v\nwant append of: %#v",
+				EventExternalAccountLinked,
+				got.ExternalAccounts,
+				want,
+			)
 		}
 
 		if len(state.ExternalAccounts) != oldLen {
-			t.Fatalf("FoldUser(%s) grew the previous state's slice: %#v", EventExternalAccountLinked, state.ExternalAccounts)
+			t.Fatalf(
+				"FoldUser(%s) grew the previous state's slice: %#v",
+				EventExternalAccountLinked,
+				state.ExternalAccounts,
+			)
 		}
 		for i, ea := range snapshot[oldLen:cap(snapshot)] {
 			if !reflect.DeepEqual(ea, ExternalAccount{}) {
-				t.Fatalf("FoldUser(%s) wrote through to the previous state's backing array at index %d: %#v", EventExternalAccountLinked, oldLen+i, ea)
+				t.Fatalf(
+					"FoldUser(%s) wrote through to the previous state's backing array at index %d: %#v",
+					EventExternalAccountLinked,
+					oldLen+i,
+					ea,
+				)
 			}
 		}
 	})

@@ -18,12 +18,24 @@ func TestAddPolicy_RejectsUnknownVocabulary(t *testing.T) {
 	}{
 		{
 			name: "unknown action",
-			p:    Policy{Subject: RoleUser, Domain: "tenant1", Object: "resource", Action: Action("exec"), Effect: EffectAllow},
+			p: Policy{
+				Subject: RoleUser,
+				Domain:  "tenant1",
+				Object:  "resource",
+				Action:  Action("exec"),
+				Effect:  EffectAllow,
+			},
 			want: "identitymodel.policy.unknown_action",
 		},
 		{
 			name: "unknown effect",
-			p:    Policy{Subject: RoleUser, Domain: "tenant1", Object: "resource", Action: ActionRead, Effect: Effect("maybe")},
+			p: Policy{
+				Subject: RoleUser,
+				Domain:  "tenant1",
+				Object:  "resource",
+				Action:  ActionRead,
+				Effect:  Effect("maybe"),
+			},
 			want: "identitymodel.policy.unknown_effect",
 		},
 	}
@@ -81,7 +93,9 @@ func TestImperativeWrites_AcceptValidVocabulary(t *testing.T) {
 		t.Fatalf("NewAuthz: %v", err)
 	}
 
-	err = a.AddPolicy(Policy{Subject: RoleUser, Domain: "tenant1", Object: "resource", Action: ActionRead, Effect: EffectAllow})
+	err = a.AddPolicy(
+		Policy{Subject: RoleUser, Domain: "tenant1", Object: "resource", Action: ActionRead, Effect: EffectAllow},
+	)
 	if err != nil {
 		t.Fatalf("AddPolicy with valid vocabulary: %v", err)
 	}

@@ -98,7 +98,7 @@ table_mentions=0
 first_table_line=0
 for i in "${!feature_lines[@]}"; do
   line="${feature_lines[i]}"
-  [[ "$line" == "|"* ]] || continue
+  [[ $line == "|"* ]] || continue
   if [ "$first_table_line" -eq 0 ]; then
     first_table_line=$((i + 1))
   fi

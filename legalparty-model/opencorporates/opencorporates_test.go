@@ -254,7 +254,11 @@ func TestIdentifierValidationFailures(t *testing.T) {
 		ref       legalparty.RegisterRef
 		wantCause string
 	}{
-		{"missing registry", legalparty.RegisterRef{Number: "B1204_HRB707415"}, "legalparty.register.registry_required"},
+		{
+			"missing registry",
+			legalparty.RegisterRef{Number: "B1204_HRB707415"},
+			"legalparty.register.registry_required",
+		},
 		{"missing number", legalparty.RegisterRef{Registry: "de"}, "legalparty.register.number_required"},
 	}
 

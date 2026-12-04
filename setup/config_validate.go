@@ -326,6 +326,7 @@ func (c Config) serviceConstructionConflicts() []string {
 		{"TOTP", c.TOTP != nil},
 		{"WebAuthn", c.WebAuthn != nil},
 		{"OAuth2", c.OAuth2 != nil},
+		{"OAuth2RoleMapper", c.OAuth2RoleMapper != nil},
 		{"SessionTTL", c.SessionTTL != 0},
 		{"Logger", c.Logger != nil},
 		{"AsyncStartup", c.AsyncStartup},
