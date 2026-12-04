@@ -1,5 +1,7 @@
 # [samber/do] do.InvokeAs resolves by scanning the service map — map-order nondeterminism with 2+ satisfying services
 
+> Status 2026-12-04: DEDUPE against samber/do#75 before filing.
+
 Target repo: github.com/samber/do (v2.1.0). Filing authorized by the cqrs-htmx
 M01 decision batch (verdict 4); repro verified twice against v2.1.0
 (cqrs-htmx round-2 review, 2026-10-30).
