@@ -194,3 +194,39 @@ Earlier retire candidates:
 - `/tmp/cqrs-plan/t22/parked.md`
 - Landed in this repo as `docs/proposals/2026-12-04_host-and-fleet-hygiene.md` (scratch source `/tmp/cqrs-plan/docs/2026-12-03_host-and-fleet-hygiene.md`)
 - Secondary (quoted via the parts above, not read directly): /home/lars/projects/cqrs-htmx TODO_LIST.md, CURRENT_FOCUS.md, ROADMAP.md, docs/proposals/*, docs/decisions/*, and the 2026-12-03 21-32 report.
+## Appendix: RequireSession home options (C313)
+
+The T21 step 120 draft (2026-12-04), merged verbatim as row C313 (§4) evidence; headings demoted one level under this heading; repo paths stay repo-root-relative and true as cited.
+
+### Facts (all verified in-repo 2026-12-04)
+
+- `setup/session_gate.go:15` `func RequireSession(next http.Handler) http.Handler` — 401 JSON gate; `:32` `RequireSessionRedirect(loginURL)` — 303 redirect gate. Both read `usermgmt.UserFromContext` (`usermgmt/middleware.go:33`) and depend on nothing beyond net/http + usermgmt/v4.
+- usermgmt has NO blocking gate: only the non-blocking enricher `NewSessionMiddleware` (`usermgmt/middleware.go:63` — enriches the context, never blocks) and `RequireBot` (`usermgmt/api_token_middleware.go:87`).
+- Callers outside setup: ZERO code callers; the only reference is a doc comment naming `setup.RequireSessionRedirect` (`loginpage/config.go:169`).
+- Dependency direction: `AGENTS.md:78` pins "Root → usermgmt is zero imports (clean boundary)"; the reverse already exists — usermgmt imports the root package in 6 production files (`audit_context.go`, `api_token_middleware.go`, `es_projection_health.go`, `authz_types.go`, `http.go`, `command_postures.go`; context-key helpers only). Neither option adds a new module edge: Option A keeps the existing setup→usermgmt import; Option B needs no import at all (UserFromContext is usermgmt's own).
+- Codemod (`cmd/cqrs-htmx-upgrade/main.go:7-21`): rules R1/R2/R3/R9/R10/R11/R12/R13; symbol tables are DERIVED at run time from alias declarations so they "can never drift"; default dry-run, `-apply` writes.
+
+### Option A — the home stays in `setup` (document it)
+
+- Consumers: unchanged; Path B consumers (mount usermgmt WITHOUT setup) keep using a copy-paste gate snippet — the f28 sheet's stated mitigation.
+- The move requires: docs only — the usermgmt README names setup as the gate home; ADR-0055 (`docs/adr/0055-owner-session-gated-credential-ceremonies.md:66-67`) already states "setup exports its gates".
+- Codemod rule: none.
+- Risk: lowest; follows the owner decision sheet's decided direction ("Document setup as the home … avoids the ADR-0062 alias class", `docs/proposals/2026-11-08_owner-decision-sheet.md:52`).
+
+### Option B — the gate moves to `usermgmt`; setup re-exports
+
+- Consumers: `usermgmt.RequireSession`/`RequireSessionRedirect` become the primary names; existing `setup.*` callers keep compiling only while the setup re-export alias lives.
+- The move requires: relocating two small funcs that depend only on usermgmt + net/http (trivial); the setup side must become an alias — a NEW ADR-0062 deprecated-alias class that v5 must then remove — and the gate no longer sits beside `Bundle.SessionMiddleware`, the middleware it must be mounted after.
+- Codemod rule: a new `setup.RequireSession → usermgmt.RequireSession` rewrite; it would be the first NON-derived rule (no alias declaration exists to derive from), breaking the `main.go:18-21` never-drifts contract.
+- Risk: grows the v5 removal surface by one alias class and cuts against ADR-0062's no-permanent-alias doctrine; TODO 203's verify clause would flip to its export branch (`rg -n RequireSession usermgmt/` shows the export).
+
+### Recommendation (a recommendation, not a decision)
+
+Option A — keep the gate in `setup` and document it (usermgmt README row + copy-paste snippet for Path B consumers). Reasons: zero code and zero codemod surface; it follows the f28 sheet's already-recorded direction and ADR-0055's wording; Option B would mint exactly the deprecated-alias class ADR-0062 exists to prevent. TODO row 203 stays the decision record; closing it means naming setup as the home in the usermgmt README.
+
+### TODO row 203's own words (mapping for the packet)
+
+- Label/audience: "**usermgmt-level `RequireSession` export decision (Path B, round-18 §f28; harvested 2026-10-24).** … consumers mounting usermgmt WITHOUT setup have no exported session gate."
+- The two alternatives: "Decide: re-export in usermgmt or document setup as the gate home."
+- Sheet §f28 row: "Re-export a session gate in usermgmt, or document setup as the home?" → decided "**Document setup as the home** in the usermgmt README (avoids the ADR-0062 alias class; Path B consumers get a copy-paste gate snippet)".
+- Mapping: sheet's "Document setup as the home" = this draft's Option A; sheet's "Re-export a session gate in usermgmt" = Option B. The row never says "Path A"; its "(Path B …)" label names the audience (SKILL.md's "Path B -- add user accounts (root + usermgmt)" consumers).
