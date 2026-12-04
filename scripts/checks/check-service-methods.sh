@@ -27,7 +27,8 @@
 #        carry the two limits (fixture self-test)
 # Exit:  0 = every type under its limit, 1 = any type at/over its limit or the
 #        ADR's newest ceiling row disagrees with the limits, 2 = the ADR is
-#        missing (the guard itself is broken; never green)
+#        missing or carries no ceiling row (the guard itself is broken; never
+#        green)
 
 set -euo pipefail
 
@@ -44,9 +45,12 @@ if [ ! -f "$ADR" ]; then
   echo "✗ service-methods: ADR not found: $ADR" >&2
   exit 2
 fi
-ROW="$(grep -E '^\|[[:space:]]*[0-9]{4}-[0-9]{2}-[0-9]{2}' "$ADR" | tail -n 1)"
-if [ -z "$ROW" ] ||
-  ! grep -qE "\b${LIMIT}\b" <<<"$ROW" ||
+ROW="$(grep -E '^\|[[:space:]]*[0-9]{4}-[0-9]{2}-[0-9]{2}' "$ADR" | tail -n 1 || true)"
+if [ -z "$ROW" ]; then
+  echo "✗ service-methods: the ADR has no date-prefixed ceiling row: $ADR" >&2
+  exit 2
+fi
+if ! grep -qE "\b${LIMIT}\b" <<<"$ROW" ||
   ! grep -qE "\b${SUBSERVICE_LIMIT}\b" <<<"$ROW"; then
   found="$(sed -E 's/[0-9]{4}-[0-9]{2}-[0-9]{2}//g' <<<"$ROW" |
     grep -oE '[0-9]+' | tr '\n' ' ')"
