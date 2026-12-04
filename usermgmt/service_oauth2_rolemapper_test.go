@@ -46,12 +46,6 @@ func globalRoles(t *testing.T, svc *Service, userID UserID) []Role {
 	return roles
 }
 
-func sortedRoles(roles ...Role) []Role {
-	out := slices.Clone(roles)
-	slices.Sort(out)
-	return out
-}
-
 func loginAndRoles(t *testing.T, ctx context.Context, svc *Service) (UserID, []Role) {
 	t.Helper()
 	resp, err := runTestOAuth2Login(ctx, svc, "idp")
@@ -69,7 +63,7 @@ func TestOAuth2RoleMapper_GroupsGrantAdmin(t *testing.T) {
 	defer svc.Close()
 
 	_, roles := loginAndRoles(t, context.Background(), svc)
-	want := sortedRoles(RoleViewer, RoleUser, RoleAdmin)
+	want := []Role{RoleAdmin}
 	if !slices.Equal(roles, want) {
 		t.Fatalf("roles = %v, want %v", roles, want)
 	}
@@ -86,8 +80,8 @@ func TestOAuth2RoleMapper_WithoutMapperKeepsFirstLoginRoles(t *testing.T) {
 	defer svc.Close()
 
 	_, roles := loginAndRoles(t, context.Background(), svc)
-	if want := sortedRoles(RoleViewer, RoleUser); !slices.Equal(roles, want) {
-		t.Fatalf("roles = %v, want %v", roles, want)
+	if len(roles) != 0 {
+		t.Fatalf("roles = %v, want none (the default admin authorizer denies)", roles)
 	}
 }
 
@@ -108,7 +102,7 @@ func TestOAuth2RoleMapper_DemotesWhenGroupDisappears(t *testing.T) {
 	svc.oauth2Svc.roleMapper = func(context.Context, map[string]any) ([]Role, error) {
 		return nil, nil
 	}
-	if _, roles = loginAndRoles(t, ctx, svc); !slices.Equal(roles, sortedRoles(RoleViewer, RoleUser)) {
+	if _, roles = loginAndRoles(t, ctx, svc); len(roles) != 0 {
 		t.Fatalf("roles after demotion = %v, want plain user", roles)
 	}
 }
@@ -132,7 +126,7 @@ func TestOAuth2RoleMapper_MapperErrorLeavesRolesUnchanged(t *testing.T) {
 	if resp.Session == nil {
 		t.Fatal("login with failing mapper issued no session")
 	}
-	if roles := globalRoles(t, svc, resp.User.ID); !slices.Equal(roles, sortedRoles(RoleViewer, RoleUser, RoleAdmin)) {
+	if roles := globalRoles(t, svc, resp.User.ID); !slices.Equal(roles, []Role{RoleAdmin}) {
 		t.Fatalf("roles = %v, want unchanged admin grant", roles)
 	}
 }
@@ -150,8 +144,8 @@ func TestOAuth2RoleMapper_UnknownRoleLeavesRolesUnchanged(t *testing.T) {
 	defer svc.Close()
 
 	_, roles := loginAndRoles(t, context.Background(), svc)
-	if want := sortedRoles(RoleViewer, RoleUser); !slices.Equal(roles, want) {
-		t.Fatalf("roles = %v, want %v", roles, want)
+	if len(roles) != 0 {
+		t.Fatalf("roles = %v, want none (the default admin authorizer denies)", roles)
 	}
 }
 

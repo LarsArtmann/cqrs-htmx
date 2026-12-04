@@ -162,8 +162,8 @@ type ServiceConfig struct {
 	// a user dropped from an IdP group loses the role at the next login.
 	// Nil keeps the fixed first-login roles (viewer, user).
 	//
-	// The plain-user roles (viewer, user) always stay; an empty result
-	// yields a plain user. Return an error to leave the roles untouched; the
+	// An empty result removes every global role (a plain user remains).
+	// Return an error to leave the roles untouched; the
 	// login still succeeds.
 	OAuth2RoleMapper OAuth2RoleMapper
 
