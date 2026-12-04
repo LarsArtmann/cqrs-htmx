@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -53,6 +54,54 @@ func setupSSEStack(t *testing.T) (http.HandlerFunc, *usermgmt.Service) {
 	return transport.ServeDomainEvents(broadcaster.Hub(), sseStore, 0), svc
 }
 
+// streamRecorder wraps the recorder a handler goroutine streams into so the
+// test can poll the body while the stream is still open: bytes.Buffer is not
+// safe for concurrent use, so the wrapper is the synchronization point — one
+// mutex around every handler-side write and every test-side read.
+type streamRecorder struct {
+	*httptest.ResponseRecorder
+
+	mu sync.Mutex
+}
+
+func newStreamRecorder() *streamRecorder {
+	return &streamRecorder{ResponseRecorder: httptest.NewRecorder()}
+}
+
+func (w *streamRecorder) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.ResponseRecorder.Write(p)
+}
+
+// body reads the recorded stream under the write lock, so it may be called
+// while the handler goroutine is still writing frames.
+func (w *streamRecorder) body() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.Body.String()
+}
+
+// waitUntilCondition polls a stream condition with a 5s deadline and a 10ms
+// tick, in the style of transport/serve_test.go's helper of the same name —
+// copied rather than imported because this module pins the published wire
+// contracts and must not reach into the root module's test code.
+func waitUntilCondition(t *testing.T, what string, cond func() bool) {
+	t.Helper()
+
+	deadline := time.Now().Add(5 * time.Second)
+
+	for !cond() {
+		if time.Now().After(deadline) {
+			t.Fatalf("stream condition %q not met within 5s", what)
+		}
+
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
 // streamOnce connects to an SSE handler at path, reads until the client
 // context is cancelled, and returns the raw response body.
 func streamOnce(t *testing.T, h http.HandlerFunc, path, lastEventID string) string {
@@ -66,7 +115,7 @@ func streamOnce(t *testing.T, h http.HandlerFunc, path, lastEventID string) stri
 		req.Header.Set("Last-Event-ID", lastEventID)
 	}
 
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 	done := make(chan struct{})
 
 	go func() {
@@ -74,7 +123,16 @@ func streamOnce(t *testing.T, h http.HandlerFunc, path, lastEventID string) stri
 		close(done)
 	}()
 
-	time.Sleep(150 * time.Millisecond)
+	// The handler writes its opening frames in order — retry hint, the
+	// connected event, then the replayed/backfill domain frames — each frame
+	// a single Write, all before it settles into the live-event pump. Wait
+	// for the first replayed domain frame instead of sleeping past the
+	// writes: once "event: event" is on the body, the retry and connected
+	// frames are already there (same goroutine, earlier writes), and every
+	// streamOnce caller has committed domain events to replay.
+	waitUntilCondition(t, "SSE replay frames flushed", func() bool {
+		return strings.Contains(rec.body(), "event: event")
+	})
 	cancel()
 
 	select {
@@ -83,7 +141,7 @@ func streamOnce(t *testing.T, h http.HandlerFunc, path, lastEventID string) stri
 		t.Fatal("SSE handler did not return after client disconnect")
 	}
 
-	return rec.Body.String()
+	return rec.body()
 }
 
 // domainFrame extracts the full `event: domain` SSE frame carrying the given
