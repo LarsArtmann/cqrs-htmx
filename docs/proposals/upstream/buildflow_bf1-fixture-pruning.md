@@ -1,11 +1,11 @@
 # [BuildFlow] BF1 — prune testdata/fixture trees from surface.Discover's walk
 
 Target: LarsArtmann/BuildFlow. Recorded 2026-09-26 as BF1-BF3 in the BuildFlow
-repo's TODO_LIST; tracked cqrs-htmx-side at TODO_LIST.md:128 (filing
+repo's TODO_LIST; tracked cqrs-htmx-side at TODO_LIST.md:129 (filing
 owner-gated). BF2 and BF3 shipped; **BF1 is the one live ask** (W17 verdict
 2026-10-25, S55 packet §3 watch).
 
-## The asks, quoted (TODO_LIST.md:128)
+## The asks, quoted (TODO_LIST.md:129)
 
 "(BF1) prune `testdata`/fixture trees from `surface.Discover`'s walk; (BF2) a
 policy knob for the go-directive rule (major.minor vs this repo's deliberate

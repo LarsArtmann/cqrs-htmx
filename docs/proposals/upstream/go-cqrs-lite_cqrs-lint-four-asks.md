@@ -1,7 +1,7 @@
 # [go-cqrs-lite] cqrs-lint: C033 fix-it form, one-verdict-one-suppression, `explain` walk modes, dispatch/loader rule
 
 Target: LarsArtmann/go-cqrs-lite `cmd/cqrs-lint` (consumer receipts from the
-2026-11-25 close-out session, cqrs-htmx TODO_LIST.md:49; filing owner-gated
+2026-11-25 close-out session, cqrs-htmx TODO_LIST.md:59-62 (the old cqrs-lint improvement-asks row, split into six rows); filing owner-gated
 per the #113/#117 filing pattern).
 
 ## 1. C033's suggestion must propose the family-preserving form, not `fmt.Errorf`

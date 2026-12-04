@@ -18,6 +18,6 @@ beside this README.
 | treefmt-nix templ wrapper Go pin                                                                        | treefmt-nix (`programs/templ.nix`)                                      | docs/proposals/upstream/2026-10-01_treefmt-nix-templ-go-pin.md    | not searched this pass (outside the step-1 repo list)                                             | review separately                                                            |
 | Round-45 pack (index of rows 1-5 below it)                                                              | (meta)                                                                  | docs/proposals/upstream/2026-10-31_round45-pack.md                | —                                                                                                 | superseded row-by-row by this table                                          |
 
-TODO_LIST.md:108 (h) items 1/3/4/5 (bot listing, tenant rename, session
+TODO_LIST.md:110 (h) items 1/3/4/5 (bot listing, tenant rename, session
 listing/revocation, tenant-attributed audit entries) remain UNDRAFTED — out of
 scope for this pass; they ride the same D2 gate as the batched-counts ask.

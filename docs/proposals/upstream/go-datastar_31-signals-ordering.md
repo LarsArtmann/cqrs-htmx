@@ -4,7 +4,7 @@ Status: verify-before-filing found the ask ALREADY FILED and OPEN —
 LarsArtmann/go-datastar#31 "MarshalSignals emits non-deterministic bytes for
 map-backed signals (jsonv2 does not sort map keys)" (checked 2026-12-04 via
 `gh issue view 31`). This file is a repro/evidence supplement for a possible
-COMMENT on #31, not a new filing (TODO_LIST.md:55 names #31 as the target).
+COMMENT on #31, not a new filing (TODO_LIST.md:67 names #31 as the target).
 
 ## Consumer evidence to attach (if the owner asks for receipts)
 
