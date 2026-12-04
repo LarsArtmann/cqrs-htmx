@@ -68,6 +68,13 @@ Paths are validated at `New`: colliding paths (or `/`, which belongs to the
 login page) are rejected with a descriptive error instead of panicking at
 Mount time.
 
+The table is the default surface; setup also mounts opt-in routes from config.
+`SyncPullPath` adds the ADR-0056 frontend-sync pull (session-gated,
+cursor-based, payload-carrying) with the mandatory `SyncPullFilter` predicate,
+plus the `/sync-client.js` and `/sync-worker.js` scripts beside it: the setup
+README's [Frontend sync pull](../../setup/README.md#frontend-sync-pull) section
+has the details, and `docs/guides/frontend-sync.md` the protocol.
+
 ### Customization
 
 Every sub-component is exposed on the `Bundle` struct:

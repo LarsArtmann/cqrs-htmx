@@ -758,6 +758,19 @@ mux.HandleFunc("GET /events", func(w http.ResponseWriter, r *http.Request) {
 
 **Domain events → SSE:** for event-sourced streams use the canonical `transport/` surface — `transport.ServeDomainEvents` + the `DomainEventToSSE` envelope + `WithSSEFilter`/`WithSSEMaxReplay` (envelope bytes are golden-pinned). ADR-0056 adds the cursor-based frontend sync protocol on top: see `docs/guides/frontend-sync.md`.
 
+### setup: the frontend-sync pull is one config
+
+- Read half is one config: `setup.Config.SyncPullPath` mounts the session-gated cursor pull over the shared journal; `setup.Config.SyncPullFilter` is REQUIRED (fail-closed; `New` rejects a pull without one); optional `SyncBackendID`.
+- `SyncClientPath`/`SyncWorkerPath` serve the embedded offline-sync tab client and SharedWorker scripts beside the pull (`/sync-client.js`, `/sync-worker.js` by default, `-` opts one out): the client derives the worker URL from its own script path, so they mount as a pair.
+- The write half stays on your root `App`: `app.SyncPushHandler()` on your own mux. Details: `setup/README.md` § "Frontend sync pull"; protocol: `docs/guides/frontend-sync.md`.
+
+```go
+bundle, _ := setup.New(setup.Config{
+    SyncPullPath:   "/sync/pull",
+    SyncPullFilter: myVisibilityFilter, // REQUIRED, fail-closed
+})
+```
+
 **SSE channel lifecycle:**
 
 - `Subscribe()` returns a buffered channel (64 capacity). `Unsubscribe(ch)` closes the channel -- never send on it afterward.

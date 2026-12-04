@@ -22,6 +22,22 @@ import (
 //	/health         — readiness check (public)
 //	/               — login page (public)
 //
+// Opt-in mounts (nothing mounts while the Config path is empty):
+//
+//	SSEScriptPath:        HTMX SSE extension script beside /sse (public; "-" off)
+//	SyncPullPath:         frontend-sync pull over the shared journal
+//	                      (session-gated; SyncPullFilter is required)
+//	SyncClientPath:       offline-sync tab client script (public; served beside
+//	                      the pull, "/sync-client.js" by default; "-" off)
+//	SyncWorkerPath:       offline-sync SharedWorker script (public; served beside
+//	                      the pull, "/sync-worker.js" by default; "-" off)
+//	EventCatalogPath:     session-gated JSON event catalog
+//	ProjectionStatusPath: session-gated JSON projection statuses
+//	DebugPath:            session-gated JSON build metadata
+//	DocsPath:             the consumer's own documentation surface from
+//	                      DocsHandler, session-gated
+//	LivePath:             public liveness probe (always-200 while serving)
+//
 // Only enabled panels (per Config.Disable* flags) are mounted.
 //
 // The middleware ordering follows the documented pattern:

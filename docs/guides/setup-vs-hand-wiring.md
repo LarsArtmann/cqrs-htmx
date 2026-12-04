@@ -111,6 +111,65 @@ what stays dark — lives in `setup/README.md` § Capability floor. Bridge
 authors: read that table BEFORE adopting; it is the support floor, not a
 detail.
 
+One opt-in rides the same floor: `SyncPullPath` mounts the ADR-0056
+frontend-sync pull over the bundle's shared journal (session-gated, the
+`SyncPullFilter` predicate is required), so a store that cannot replay
+history as an `event.Journal` is rejected at `New` when the pull is
+configured. Setup serves the two sync scripts beside it; the write half
+stays on your root `App`. Details: setup README §
+[Frontend sync pull](../../setup/README.md#frontend-sync-pull) and
+`docs/guides/frontend-sync.md`.
+
+### 6. Deliberately not wired: what you hand-wire beside the bundle
+
+The bundle mounts the session-security layer, the observability surface and
+the sync-pull read half. These pieces exist in the tree today but setup does
+not wire them, so hand-wire them on your own mux or container when you need
+them (source: the 2026-11-30 leverage audit,
+`docs/status/2026-11-30_07-44_setup-leverage-audit-sync-pull-seam-and-a-duplicate-unbuilt_status.md`,
+items c4, c5, c6, c8, c9, c11; verified against the tree 2026-12-04):
+
+- **Bot API-token auth.** `usermgmt.NewAPITokenMiddleware` and
+  `usermgmt.RequireBot` (`usermgmt/api_token_middleware.go`) attribute a
+  dispatch to a `bot:<id>` actor and reject bot-less requests; setup mounts
+  no bot routes, so there is nothing for it to attach them to (the
+  `usermgmt/v4` module setup depends on already carries both, so no new
+  import). Hand-wire them on your own mux ahead of `bundle.Mount(mux)`;
+  run the token middleware first, then `RequireBot` on bot-only routes.
+- **htmx self-hosting beyond SSE.** The bundle serves only the SSE extension
+  script (`Config.SSEScriptPath`) and the DataStar SDK
+  (`Config.DataStarScriptPath`); the rest of the htmx family is not wired
+  today, and a `TODO_LIST.md` row tracks wiring these knobs into setup. The
+  root module serves the core script (`cqrshtmx.ScriptHandler`), the htmx-4
+  leg (`cqrshtmx.ScriptHandler4` over `htmx/htmx4.min.js`) and extensions
+  (`cqrshtmx.ExtensionHandler(cqrshtmx.ExtIdiomorph)`); the cqrs-query
+  extension ships as `htmx/extensions/cqrs-query.js`. Mount the handlers
+  your pages use beside `bundle.Mount`.
+- **QUERY method override.** `cqrshtmx.MethodOverrideMiddleware`
+  (`method_override.go`) rewrites a POST carrying
+  `X-HTTP-Method-Override: QUERY` before the mux routes it; the bundle chain
+  has no override slot. Mount it on your own mux ahead of
+  `bundle.Mount(mux)` so the rewrite happens before the bundle's handlers
+  see the request.
+- **Detailed readiness.** `health.NewProbe` (`health/probe.go`) builds a
+  probe with per-projection durations, and `cqrshtmx.ProjectionReadinessCheck`
+  (`projection_readiness.go`) is the per-projection check predicate; the
+  mounted `/health` keeps the non-detailed `ReadinessHandler` shape. No
+  bundle knob is needed: construct your checks and append them to
+  `Config.HealthChecks`, which rides after the built-ins in the mounted
+  probe.
+- **Audit log container.** `auditlog.WithAuditLog` (`auditlog/auditlog.go`,
+  module `github.com/larsartmann/cqrs-htmx/auditlog/v4`) wraps a `do`
+  container so commands are journaled to the audit log; setup imports no
+  auditlog module and exposes no injector seam. Wrap your container with
+  `WithAuditLog` yourself, before its stores reach `setup.Config`.
+- **Command dispatch gating.** Setup deliberately ships no dispatch-gate
+  helper (the identity `Service` does not export its dispatcher). The seam
+  is `Config.CommandMiddleware` (setup README config table, "CommandMiddleware"):
+  middleware applied to the service's internal command dispatcher, inside
+  the audit chain. Wrap your gate there; request-level gating belongs in
+  `Config.ExtraMiddleware`.
+
 ## When to move UP the ladder
 
 The recorded flip trigger from the PapDashboard audit generalizes: **the

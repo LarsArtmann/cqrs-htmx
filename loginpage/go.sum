@@ -135,8 +135,6 @@ github.com/larsartmann/go-branded-id v0.8.0 h1:ih8Va3I2PNEU/+OES8GWU+P0BLhcKqecu
 github.com/larsartmann/go-branded-id v0.8.0/go.mod h1:7krhiG2aDC6tFPA6I0Fqbx3DlEtzJL/mOuX3Rbzd9bc=
 github.com/larsartmann/go-codec v0.3.4 h1:lnUHCVyZOvuXjiund2mNG6erB8RlX4geZ8g3hCORlPg=
 github.com/larsartmann/go-codec v0.3.4/go.mod h1:2Z91tpQbj3nZkAQZoIxR+lTkFSUtKr/7yZA1IipDHqE=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0 h1:0IlxIRmAGRUKkIrGT/DOhuSS32V2MXMStGBOD1yGdS8=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0/go.mod h1:myvLk5I2X0Qdo/Jot/Y0d6HeVgOp7toHVtQQ0KTejOw=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1 h1:xfPi3QRZhHKnCoWOOKvPNrEhhxjWdUeanEXB/jgJzAs=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1/go.mod h1:myvLk5I2X0Qdo/Jot/Y0d6HeVgOp7toHVtQQ0KTejOw=
 github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2 h1:1CbDwBAPSnQrNzz0Rv+/8mjlDWo4Th2daranYR89kWg=
@@ -342,6 +340,7 @@ go.opentelemetry.io/otel/log v1.48.0/go.mod h1:J2AqJn5ckRJ/7/gAyI1tvhuy/kjMuKrbn
 go.opentelemetry.io/otel/metric v1.48.0 h1:cnE2xH39/AzZLwuCs5Z8f0y92kdskuAz25cSU+tCXiA=
 go.opentelemetry.io/otel/metric v1.48.0/go.mod h1:sgzQ/mqhJzbrA2xUtO3Bh7bqoDwZxtuE1tXBJfS9Lhw=
 go.opentelemetry.io/otel/metric/x v0.70.0 h1:Td11/3l9/LFa5NhIesdVZimVrDYYweXW0PmpLeZ7viI=
+go.opentelemetry.io/otel/metric/x v0.70.0/go.mod h1:0brLEhgs4qAUdgmygdtyD8W7chH/V/JJvN8NP5ByUhE=
 go.opentelemetry.io/otel/sdk v1.48.0 h1:qlsDCB0xHG2Fp0MRlPAIoK/I7aMKKJJJCbLfY7U7uQI=
 go.opentelemetry.io/otel/sdk v1.48.0/go.mod h1:FrKDqW0po4chr9XJ48sR8borRbMZ/ym10xrMWQETzFM=
 go.opentelemetry.io/otel/sdk/metric v1.48.0 h1:zu7cDV8E+M/ZMSHuG4xXp+mJerzJZ9Gvd9PVqzPPa4s=
