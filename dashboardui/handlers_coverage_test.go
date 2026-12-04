@@ -611,6 +611,8 @@ func TestListStreamsPaged_NilReader(t *testing.T) {
 	// hand-built Dashboard.
 	d := &Dashboard{config: Config{}}
 	r := httptest.NewRequest(http.MethodGet, "/", nil)
+
+	streams, _, err := d.listStreamsPaged(r)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
