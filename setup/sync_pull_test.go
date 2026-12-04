@@ -22,7 +22,7 @@ import (
 func newSyncBundle(t *testing.T, visible func(event.Type) bool) *httptest.Server {
 	t.Helper()
 
-	server := newMachineBundle(t, setup.Config{
+	server := newBundleServer(t, setup.Config{
 		SyncPullPath: "/sync/pull",
 		SyncPullFilter: func(_ *http.Request, evt event.Event) bool {
 			return visible == nil || visible(evt.Type())

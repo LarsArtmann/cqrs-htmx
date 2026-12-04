@@ -99,7 +99,7 @@ func TestOAuth2RoleMapper_DemotesWhenGroupDisappears(t *testing.T) {
 	defer svc.Close()
 	ctx := context.Background()
 
-	_, _ = loginAndRoles(t, ctx, svc)
+	_, roles := loginAndRoles(t, ctx, svc)
 	if !slices.Contains(roles, RoleAdmin) {
 		t.Fatalf("first login roles = %v, want admin", roles)
 	}
@@ -118,7 +118,6 @@ func TestOAuth2RoleMapper_MapperErrorLeavesRolesUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
 	}
-	defer svc.Close()
 	ctx := context.Background()
 
 	_, _ = loginAndRoles(t, ctx, svc)

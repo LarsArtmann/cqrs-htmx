@@ -32,7 +32,7 @@ func stubDocsHandler(body string) http.Handler {
 	})
 }
 
-func newMachineBundle(t *testing.T, cfg setup.Config) *httptest.Server {
+func newBundleServer(t *testing.T, cfg setup.Config) *httptest.Server {
 	t.Helper()
 
 	bundle, err := setup.New(cfg)
@@ -103,7 +103,7 @@ func getWithSession(t *testing.T, server *httptest.Server, path string, cookie *
 func TestMount_MachineEndpoints_Unauthenticated401(t *testing.T) {
 	t.Parallel()
 
-	server := newMachineBundle(t, setup.Config{
+	server := newBundleServer(t, setup.Config{
 		Title:                "Machine 401",
 		EventCatalogPath:     machineCatalogPath,
 		ProjectionStatusPath: machineProjPath,
@@ -127,7 +127,7 @@ func TestMount_MachineEndpoints_Unauthenticated401(t *testing.T) {
 func TestMount_MachineEndpoints_AuthenticatedServeJSON(t *testing.T) {
 	t.Parallel()
 
-	server := newMachineBundle(t, setup.Config{
+	server := newBundleServer(t, setup.Config{
 		Title:                "Machine JSON",
 		Version:              "v9.9.9-machine",
 		EventCatalogPath:     machineCatalogPath,
@@ -189,7 +189,7 @@ func TestMount_MachineEndpoints_AuthenticatedServeJSON(t *testing.T) {
 func TestMount_MachineEndpoints_ZeroPathsMountNothing(t *testing.T) {
 	t.Parallel()
 
-	server := newMachineBundle(t, setup.Config{Title: "No Machine Routes"})
+	server := newBundleServer(t, setup.Config{Title: "No Machine Routes"})
 
 	for _, path := range []string{machineCatalogPath, machineProjPath, machineDebugPath} {
 		resp, err := server.Client().Get(server.URL + path)
@@ -307,7 +307,7 @@ func TestNew_OptInPaths_Validation(t *testing.T) {
 func TestMount_DocsHandler_Unauthenticated401(t *testing.T) {
 	t.Parallel()
 
-	server := newMachineBundle(t, setup.Config{
+	server := newBundleServer(t, setup.Config{
 		Title:       "Docs 401",
 		DocsPath:    machineDocsPath,
 		DocsHandler: stubDocsHandler("deployment docs"),
@@ -329,7 +329,7 @@ func TestMount_DocsHandler_Unauthenticated401(t *testing.T) {
 func TestMount_DocsHandler_AuthenticatedServesConsumerHandler(t *testing.T) {
 	t.Parallel()
 
-	server := newMachineBundle(t, setup.Config{
+	server := newBundleServer(t, setup.Config{
 		Title:       "Docs Serve",
 		DocsPath:    machineDocsPath,
 		DocsHandler: stubDocsHandler("deployment docs body"),
@@ -352,7 +352,7 @@ func TestMount_DocsHandler_AuthenticatedServesConsumerHandler(t *testing.T) {
 func TestMount_DocsHandler_SubtreePathServesPrefix(t *testing.T) {
 	t.Parallel()
 
-	server := newMachineBundle(t, setup.Config{
+	server := newBundleServer(t, setup.Config{
 		Title:       "Docs Subtree",
 		DocsPath:    machineDocsPath,
 		DocsHandler: stubDocsHandler("subtree page"),
