@@ -52,6 +52,13 @@ func main() {
 | `/health`      | Readiness check | public (503 while draining)                                                  |
 | `/`            | Login page      | public                                                                       |
 
+The opt-in routes beyond this table are documented in
+[Shared SSE endpoint](#shared-sse-endpoint) and
+[Frontend sync pull](#frontend-sync-pull); the machine endpoints
+(`EventCatalogPath`, `ProjectionStatusPath`, `DebugPath`, `DocsPath` +
+`DocsHandler`) and `LivePath` are listed in the [Configuration](#configuration)
+table.
+
 ### Auth route posture
 
 The `/auth/*` surface is mixed, and the library enforces it:
@@ -337,10 +344,25 @@ WITH payloads, with an ETag per cursor. The endpoint is session-gated, and
 (fail-closed: `false` hides the event). The filter is required, because the
 identity journal carries payloads such as email addresses.
 
+The two scripts ride along by default, not opt-in: the tab client derives
+the SharedWorker's URL from its own script path, so the offline client
+cannot start unless both are mounted. Serving them beside the pull keeps
+the whole read half a single config field.
+
 ```go
+// maySee is the consumer's permission predicate (fail-closed). This example
+// lets a signed-in user see registration events only; a real app would
+// scope further by tenant or ownership here.
+func maySee(r *http.Request, evt event.Event) bool {
+    if _, ok := usermgmt.UserFromContext(r.Context()); !ok {
+        return false // no session: nothing is visible
+    }
+    return evt.Type() == identitymodel.EventUserRegistered
+}
+
 bundle, err := setup.New(setup.Config{
     SyncPullPath:   "/sync/pull",
-    SyncPullFilter: func(r *http.Request, evt event.Event) bool { return maySee(r, evt) },
+    SyncPullFilter: maySee,
     SyncBackendID:  "prod-2026-11", // optional: clients reset their cache when it changes
 })
 ```
