@@ -13,6 +13,7 @@
 #   - Every run asserts parity against a fixture ADR (SERVICE_METHODS_ADR)
 #     whose newest ceiling row carries the limits in force
 #   - A fixture ADR row saying 99 while the limit stays 85 fails (parity)
+#   - A fixture ADR without a ceiling row exits 2 with the diagnostic
 #
 # Usage: ./scripts/selftests/test-check-service-methods.sh
 # Exit: 0 = all tests pass, 1 = at least one test fails
@@ -204,6 +205,29 @@ if [ "$EXIT_CODE" -eq 1 ] &&
   pass=$((pass + 1))
 else
   echo "  FAIL: drift to 99 should exit 1 with the parity message (exit $EXIT_CODE)"
+  echo "        Output: $OUTPUT"
+  fail=$((fail + 1))
+fi
+
+# --- Test 12: A fixture ADR with no ceiling row exits 2 with the diagnostic ---
+cat >"$FIXTURE_ADR" <<'EOF'
+## Ceiling history
+
+| Date       | Ceiling | Count at decision | Reason |
+| ---------- | ------- | ----------------- | ------ |
+
+(The dated rows were lost in a bad merge; only this prose remains.)
+EOF
+set +e
+OUTPUT=$(SERVICE_METHOD_LIMIT=85 SERVICE_METHODS_ADR="$FIXTURE_ADR" bash "$CHECKER" 2>&1)
+EXIT_CODE=$?
+set -e
+if [ "$EXIT_CODE" -eq 2 ] &&
+  grep -q "no date-prefixed ceiling row" <<<"$OUTPUT"; then
+  echo "  PASS: ADR without a ceiling row exits 2 with the diagnostic"
+  pass=$((pass + 1))
+else
+  echo "  FAIL: ADR without a ceiling row should exit 2 with the diagnostic (exit $EXIT_CODE)"
   echo "        Output: $OUTPUT"
   fail=$((fail + 1))
 fi
