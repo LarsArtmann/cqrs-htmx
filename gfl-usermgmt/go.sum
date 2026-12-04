@@ -152,10 +152,6 @@ github.com/larsartmann/go-branded-id v0.8.0 h1:ih8Va3I2PNEU/+OES8GWU+P0BLhcKqecu
 github.com/larsartmann/go-branded-id v0.8.0/go.mod h1:7krhiG2aDC6tFPA6I0Fqbx3DlEtzJL/mOuX3Rbzd9bc=
 github.com/larsartmann/go-codec v0.3.4 h1:lnUHCVyZOvuXjiund2mNG6erB8RlX4geZ8g3hCORlPg=
 github.com/larsartmann/go-codec v0.3.4/go.mod h1:2Z91tpQbj3nZkAQZoIxR+lTkFSUtKr/7yZA1IipDHqE=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1 h1:y/dfijYgI7dntkIesnYZVRFC/zkaXroYKe8wdOqMzpc=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1/go.mod h1:e0p6VzejwsmTHrsF6KihOHkiXuimxiJ1VGpoeTx/qUA=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0 h1:0IlxIRmAGRUKkIrGT/DOhuSS32V2MXMStGBOD1yGdS8=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0/go.mod h1:myvLk5I2X0Qdo/Jot/Y0d6HeVgOp7toHVtQQ0KTejOw=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1 h1:xfPi3QRZhHKnCoWOOKvPNrEhhxjWdUeanEXB/jgJzAs=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1/go.mod h1:myvLk5I2X0Qdo/Jot/Y0d6HeVgOp7toHVtQQ0KTejOw=
 github.com/larsartmann/go-cqrs-lite/claiming/v4 v4.0.2 h1:yakAjC4K02sVvudipDP/fhLfSXDuo5rnNBY+hDou34Y=
@@ -226,8 +222,8 @@ github.com/larsartmann/go-cqrs-lite/storage/v4 v4.11.2 h1:zhyol1BPEsOGTDQMlCuuvi
 github.com/larsartmann/go-cqrs-lite/storage/v4 v4.11.2/go.mod h1:CBR3yh5slsqn2l59VhfQ4GE8MUnhdTTcyNx3rktkiX0=
 github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0 h1:AxuBiscIUZw9ovId2YiQNBqRglGjxpZaRgpSeMNNJb4=
 github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0/go.mod h1:svg9EmON6JA8wuCKgu6nCAOkd81xd32K6EWOaFw0xw0=
-github.com/larsartmann/go-cqrs-lite/systemcatalog/v4 v4.0.1 h1:nK+CR89Z7e29d5GIataYrWQOzHBZKt0fCu+Xg2QW0dg=
-github.com/larsartmann/go-cqrs-lite/systemcatalog/v4 v4.0.1/go.mod h1:kmVlnd7MFNTe2dJ6Bf9gTbLGxi8sKEjUEgtmnUzqANQ=
+github.com/larsartmann/go-cqrs-lite/systemcatalog/v4 v4.1.0 h1:rEsdi8rWPEOA3uBuFeiXv1GWOTSYU40wnxbOO1peQXw=
+github.com/larsartmann/go-cqrs-lite/systemcatalog/v4 v4.1.0/go.mod h1:F/Xbg2PZLxgAnwB601FpM8x6GGhmuyqJx4cP4TjLvOo=
 github.com/larsartmann/go-cqrs-lite/systemscenario/v4 v4.3.1 h1:S2AkAur9w/l2YToFdGjLYttE0UheArdS7Ai4N1Xeq/k=
 github.com/larsartmann/go-cqrs-lite/systemscenario/v4 v4.3.1/go.mod h1:EyGuezLpDN0g+m4h+XOugP6TqJtcUU0hF004wtii3/M=
 github.com/larsartmann/go-cqrs-lite/testutil/pgtestcontainer/v4 v4.2.3 h1:6MvhIwZpxMUf9bLN2qBcL4oNtk/s09se2hc4gWJCEgM=

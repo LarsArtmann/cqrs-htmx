@@ -114,7 +114,7 @@ require (
 	github.com/larsartmann/go-cqrs-lite/scheduling/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/schema/v4 v4.7.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/stack/v4 v4.5.2 // indirect
-	github.com/larsartmann/go-cqrs-lite/systemcatalog/v4 v4.0.1 // indirect
+	github.com/larsartmann/go-cqrs-lite/systemcatalog/v4 v4.1.0 // indirect
 	github.com/larsartmann/go-datastar v0.7.0 // indirect
 	github.com/larsartmann/go-datastar/static v0.8.0 // indirect
 	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
