@@ -190,10 +190,6 @@ github.com/larsartmann/go-branded-id v0.8.0 h1:ih8Va3I2PNEU/+OES8GWU+P0BLhcKqecu
 github.com/larsartmann/go-branded-id v0.8.0/go.mod h1:7krhiG2aDC6tFPA6I0Fqbx3DlEtzJL/mOuX3Rbzd9bc=
 github.com/larsartmann/go-codec v0.3.4 h1:lnUHCVyZOvuXjiund2mNG6erB8RlX4geZ8g3hCORlPg=
 github.com/larsartmann/go-codec v0.3.4/go.mod h1:2Z91tpQbj3nZkAQZoIxR+lTkFSUtKr/7yZA1IipDHqE=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1 h1:y/dfijYgI7dntkIesnYZVRFC/zkaXroYKe8wdOqMzpc=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1/go.mod h1:e0p6VzejwsmTHrsF6KihOHkiXuimxiJ1VGpoeTx/qUA=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0 h1:0IlxIRmAGRUKkIrGT/DOhuSS32V2MXMStGBOD1yGdS8=
-github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0/go.mod h1:myvLk5I2X0Qdo/Jot/Y0d6HeVgOp7toHVtQQ0KTejOw=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1 h1:xfPi3QRZhHKnCoWOOKvPNrEhhxjWdUeanEXB/jgJzAs=
 github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1/go.mod h1:myvLk5I2X0Qdo/Jot/Y0d6HeVgOp7toHVtQQ0KTejOw=
 github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2 h1:1CbDwBAPSnQrNzz0Rv+/8mjlDWo4Th2daranYR89kWg=
@@ -264,8 +260,8 @@ github.com/larsartmann/go-etag/server v0.6.2 h1:f0NsDy0Vy1/HRx0aoyj4j8aIdNueqJrh
 github.com/larsartmann/go-etag/server v0.6.2/go.mod h1:8C4/ve9SY7Jmcgehy3iIWMYyVJuX0cLl0Aothgx70z0=
 github.com/larsartmann/go-flightrecorder v0.2.2 h1:YRYsRobmmnu8OqaW4oHnm1qNLPpDdEh87oew6uoyDOw=
 github.com/larsartmann/go-flightrecorder v0.2.2/go.mod h1:NxxLAmwI1yMtq89xXtS7kfKFq34+RUHjUwVVpnnMn4I=
-github.com/larsartmann/go-health v0.10.0 h1:67Smot3Mc48pMLFx7V43xn55JjqdbiQCYVOjseKtP4Y=
-github.com/larsartmann/go-health v0.10.0/go.mod h1:oaTith1RwwDMaq0Qy2+ga3PoefmAfud1SsFqy8jeI08=
+github.com/larsartmann/go-health v0.11.0 h1:y8x8mg+aMejoFxzrEh4PfpbtcXAA1jfedH7Po/68HBA=
+github.com/larsartmann/go-health v0.11.0/go.mod h1:oaTith1RwwDMaq0Qy2+ga3PoefmAfud1SsFqy8jeI08=
 github.com/larsartmann/go-health-dashboard v0.13.3 h1:igZnuoLTTOw6NU0s0Xa7PWtpflQDKeXG90ogxYR+F/M=
 github.com/larsartmann/go-health-dashboard v0.13.3/go.mod h1:AiARf5vrY3ngYh53fV5koQ3EkfiMUtEZ5P6thSc/ED0=
 github.com/larsartmann/go-idempotency v0.6.0 h1:rtE05TWr1J3Joai2oZprTWZGal3WlAni1bYFBr3UciU=
