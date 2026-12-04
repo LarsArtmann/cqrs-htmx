@@ -65,14 +65,14 @@ The catalog is a JSON array of event metadata:
 
 ---
 
-## Registered Events (27 total)
+## Registered Events (33 total)
 
 | Aggregate      | Event Types                                                                                                                                                                                                                        |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| User (13)      | UserRegistered, RolesUpdated (legacy), EmailChanged, DisplayNameChanged, UserDeleted, CredentialAdded, CredentialRemoved, CredentialUsed, EmailVerified, TOTPEnabled, TOTPDisabled, ExternalAccountLinked, ExternalAccountUnlinked |
+| User (19)      | UserRegistered, RolesUpdated (legacy), EmailChanged, DisplayNameChanged, UserDeleted, UserMerged, UserMergedInto, CredentialAdded, CredentialRemoved, CredentialUsed, EmailVerified, TOTPEnabled, TOTPDisabled, ExternalAccountLinked, ExternalAccountUnlinked |
 | Membership (3) | MemberAdded, MemberRolesChanged, MemberRemoved                                                                                                                                                                                     |
-| Tenant (4)     | TenantCreated, TenantSuspended, TenantReactivated, TenantDeleted                                                                                                                                                                   |
-| Bot (2)        | BotRegistered, BotDeleted                                                                                                                                                                                                          |
+| Tenant (7)     | TenantCreated, TenantSuspended, TenantReactivated, TenantDeleted, TenantRenamed, TenantMerged, TenantMergedInto                                                                                                                    |
+| Bot (3)        | BotRegistered, BotTransferred, BotDeleted                                                                                                                                                                                          |
 | Auth (5)       | LoginSucceeded, LoginFailed, RegistrationClosed, SessionStarted, SessionEnded                                                                                                                                                      |
 
 The inventory is drift-gated: `TestEventCatalog_InventoryMatchesEventConstants`
@@ -155,7 +155,7 @@ for _, e := range events {
 
 - **Two catalogs — do not conflate:**
   1. **`eventcatalog.Catalog`** (this guide) — dependency-free, immutable-JSON
-     schema surface for the 27 identity events (Published Language).
+     schema surface for the 33 identity events (Published Language).
   2. **[`go-cqrs-lite/catalog/v4`](https://pkg.go.dev/github.com/larsartmann/go-cqrs-lite/catalog/v4)**
      — the heavier doc-generation suite (OpenAPI/AsyncAPI 3.0, D2 diagrams,
      EventCatalog MDX from Go types), pulling templ/yaml into the graph. Not
@@ -164,7 +164,7 @@ for _, e := range events {
      The bridge: **`usermgmt.ArchitectureCatalog()`** derives the same 33-event
      published language as a `catalog.Catalog` (one table feeds both wire
      formats — they cannot drift), and **`systemadapter.ArchitectureCatalog(ctx)`**
-     derives the full 21-command + 27-event inventory from `DomainConfig()`
+     derives the full 27-command + 33-event inventory from `DomainConfig()`
      through `systemcatalog` (ephemeral in-memory boot, nothing starts).
 - [catalog/v4 integration map](../research/2026-10-12_catalog-v4-integration-map.md) —
   who depends on which catalog, and why `setup` ships only the light one

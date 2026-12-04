@@ -12,6 +12,10 @@
 #   R  rapid commit velocity — more than PREFLIGHT_MAX_RECENT_COMMITS
 #      (default 3) commits of any kind within the recency window suggests an
 #      active batch (daemon bursts are exempt only if all-daemon)
+#   P  parked branches (WARN-ONLY): local branches whose tip is not merged
+#      into HEAD are listed with their newest commit date and subject;
+#      informational only, never an abort (a finished lane parked on an
+#      unmerged branch was twice mistaken for lost or missing work)
 #
 # Daemon commits (`chore: auto-commit ... (heuristic)`) are expected churn and
 # never trip F on their own; they DO count toward R.
@@ -104,6 +108,16 @@ fi
 live_sweeps="$(pgrep -f 'scripts/tools/bump-dep.sh' 2>/dev/null | grep -vx "$$" || true)"
 if [ -n "$live_sweeps" ]; then
   echo "preflight: WARNING — a bump-dep sweep appears LIVE (pid(s): ${live_sweeps}); interleaved sweeps shred each other's go.mod writes" >&2
+fi
+
+# P: parked branches (round 2026-11-30 f25; WARN-ONLY). A finished lane
+# parked on an unmerged branch was twice mistaken for lost or missing work:
+# list them, never abort on them.
+parked_branches="$(git branch --no-merged HEAD --format='%(refname:short) %(committerdate:short) %(subject)' 2>/dev/null || true)"
+if [ -n "$parked_branches" ]; then
+  echo "preflight: WARNING: parked local branch(es) whose tip is not merged into HEAD (branch, last commit date, subject):" >&2
+  printf '%s\n' "$parked_branches" | sed 's/^/    /' >&2
+  echo "preflight: WARNING: a lane parked on an unmerged branch is not lost work; check 'git worktree list' and the branch's owner before redesigning it" >&2
 fi
 
 echo "preflight: OK — tree clean, no foreign in-flight activity (window ${RECENCY}s)"

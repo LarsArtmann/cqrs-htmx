@@ -214,6 +214,9 @@ interface activates a panel:
 | `QueryJournal`    | `query.QueryJournal`             | Query Audit                               |
 | `SnapshotStore`   | `snapshot.SnapshotStore`         | Snapshot Inspector                        |
 | `EventBus`        | `event.Bus`                      | SSE Live Updates                          |
+| `SSEHeartbeatInterval` | `time.Duration`             | SSE keep-alive frames (default: 15s; non-positive disables) |
+| `SSEMaxReplay`    | `int`                            | SSE first-connect replay cap (0 = transport default: 1000) |
+| `NonceFunc`       | `func(*http.Request) string`     | CSP nonce source for inline scripts (nil = `httputil.NonceFromRequest`) |
 
 Only `EventSource` OR `Journal` OR `SeekableJournal` is required (at least one
 event-reading interface). Everything else is opt-in.

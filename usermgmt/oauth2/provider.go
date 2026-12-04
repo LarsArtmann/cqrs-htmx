@@ -113,6 +113,10 @@ type userInfo struct {
 	EmailVerified     bool   `json:"email_verified"`
 	DisplayName       string `json:"display_name"`
 	PreferredUsername string `json:"preferred_username,omitempty"`
+	// Claims is the full claim map (ID token claims for OIDC providers, the
+	// raw UserInfo response body otherwise), additive and omitempty so older
+	// consumers of the JSON never see a change.
+	Claims map[string]any `json:"claims,omitempty"`
 }
 
 // initializedProvider is a provider with discovered endpoints.
@@ -417,6 +421,14 @@ func (p *initializedProvider) extractFromIDToken(
 			"extract id_token claims",
 		) //nolint:erraudit // LIVE-SECRET: id_token is a live credential
 	}
+	allClaims := map[string]any{}
+	if err := idToken.Claims(&allClaims); err != nil {
+		return userInfo{}, "", errorfamily.WrapTransient(
+			err,
+			"oauth2.extract_claims",
+			"extract id_token claim map",
+		) //nolint:erraudit // LIVE-SECRET: id_token is a live credential
+	}
 	// OIDC Core §3.1.3.7: when a nonce was sent in the authorization request,
 	// the id_token MUST carry it back unchanged. A mismatched (or missing)
 	// nonce means the token was not issued for this authorization request —
@@ -433,6 +445,7 @@ func (p *initializedProvider) extractFromIDToken(
 		EmailVerified:     claims.EmailVerified,
 		DisplayName:       claims.Name,
 		PreferredUsername: claims.PreferredUsername,
+		Claims:            allClaims,
 	}, rawIDToken, nil
 }
 
@@ -477,6 +490,10 @@ func (p *initializedProvider) fetchUserInfo(ctx context.Context, token *oauth2.T
 	}
 	if err := json.Unmarshal(respBody, &raw); err != nil {
 		return userInfo{}, errorfamily.WrapTransient(err, "oauth2.decode_userinfo", "decode userinfo response")
+	}
+	allClaims := map[string]any{}
+	if err := json.Unmarshal(respBody, &allClaims); err != nil {
+		return userInfo{}, errorfamily.WrapTransient(err, "oauth2.decode_userinfo_claims", "decode userinfo claim map")
 	}
 	subject := raw.Sub
 	if subject == "" && len(raw.ID) > 0 {
