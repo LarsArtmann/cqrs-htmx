@@ -1249,3 +1249,82 @@ func TestProvider_FinishLoginWithNonce_MismatchRejected(t *testing.T) {
 		}
 	}
 }
+
+func TestProvider_FinishLogin_OIDC_CarriesAllClaims(t *testing.T) {
+	oidc := newFakeOIDCServer(t)
+	oidc.claims["groups"] = []any{"admins", "editors"}
+	oidc.claims["realm_access"] = map[string]any{"roles": []any{"offline_access"}}
+
+	p, err := New(context.Background(), Config{
+		Providers: map[string]ProviderConfig{"keycloak": oidc.providerConfig()},
+	})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	_, pkceVerifier, err := p.BeginLogin(context.Background(), "keycloak", "state")
+	if err != nil {
+		t.Fatalf("BeginLogin: %v", err)
+	}
+	userInfoJSON, err := p.FinishLogin(context.Background(), "keycloak", "test-auth-code", pkceVerifier)
+	if err != nil {
+		t.Fatalf("FinishLogin: %v", err)
+	}
+
+	var info userInfo
+	if err := json.Unmarshal(userInfoJSON, &info); err != nil {
+		t.Fatalf("unmarshal userInfo: %v", err)
+	}
+	groups, ok := info.Claims["groups"].([]any)
+	if !ok || len(groups) != 2 || groups[0] != "admins" {
+		t.Fatalf("Claims[groups] = %#v, want [admins editors]", info.Claims["groups"])
+	}
+	realm, ok := info.Claims["realm_access"].(map[string]any)
+	if !ok {
+		t.Fatalf("Claims[realm_access] = %#v, want an object", info.Claims["realm_access"])
+	}
+	if realm["roles"] == nil {
+		t.Fatal("Claims[realm_access].roles missing")
+	}
+	if info.Claims["sub"] != "oidc-sub-123" {
+		t.Errorf("Claims[sub] = %v, want oidc-sub-123", info.Claims["sub"])
+	}
+}
+
+func TestProvider_FinishLogin_PureOAuth2_CarriesAllClaims(t *testing.T) {
+	provCfg := newFakeOAuth2Server(t, map[string]any{
+		"id":       12345,
+		"login":   "octocat",
+		"groups":  []any{"admins"},
+		"plan":    "pro",
+		"nested":  map[string]any{"a": float64(1)},
+	})
+
+	p, err := New(context.Background(), Config{
+		Providers: map[string]ProviderConfig{"github": provCfg},
+	})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	_, pkceVerifier, err := p.BeginLogin(context.Background(), "github", "state")
+	if err != nil {
+		t.Fatalf("BeginLogin: %v", err)
+	}
+	userInfoJSON, err := p.FinishLogin(context.Background(), "github", "test-auth-code", pkceVerifier)
+	if err != nil {
+		t.Fatalf("FinishLogin: %v", err)
+	}
+
+	var info userInfo
+	if err := json.Unmarshal(userInfoJSON, &info); err != nil {
+		t.Fatalf("unmarshal userInfo: %v", err)
+	}
+	if groups, _ := info.Claims["groups"].([]any); len(groups) != 1 || groups[0] != "admins" {
+		t.Errorf("Claims[groups] = %#v, want [admins]", info.Claims["groups"])
+	}
+	if info.Claims["plan"] != "pro" {
+		t.Errorf("Claims[plan] = %v, want pro", info.Claims["plan"])
+	}
+	if info.Claims["email"] != nil {
+		t.Error("Claims must not invent a claim the IdP did not make")
+	}
+}

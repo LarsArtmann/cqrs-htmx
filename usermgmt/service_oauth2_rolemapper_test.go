@@ -2,12 +2,11 @@ package usermgmt
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"slices"
 	"testing"
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
+	"github.com/larsartmann/go-cqrs-lite/event/v4"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
@@ -69,7 +68,7 @@ func TestOAuth2RoleMapper_GroupsGrantAdmin(t *testing.T) {
 	}
 	defer svc.Close()
 
-	userID, roles := loginAndRoles(t, context.Background(), svc)
+	_, roles := loginAndRoles(t, context.Background(), svc)
 	want := sortedRoles(RoleViewer, RoleUser, RoleAdmin)
 	if !slices.Equal(roles, want) {
 		t.Fatalf("roles = %v, want %v", roles, want)
@@ -122,7 +121,7 @@ func TestOAuth2RoleMapper_MapperErrorLeavesRolesUnchanged(t *testing.T) {
 	defer svc.Close()
 	ctx := context.Background()
 
-	userID, _ := loginAndRoles(t, ctx, svc)
+	_, _ = loginAndRoles(t, ctx, svc)
 
 	svc.oauth2Svc.roleMapper = func(context.Context, map[string]any) ([]Role, error) {
 		return nil, errorfamily.NewTransient("test.mapper", "mapper down")
@@ -134,7 +133,7 @@ func TestOAuth2RoleMapper_MapperErrorLeavesRolesUnchanged(t *testing.T) {
 	if resp.Session == nil {
 		t.Fatal("login with failing mapper issued no session")
 	}
-	if roles := globalRoles(t, svc, userID); !slices.Equal(roles, sortedRoles(RoleViewer, RoleUser, RoleAdmin)) {
+	if roles := globalRoles(t, svc, resp.User.ID); !slices.Equal(roles, sortedRoles(RoleViewer, RoleUser, RoleAdmin)) {
 		t.Fatalf("roles = %v, want unchanged admin grant", roles)
 	}
 }
@@ -166,11 +165,14 @@ func TestOAuth2RoleMapper_UnchangedMappingWritesNoEvent(t *testing.T) {
 	ctx := context.Background()
 
 	userID, _ := loginAndRoles(t, ctx, svc)
-	before := countUserMembershipEvents(t, svc, userID)
+	before := countGlobalMembershipEvents(t, ctx, svc, userID)
+	if before != 1 {
+		t.Fatalf("global membership events after first login = %d, want 1", before)
+	}
 	if _, err := runTestOAuth2Login(ctx, svc, "idp"); err != nil {
 		t.Fatalf("second login: %v", err)
 	}
-	if after := countUserMembershipEvents(t, svc, userID); after != before {
+	if after := countGlobalMembershipEvents(t, ctx, svc, userID); after != before {
 		t.Fatalf("membership events grew from %d to %d on an unchanged mapping", before, after)
 	}
 }
@@ -220,29 +222,26 @@ func TestOAuth2RoleMapper_MapperReceivesProviderClaims(t *testing.T) {
 	}
 }
 
-// countUserMembershipEvents counts the events on the user's global membership
-// stream: the honest signal for "did this login write a grant?"
-func countUserMembershipEvents(t *testing.T, svc *Service, userID UserID) int {
+// countGlobalMembershipEvents counts the events on the user's global ("*")
+// membership stream: the honest signal for "did this login write a grant?".
+func countGlobalMembershipEvents(t *testing.T, ctx context.Context, svc *Service, userID UserID) int {
 	t.Helper()
-	membership, ok := svc.membershipReadModel.FindByAggregateID(
-		identitymodel.DeriveMembershipID(ActorIDFromUser(userID), identitymodel.NewTenantID(identitymodel.WildcardDomain)),
-	)
+	journal, ok := svc.store.(interface {
+		ReadAll(context.Context) ([]event.Event, error)
+	})
 	if !ok {
-		return 0
+		t.Fatal("event store cannot enumerate its journal")
 	}
-	return len(membership.Roles)*0 + membershipVersion(t, svc, membership)
+	events, err := journal.ReadAll(ctx)
+	if err != nil {
+		t.Fatalf("ReadAll: %v", err)
+	}
+	stream := identitymodel.DeriveMembershipID(ActorIDFromUser(userID), identitymodel.NewTenantID(identitymodel.WildcardDomain))
+	count := 0
+	for _, evt := range events {
+		if evt.StreamID().Get() == stream.Get() {
+			count++
+		}
+	}
+	return count
 }
-
-// membershipVersion reads the aggregate version of the membership stream.
-func membershipVersion(t *testing.T, svc *Service, membership *identitymodel.Membership) int {
-	t.Helper()
-	_ = svc
-	_ = membership
-	return membershipEventCount
-}
-
-var membershipEventCount = 0
-
-var errUnused = errors.New("unused")
-
-var _ = fmt.Sprintf
