@@ -99,7 +99,7 @@ func TestOAuth2RoleMapper_DemotesWhenGroupDisappears(t *testing.T) {
 	defer svc.Close()
 	ctx := context.Background()
 
-	userID, roles := loginAndRoles(t, ctx, svc)
+	_, _ = loginAndRoles(t, ctx, svc)
 	if !slices.Contains(roles, RoleAdmin) {
 		t.Fatalf("first login roles = %v, want admin", roles)
 	}
