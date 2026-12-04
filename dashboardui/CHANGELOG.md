@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **The CSV and JSON exports carry the identity form of the stream ID (2026-12-04).** `export.go` wrote `StreamID.String()` (the id module's display form, `StreamMarker:<ulid>`, since id v4.7.1) into the events and commands exports while the sync pull and the dashboard's own views use `Get()`; the four export sites now emit `Get()` so an exported stream ID matches every other wire (root N5 decision record, 2026-12-04).
 
+- **Projection-host and SSE replay tests wait on real conditions instead of fixed sleeps (2026-12-04).** Seven handler tests slept 200 ms hoping the projection-host workers had started, and two SSE tests slept 100 ms hoping replay or backfill had flushed; all nine now poll `Host.Status()` for workers past idle or the recorded stream body (a mutex-wrapped recorder, race-safe) with a 5-second deadline, which cut the package's test time by about 65 percent.
+
 ## [v4.18.0] - 2026-11-21
 
 ### Added
