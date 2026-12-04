@@ -63,7 +63,7 @@ check() { # check <name> <expected-rc> <pattern>
     failures=$((failures + 1))
     return
   fi
-  if [ -n "$pattern" ] && ! printf '%s\n' "$out" | grep -q "$pattern"; then
+  if [ -n "$pattern" ] && ! grep -q "$pattern" <<<"$out"; then
     echo "FAIL $name: output missing '$pattern'"
     printf '%s\n' "$out" | head -6
     failures=$((failures + 1))

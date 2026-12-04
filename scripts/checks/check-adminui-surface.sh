@@ -130,7 +130,7 @@ fi
 for fn in $row_fns; do
   # The definer must be called from the assembly chain (h.<fn>() on a line
   # that is not its own definition), or its rows are served by nothing.
-  if ! grep -nF "h.$fn()" "$ROUTES" | grep -qv '^[0-9]*:func '; then
+  if [ -z "$(grep -nF "h.$fn()" "$ROUTES" | grep -v '^[0-9]*:func ' | head -1)" ]; then
     err "route-table source $fn() is defined but never assembled into the table — its rows are dead routes"
   fi
 done
@@ -221,7 +221,7 @@ for f in "$PKG"/*.templ; do
   while IFS= read -r line; do
     lineno="${line%%:*}"
     body="${line#*:}"
-    if ! printf '%s' "$body" | grep -qE "$attr_re|$attr_map_re"; then
+    if ! grep -qE "$attr_re|$attr_map_re" <<<"$body"; then
       continue
     fi
     while IFS= read -r lit; do

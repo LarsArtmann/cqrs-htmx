@@ -10,6 +10,9 @@
 #   - A threshold one above the count passes
 #   - Every focused sub-service is reported with its own count
 #   - A low sub-service ceiling fails and names the type
+#   - Every run asserts parity against a fixture ADR (SERVICE_METHODS_ADR)
+#     whose newest ceiling row carries the limits in force
+#   - A fixture ADR row saying 99 while the limit stays 85 fails (parity)
 #
 # Usage: ./scripts/selftests/test-check-service-methods.sh
 # Exit: 0 = all tests pass, 1 = at least one test fails
@@ -20,15 +23,33 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CHECKER="$SCRIPT_DIR/../checks/check-service-methods.sh"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
+WORK="$(mktemp -d /tmp/test-service-methods-XXXXXX)"
+trap 'rm -rf "$WORK"' EXIT
+FIXTURE_ADR="$WORK/adr-0038-service-decomposition-proposed.md"
+
+# write_adr ceiling subservice: writes the fixture ADR so its newest ceiling
+# row (the last table row whose first column is a date) carries these numbers.
+write_adr() {
+  cat >"$FIXTURE_ADR" <<EOF
+## Ceiling history
+
+| Date       | Ceiling | Count at decision | Reason                                      |
+| ---------- | ------- | ----------------- | ------------------------------------------- |
+| 2026-11-28 | $1      | 96 → 75           | The per-sub-service ceiling (${2}) comes from the receivers |
+EOF
+}
+
 pass=0
 fail=0
 
-# run_checker: runs the checker with an optional SERVICE_METHOD_LIMIT env,
-# captures stdout+stderr into OUTPUT, and stores the real exit code in EXIT_CODE.
+# run_checker: runs the checker with an optional SERVICE_METHOD_LIMIT env and
+# a fixture ADR carrying the matching numbers, captures stdout+stderr into
+# OUTPUT, and stores the real exit code in EXIT_CODE.
 # Uses set +e because set -e would kill the script when the checker exits non-zero.
 run_checker() {
+  write_adr "${1:-85}" 30
   set +e
-  OUTPUT=$(SERVICE_METHOD_LIMIT="${1:-}" bash "$CHECKER" 2>&1)
+  OUTPUT=$(SERVICE_METHOD_LIMIT="${1:-}" SERVICE_METHODS_ADR="$FIXTURE_ADR" bash "$CHECKER" 2>&1)
   EXIT_CODE=$?
   set -e
 }
@@ -36,8 +57,9 @@ run_checker() {
 # run_checker_subservice: same, with an explicit ceiling for the focused
 # sub-services (the *Service ceiling stays at its default).
 run_checker_subservice() {
+  write_adr 85 "${1:-30}"
   set +e
-  OUTPUT=$(SERVICE_METHOD_LIMIT="" SUBSERVICE_METHOD_LIMIT="${1:-}" bash "$CHECKER" 2>&1)
+  OUTPUT=$(SERVICE_METHOD_LIMIT="" SUBSERVICE_METHOD_LIMIT="${1:-}" SERVICE_METHODS_ADR="$FIXTURE_ADR" bash "$CHECKER" 2>&1)
   EXIT_CODE=$?
   set -e
 }
@@ -123,8 +145,8 @@ SUBSERVICE_ROWS=$(echo "$OUTPUT" | grep -cP '^    \w+Service: \d+ methods \(limi
 EXPECTED_TYPES=$(grep -rhoP 'func \(\w+ \*\w+Service\) \w+' --include='*.go' --exclude='*_test.go' "$REPO_ROOT/usermgmt" |
   grep -oP '(?<=\*)\w+Service(?=\))' | sort -u | wc -l)
 if [ "$SUBSERVICE_ROWS" -ge 2 ] && [ "$SUBSERVICE_ROWS" -eq "$EXPECTED_TYPES" ] &&
-  echo "$OUTPUT" | grep -qP '^    BotService: \d+ methods ' &&
-  echo "$OUTPUT" | grep -qP '^    TenantService: \d+ methods '; then
+  grep -qP '^    BotService: \d+ methods ' <<<"$OUTPUT" &&
+  grep -qP '^    TenantService: \d+ methods ' <<<"$OUTPUT"; then
   echo "  PASS: all ${EXPECTED_TYPES} focused sub-service(s) reported with counts (incl. BotService, TenantService)"
   pass=$((pass + 1))
 else
@@ -135,7 +157,7 @@ fi
 
 # --- Test 8: The facade row stays first (the count parse relies on it) ---
 FIRST_COUNT_LINE=$(echo "$OUTPUT" | grep -P 'methods' | head -1)
-if echo "$FIRST_COUNT_LINE" | grep -qP '^OK: \d+ methods, \d+ until the decomposition trigger\.$'; then
+if grep -qP '^OK: \d+ methods, \d+ until the decomposition trigger\.$' <<<"$FIRST_COUNT_LINE"; then
   echo "  PASS: The *Service verdict is the first 'methods' line"
   pass=$((pass + 1))
 else
@@ -145,7 +167,7 @@ fi
 
 # --- Test 9: A low sub-service ceiling fails and names the type ---
 run_checker_subservice 5
-if [ "$EXIT_CODE" -ne 0 ] && echo "$OUTPUT" | grep -qP 'FAIL: \*usermgmt\.\w+Service has \d+ methods'; then
+if [ "$EXIT_CODE" -ne 0 ] && grep -qP 'FAIL: \*usermgmt\.\w+Service has \d+ methods' <<<"$OUTPUT"; then
   echo "  PASS: Low sub-service ceiling (5) fails and names the type"
   pass=$((pass + 1))
 else
@@ -166,6 +188,24 @@ if [ -n "${BOT_COUNT:-}" ]; then
     echo "  FAIL: sub-service ceiling of ${BOT_COUNT} should fail for BotService (checker uses -ge)"
     fail=$((fail + 1))
   fi
+fi
+
+# --- Test 11: A fixture ADR ceiling row saying 99 fails with the parity message ---
+write_adr 99 30
+set +e
+OUTPUT=$(SERVICE_METHOD_LIMIT=85 SERVICE_METHODS_ADR="$FIXTURE_ADR" bash "$CHECKER" 2>&1)
+EXIT_CODE=$?
+set -e
+if [ "$EXIT_CODE" -eq 1 ] &&
+  grep -q "the ADR's ceiling row says 99" <<<"$OUTPUT" &&
+  grep -q "SERVICE_METHOD_LIMIT=85" <<<"$OUTPUT" &&
+  grep -qF "change both in the same commit" <<<"$OUTPUT"; then
+  echo "  PASS: ADR ceiling row 99 vs limit 85 fails with the parity message"
+  pass=$((pass + 1))
+else
+  echo "  FAIL: drift to 99 should exit 1 with the parity message (exit $EXIT_CODE)"
+  echo "        Output: $OUTPUT"
+  fail=$((fail + 1))
 fi
 
 echo ""

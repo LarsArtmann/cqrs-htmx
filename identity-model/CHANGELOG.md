@@ -10,9 +10,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **`FoldUser` is a dispatch table over per-event helpers (2026-11-27).** The 15-event switch no longer carries the transitions itself; each event is applied by an unexported `apply*` helper, which brings the function's cyclomatic complexity from 34 to 18 and the module's hermetic lint to zero findings. Behaviour is unchanged for every journaled stream — the same guards, errors and state, pinned by a differential run of the old function against the new one over 12,000 folds — and the module's own tests now cover each event's transition (module coverage 77.7% → 87.0%).
 
+- **`Authz.AddPolicy` / `Authz.AddGroupPolicy` validate their closed vocabularies on the imperative write path (2026-12-04).** AddPolicy refuses an Action or Effect outside the declared constants (Rejection `identitymodel.policy.unknown_action` / `identitymodel.policy.unknown_effect`) and the deprecated AddGroupPolicy refuses an unknown Role (`identitymodel.policy.unknown_role`), each via one shared unexported checker next to `mutatePolicy`; the projection replay paths (`Apply`, `ApplyGroupPolicy`) keep accepting whatever the journal carries, and the `Action.Valid`/`Effect.Valid`/`Role.Valid` docs now say which paths enforce them.
+
 ### Added
 
 - **Identity merge vocabulary (cqrs-htmx #46/#47).** Six events (`UserMerged`, `UserMergedInto`, `TenantRenamed`, `TenantMerged`, `TenantMergedInto`, `BotTransferred`) and six commands (`MergeUsers`, `MergeUserInto`, `RenameTenant`, `MergeTenants`, `MergeTenantInto`, `TransferBot`) with payloads, folds (`MergedInto`/`MergedUserIDs`/`MergedTenantIDs` state), `MergeContribution` (the authenticators a loser hands its survivor), and `NormalizeTenantName` (trim + lowercase comparison for the duplicates report and opt-in uniqueness). Terminal identities stay terminal: merged streams answer typed conflicts naming the survivor.
+
+- **`Authz.RolesInAllDomains` and the two role namespaces documented (2026-12-04).** `RolesInAllDomains(userID)` maps every domain `DomainsForUser` reports to the roles `RolesForUser` finds there: the wildcard domain appears as a key for a global grant, a user without grants yields a non-nil empty map, a nil enforcer yields `ErrEnforcerNotInitialized`. The `Role` type doc names its namespaces: global roles granted in `WildcardDomain` (super_admin, the bootstrap admin, `AdminRoles()`) and tenant roles granted in a single tenant domain (`AssignableRoles()`; super_admin is global-only).
+
+### Fixed
+
+- **`FoldUser` appends no longer write through to the caller's state (2026-12-04).** `applyCredentialAdded` and `applyExternalAccountLinked` appended in place onto the shallow copy's slice, so with spare capacity the new credential or linked account landed in the previous state's backing array and a second fold over that state saw the element again; both now clone before appending (the `withAppendedUnique` rule), pinned by `TestFoldUser_AppendsDoNotWriteThroughToPreviousState`.
 
 ## [v4.18.0] - 2026-11-21
 

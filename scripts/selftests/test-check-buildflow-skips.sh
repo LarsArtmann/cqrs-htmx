@@ -47,13 +47,13 @@ YAML
 make_cfg "$WORK/ok.yml"
 out=$(BUILDFLOW_SKIPS_FILE="$WORK/ok.yml" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "all 7 documented skips"; then ok "1-all-present"; else bad "1-all-present" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "all 7 documented skips" <<<"$out"; then ok "1-all-present"; else bad "1-all-present" "rc=$rc $out"; fi
 
 # 2. one documented skip deleted
 sed '/- dprint-format/d' "$WORK/ok.yml" >"$WORK/missing.yml"
 out=$(BUILDFLOW_SKIPS_FILE="$WORK/missing.yml" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "dprint-format.*MISSING"; then ok "2-deletion-fails"; else bad "2-deletion-fails" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "dprint-format.*MISSING" <<<"$out"; then ok "2-deletion-fails"; else bad "2-deletion-fails" "rc=$rc $out"; fi
 
 # 3. the whole block deleted
 sed '/^skip_steps:/,/^$/d' "$WORK/ok.yml" >"$WORK/gone.yml"
@@ -65,7 +65,7 @@ if [ "$rc" -eq 1 ]; then ok "3-block-gone-fails"; else bad "3-block-gone-fails" 
 sed 's/  - deadnix/  - deadnix\n  - mystery-tool/' "$WORK/ok.yml" >"$WORK/extra.yml"
 out=$(BUILDFLOW_SKIPS_FILE="$WORK/extra.yml" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "undocumented skip 'mystery-tool'"; then ok "4-extra-warns"; else bad "4-extra-warns" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "undocumented skip 'mystery-tool'" <<<"$out"; then ok "4-extra-warns"; else bad "4-extra-warns" "rc=$rc $out"; fi
 
 # 5. missing config
 out=$(BUILDFLOW_SKIPS_FILE="$WORK/nope.yml" bash "$TOOL" 2>&1)

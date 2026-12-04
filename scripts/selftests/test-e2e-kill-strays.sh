@@ -33,7 +33,7 @@ bad() {
 # --- 1. simulated live battery refuses with rc=3 -----------------------------
 out="$(E2E_KILL_STRAYS_FAKE_LIVE=1 bash "$TOOL" 2>&1)"
 rc=$?
-if [ "$rc" -eq 3 ] && printf '%s' "$out" | grep -q 'appears LIVE'; then
+if [ "$rc" -eq 3 ] && grep -q 'appears LIVE' <<<"$out"; then
   ok "simulated live battery refuses (rc=3)"
 else
   bad "simulated live battery" "rc=$rc out=$out"
@@ -42,7 +42,7 @@ fi
 # --- 2. --force overrides ------------------------------------------------------
 out="$(E2E_KILL_STRAYS_FAKE_LIVE=1 bash "$TOOL" --force 2>&1)"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'all battery ports clear'; then
+if [ "$rc" -eq 0 ] && grep -q 'all battery ports clear' <<<"$out"; then
   ok "--force overrides a simulated live battery"
 else
   bad "--force override" "rc=$rc out=$out"
@@ -65,7 +65,7 @@ out="$(bash "$TOOL" 2>&1)"
 rc=$?
 if [ "$rc" -eq 0 ]; then
   ok "quiet box proceeds without --force"
-elif [ "$rc" -eq 3 ] && printf '%s' "$out" | grep -q 'appears LIVE'; then
+elif [ "$rc" -eq 3 ] && grep -q 'appears LIVE' <<<"$out"; then
   ok "quiet box SKIPPED (a real battery is live; the refusal is correct)"
 else
   bad "quiet box" "rc=$rc out=$out"

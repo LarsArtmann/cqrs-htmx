@@ -25,7 +25,8 @@
 #
 # Options:
 #   --date YYYY-MM-DD   annotation date (default: today)
-#   --pass NAME         manifest pass label (default: "round-23 (<date>)")
+#   --pass NAME         manifest pass label (default: derived from the
+#                       manifest's last round-N row: N+1, dated today)
 #   --keep-baseline     do not lower TAIL_BASELINE even with --update-baseline
 #
 # Spec: TSV, one file per line, `#` comments and blank lines ignored:
@@ -37,7 +38,7 @@
 # reason is the docs-health skill's #1 failure mode — do not pass one.
 #
 # Env: ARCHIVE_STATUS_ROOT  override the repo root (fixture self-test).
-# Exit: 0 ok, 1 refusal/gate failure, 2 usage.
+# Exit: 0 ok, 1 refusal/gate failure, 2 usage or underivable default pass.
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -78,7 +79,6 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 
-[ -z "$PASS" ] && PASS="round-23 ($DATE)"
 if [ -z "$SPEC" ]; then
   echo "usage: archive-status.sh [--apply] [--update-baseline] [--date YYYY-MM-DD] [--pass NAME] <spec.tsv>" >&2
   exit 2
@@ -93,6 +93,30 @@ esac
 if [ ! -f "$SPEC" ]; then
   echo "✗ archive-status: spec not found: $SPEC" >&2
   exit 1
+fi
+
+# Default pass label: N+1 where round-N is the manifest's LAST data row whose
+# first cell is `round-N (…)`. The label must come from the manifest, never a
+# hardcoded literal — the literal went stale (round-23 while the manifest was
+# already at round-24). Underivable ⇒ refuse loudly with rc 2.
+MANIFEST="$ARCHIVE_DIR/README.md"
+if [ -z "$PASS" ]; then
+  if [ ! -f "$MANIFEST" ]; then
+    echo "✗ archive-status: cannot derive the default pass label — manifest not found: $MANIFEST (pass --pass NAME)" >&2
+    exit 2
+  fi
+  round_re='^\| round-([0-9]+) \([^)]*\) \|( .*)?$'
+  last_round=""
+  while IFS= read -r row || [ -n "${row:-}" ]; do
+    if [[ "$row" =~ $round_re ]]; then
+      last_round="${BASH_REMATCH[1]}"
+    fi
+  done <"$MANIFEST"
+  if [ -z "$last_round" ]; then
+    echo "✗ archive-status: cannot derive the default pass label — no 'round-N (…)' row in $MANIFEST (pass --pass NAME)" >&2
+    exit 2
+  fi
+  PASS="round-$((10#$last_round + 1)) ($DATE)"
 fi
 
 reports=()
@@ -240,7 +264,7 @@ for i in "${!reports[@]}"; do
     exit 1
   fi
 
-  if ! REPORT="$report" SUCCESSOR="$successor_rel" REASON="$reason" VERDICT="$verdict" WHEN="$DATE" PASSNAME="$PASS" python3 - "$new_path" <<'PY'
+  if ! REPORT="$report" SUCCESSOR="$successor_rel" REASON="$reason" VERDICT="$verdict" WHEN="$DATE" PASSNAME="$PASS" python3 - "$new_path" <<'PY'; then
 import os
 import sys
 
@@ -279,7 +303,6 @@ if text.endswith("\n"):
     out += "\n"
 open(path, "w", encoding="utf-8").write(out)
 PY
-  then
     echo "✗ archive-status: annotate failed for $report (moved; finish by hand)" >&2
     exit 1
   fi

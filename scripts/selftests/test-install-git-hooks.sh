@@ -115,7 +115,7 @@ OUT="$(bash "$S/scripts/tools/install-git-hooks.sh" 2>&1)"
 rc=$?
 set -e
 report "$([ "$rc" -eq 1 ] && echo 0 || echo 1)" "T2 refuses diverged hook, exit 1 (got $rc)"
-report "$(echo "$OUT" | grep -q -- "--force" && echo 0 || echo 1)" "T2 refusal suggests --force"
+report "$(grep -q -- "--force" <<<"$OUT" && echo 0 || echo 1)" "T2 refusal suggests --force"
 rm -rf "$S"
 
 # --- T3: --force restores byte-match; T4: default idempotent; T5: verify ---
@@ -237,7 +237,7 @@ OUT="$(cd "$S" && PATH="$S/bin:$PATH" git push -q origin master 2>&1)"
 rc=$?
 set -e
 report "$([ "$rc" -eq 0 ] && echo 0 || echo 1)" "T12 push passes installed pre-push gates (got $rc: $(echo "$OUT" | tail -1))"
-report "$(echo "$OUT" | grep -q "CI-parity gates green" && echo 0 || echo 1)" "T12 pre-push announces CI-parity green"
+report "$(grep -q "CI-parity gates green" <<<"$OUT" && echo 0 || echo 1)" "T12 pre-push announces CI-parity green"
 rm -rf "$S" "$BARE"
 
 echo ""

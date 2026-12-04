@@ -61,13 +61,13 @@ B="$WORK/case1.baseline"
 printf '2\n' >"$B"
 out=$(run "$R" "$B" --strict)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "series intact at 2"; then ok "1-green-passes"; else bad "1-green-passes" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "series intact at 2" <<<"$out"; then ok "1-green-passes"; else bad "1-green-passes" "rc=$rc $out"; fi
 
 # 2. file without a row (go-etag drop class)
 printf '# report\n' >"$R/docs/review/libs/go-orph.md"
 out=$(run "$R" "$B" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "go-orph"; then ok "2-file-without-row"; else bad "2-file-without-row" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "go-orph" <<<"$out"; then ok "2-file-without-row"; else bad "2-file-without-row" "rc=$rc $out"; fi
 rm "$R/docs/review/libs/go-orph.md"
 
 # 3. row without a file (append a ghost row, create no file)
@@ -76,7 +76,7 @@ printf '            <tr><td><a href="go-ghost.md">md</a></td></tr>\n' >>"$R/docs
 printf '2\n' >"$B"
 out=$(run "$R" "$B" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "go-ghost"; then ok "3-row-without-file"; else bad "3-row-without-file" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "go-ghost" <<<"$out"; then ok "3-row-without-file"; else bad "3-row-without-file" "rc=$rc $out"; fi
 sed -i '/go-ghost\.md/d' "$R/docs/review/libs/index.html"
 fixture "$R" go-alpha go-beta
 
@@ -95,7 +95,7 @@ rm "$R/docs/review/libs/go-gamma.md"
 sed -i '/go-gamma\.md/d' "$R/docs/review/libs/index.html"
 out=$(run "$R" "$B" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "pinned baseline 3"; then ok "5-shrink-caught"; else bad "5-shrink-caught" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "pinned baseline 3" <<<"$out"; then ok "5-shrink-caught"; else bad "5-shrink-caught" "rc=$rc $out"; fi
 
 # 6. duplicate row fails
 R="$WORK/case6"
@@ -105,12 +105,12 @@ B="$WORK/case6.baseline"
 printf '1\n' >"$B"
 out=$(run "$R" "$B" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "duplicate"; then ok "6-duplicate-row"; else bad "6-duplicate-row" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "duplicate" <<<"$out"; then ok "6-duplicate-row"; else bad "6-duplicate-row" "rc=$rc $out"; fi
 
 # 7. advisory mode passes on drift
 out=$(run "$R" "$B")
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "advisory"; then ok "7-advisory-passes"; else bad "7-advisory-passes" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "advisory" <<<"$out"; then ok "7-advisory-passes"; else bad "7-advisory-passes" "rc=$rc $out"; fi
 
 # 7b. strict mode blocks the same drift
 out=$(run "$R" "$B" --strict)
@@ -120,7 +120,7 @@ if [ "$rc" -eq 1 ]; then ok "7b-strict-blocks"; else bad "7b-strict-blocks" "rc=
 # 8. --update-baseline refuses while sides disagree
 out=$(run "$R" "$B" --update-baseline)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "refuse"; then ok "8-update-refused"; else bad "8-update-refused" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "refuse" <<<"$out"; then ok "8-update-refused"; else bad "8-update-refused" "rc=$rc $out"; fi
 
 # 9. --update-baseline on a green tree writes, then passes
 R="$WORK/case9"
@@ -141,7 +141,7 @@ R="$WORK/case10"
 fixture "$R" go-alpha
 out=$(run "$R" "$WORK/absent.baseline")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "missing baseline"; then ok "10-missing-baseline"; else bad "10-missing-baseline" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "missing baseline" <<<"$out"; then ok "10-missing-baseline"; else bad "10-missing-baseline" "rc=$rc $out"; fi
 
 echo "libs-report-count self-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

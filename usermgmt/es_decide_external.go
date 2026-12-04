@@ -7,6 +7,7 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
+// decideLinkExternalAccount links a new (provider, subject) identity to an existing, non-deleted user; the email is informational and may be empty.
 func decideLinkExternalAccount(
 	aggID id.StreamID,
 	provider, subject, email, displayName string,

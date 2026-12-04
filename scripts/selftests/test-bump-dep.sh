@@ -74,11 +74,11 @@ run_bump() {
 
 # Case 1: prefix pattern discovers a, b, e; NOT testdata (c) or othermod (d).
 out=$(run_bump 'larsartmann/exmod' v9.9.9 --dry-run)
-if printf '%s' "$out" | grep -q '(dry-run) ./a' &&
-  printf '%s' "$out" | grep -q '(dry-run) ./b' &&
-  printf '%s' "$out" | grep -q '(dry-run) ./e' &&
-  ! printf '%s' "$out" | grep -q './c/testdata' &&
-  ! printf '%s' "$out" | grep -q '(dry-run) ./d'; then
+if grep -q '(dry-run) ./a' <<<"$out" &&
+  grep -q '(dry-run) ./b' <<<"$out" &&
+  grep -q '(dry-run) ./e' <<<"$out" &&
+  ! grep -q './c/testdata' <<<"$out" &&
+  ! grep -q '(dry-run) ./d' <<<"$out"; then
   echo "  ok 1: block + single-line forms discovered; testdata + non-match skipped"
   pass=$((pass + 1))
 else
@@ -89,9 +89,9 @@ fi
 
 # Case 2: exact anchor excludes the submodule (e).
 out=$(run_bump 'larsartmann/exmod$' v9.9.9 --dry-run)
-if printf '%s' "$out" | grep -q '(dry-run) ./a' &&
-  printf '%s' "$out" | grep -q '(dry-run) ./b' &&
-  ! printf '%s' "$out" | grep -q '(dry-run) ./e'; then
+if grep -q '(dry-run) ./a' <<<"$out" &&
+  grep -q '(dry-run) ./b' <<<"$out" &&
+  ! grep -q '(dry-run) ./e' <<<"$out"; then
   echo '  ok 2: trailing $ anchors the module path (submodule excluded)'
   pass=$((pass + 1))
 else
@@ -102,7 +102,7 @@ fi
 
 # Case 3: no match exits 0 with the nothing-to-do note.
 if out=$(run_bump 'larsartmann/nonexistent' v1.0.0 --dry-run) &&
-  printf '%s' "$out" | grep -q "nothing to do"; then
+  grep -q "nothing to do" <<<"$out"; then
   echo "  ok 3: no-match pattern exits 0 with nothing-to-do"
   pass=$((pass + 1))
 else
@@ -129,9 +129,9 @@ before_a="$(cat "$WORK/a/go.mod")"
 out=$(GOPROXY_BASE="file://$WORK/proxy" run_bump 'larsartmann/exmod' v9.9.9)
 rc=$?
 if [ "$rc" -eq 1 ] &&
-  printf '%s' "$out" | grep -q "pre-flight github.com/larsartmann/exmod@v9.9.9" &&
-  printf '%s' "$out" | grep -q "unconsumable" &&
-  printf '%s' "$out" | grep -q "Nothing was changed" &&
+  grep -q "pre-flight github.com/larsartmann/exmod@v9.9.9" <<<"$out" &&
+  grep -q "unconsumable" <<<"$out" &&
+  grep -q "Nothing was changed" <<<"$out" &&
   [ "$(cat "$WORK/a/go.mod")" = "$before_a" ]; then
   echo "  ok 4: poisoned upstream aborts pre-sweep; go.mod untouched"
   pass=$((pass + 1))
@@ -144,8 +144,8 @@ fi
 # Case 5 (R18): BUMP_DEP_NO_NETWORK=1 skips the pre-flight (the sweep runs —
 # the per-module go steps fail offline, but the run must get PAST pre-flight).
 out=$(BUMP_DEP_NO_NETWORK=1 run_bump 'larsartmann/exmod' v9.9.9)
-if ! printf '%s' "$out" | grep -q "pre-flight github.com/larsartmann/exmod@v9.9.9" &&
-  printf '%s' "$out" | grep -q "==> \./a"; then
+if ! grep -q "pre-flight github.com/larsartmann/exmod@v9.9.9" <<<"$out" &&
+  grep -q "==> \./a" <<<"$out"; then
   echo "  ok 5: BUMP_DEP_NO_NETWORK skips the pre-flight"
   pass=$((pass + 1))
 else
@@ -156,7 +156,7 @@ fi
 
 # Case 6 (T09): --message template resolves both placeholders offline.
 out=$(run_bump 'larsartmann/exmod' v9.9.9 --dry-run --message 'deps: align {pattern} to {version} (wave X)')
-if printf '%s' "$out" | grep -q 'commit subject will be: deps: align larsartmann/exmod to v9.9.9 (wave X)'; then
+if grep -q 'commit subject will be: deps: align larsartmann/exmod to v9.9.9 (wave X)' <<<"$out"; then
   echo "  ok 6: --message template resolves {pattern} and {version}"
   pass=$((pass + 1))
 else
@@ -168,7 +168,7 @@ fi
 # Case 7 (T09): --message without a value is a usage error (exit 2).
 out=$(run_bump 'larsartmann/exmod' v9.9.9 --message 2>&1)
 rc=$?
-if [ "$rc" -eq 2 ] && printf '%s' "$out" | grep -q "requires a value"; then
+if [ "$rc" -eq 2 ] && grep -q "requires a value" <<<"$out"; then
   echo "  ok 7: valueless --message is a usage error"
   pass=$((pass + 1))
 else
@@ -198,10 +198,10 @@ touch "$WORK/a/.planted-lint-failure"
 out=$(BUMP_DEP_NO_NETWORK=1 BUMP_DEP_LINT="$LINT_STUB" run_bump 'larsartmann/exmod' v9.9.9 --lint)
 rc=$?
 if [ "$rc" -eq 1 ] &&
-  printf '%s' "$out" | grep -q "==> lint ./a" &&
-  printf '%s' "$out" | grep -q "FAIL (lint rc=1)" &&
-  printf '%s' "$out" | grep -q "exhaustruct" &&
-  printf '%s' "$out" | grep -q "FAILED for at least one module"; then
+  grep -q "==> lint ./a" <<<"$out" &&
+  grep -q "FAIL (lint rc=1)" <<<"$out" &&
+  grep -q "exhaustruct" <<<"$out" &&
+  grep -q "FAILED for at least one module" <<<"$out"; then
   echo "  ok 8: --lint leg runs and a planted exhaustruct failure fails the sweep"
   pass=$((pass + 1))
 else
@@ -216,9 +216,9 @@ rm -f "$WORK/a/.planted-lint-failure"
 # tidy cannot resolve v9.9.9 without a .zip — so assert the lint PASS lines and
 # the absence of a lint FAIL, not the final rc.)
 out=$(BUMP_DEP_NO_NETWORK=1 BUMP_DEP_LINT="$LINT_STUB" run_bump 'larsartmann/exmod' v9.9.9 --lint)
-if printf '%s' "$out" | grep -q "==> lint ./a" &&
-  printf '%s' "$out" | grep -q "==> lint ./b" &&
-  ! printf '%s' "$out" | grep -q "FAIL (lint"; then
+if grep -q "==> lint ./a" <<<"$out" &&
+  grep -q "==> lint ./b" <<<"$out" &&
+  ! grep -q "FAIL (lint" <<<"$out"; then
   echo "  ok 9: --lint leg PASSes clean modules and reports each one"
   pass=$((pass + 1))
 else
@@ -230,8 +230,8 @@ fi
 # Case 10 (M10): lint is DEFAULT-ON — a sweep with NO lint flag still runs the
 # lint leg (same stub, marker absent = lint passes).
 out=$(BUMP_DEP_NO_NETWORK=1 BUMP_DEP_LINT="$LINT_STUB" run_bump 'larsartmann/exmod' v9.9.9)
-if printf '%s' "$out" | grep -q "==> lint ./a" &&
-  ! printf '%s' "$out" | grep -q "FAIL (lint"; then
+if grep -q "==> lint ./a" <<<"$out" &&
+  ! grep -q "FAIL (lint" <<<"$out"; then
   echo "  ok 10: lint leg runs by default (no flag needed)"
   pass=$((pass + 1))
 else
@@ -242,7 +242,7 @@ fi
 
 # Case 11 (M10): --no-lint opts out — no lint lines at all.
 out=$(BUMP_DEP_NO_NETWORK=1 BUMP_DEP_LINT="$LINT_STUB" run_bump 'larsartmann/exmod' v9.9.9 --no-lint)
-if ! printf '%s' "$out" | grep -q "==> lint"; then
+if ! grep -q "==> lint" <<<"$out"; then
   echo "  ok 11: --no-lint skips the lint leg"
   pass=$((pass + 1))
 else
@@ -272,8 +272,8 @@ rm -rf "/tmp/bump-dep-marker-$$" "$COLLIDE_LOG"
 # The owning-command half of the warning is asserted in case 13; here it is
 # only a conjunct so a missing ps cannot fail case 12.
 owner_ok=1
-if printf '%s' "$out" | grep -q "a sweep log was written within the last 15m" &&
-  printf '%s' "$out" | grep -q "another bump-dep sweep appears LIVE" && [ "$owner_ok" -eq 1 ]; then
+if grep -q "a sweep log was written within the last 15m" <<<"$out" &&
+  grep -q "another bump-dep sweep appears LIVE" <<<"$out" && [ "$owner_ok" -eq 1 ]; then
   echo "  ok 12: fresh-log and live-PID collision warnings both fire"
   pass=$((pass + 1))
 else
@@ -286,8 +286,8 @@ fi
 # (the fixture marker's own command line) whenever ps exists.
 owner_ok=1
 if command -v ps >/dev/null 2>&1; then
-  printf '%s' "$out" | grep -q "owning command(s):" &&
-    printf '%s' "$out" | grep -q "pid $MARKER_PID: .*bump-dep.sh-marker" || owner_ok=0
+  grep -q "owning command(s):" <<<"$out" &&
+    grep -q "pid $MARKER_PID: .*bump-dep.sh-marker" <<<"$out" || owner_ok=0
 fi
 if [ "$owner_ok" -eq 1 ]; then
   echo "  ok 13: the LIVE warning prints each PID's owning command"
@@ -313,9 +313,9 @@ out=$(BUMP_DEP_NO_NETWORK=1 BUMP_DEP_FIX_DATE=2026-10-28 BUMP_DEP_RETAG_REMINDER
 rc=$?
 reminders=$(printf '%s\n' "$out" | grep -c '==> nested-retag reminder ')
 if [ "$rc" -eq 1 ] && [ "$reminders" -eq 2 ] &&
-  printf '%s' "$out" | grep -q "stub-retag called with: github.com/larsartmann/exmod 2026-10-28" &&
-  printf "%s" "$out" | grep -q "stub-retag called with: github.com/larsartmann/exmod/sub 2026-10-28" &&
-  printf '%s' "$out" | grep -q "FAILED for at least one module" &&
+  grep -q "stub-retag called with: github.com/larsartmann/exmod 2026-10-28" <<<"$out" &&
+  grep -q "stub-retag called with: github.com/larsartmann/exmod/sub 2026-10-28" <<<"$out" &&
+  grep -q "FAILED for at least one module" <<<"$out" &&
   [ "$(printf '%s\n' "$out" | grep -c '^bump-dep: FAILED')" -eq 1 ]; then
   echo "  ok 14: the fix date triggers one advisory reminder per bumped dependency"
   pass=$((pass + 1))
@@ -328,7 +328,7 @@ fi
 # Case 15 (2026-11-28): without BUMP_DEP_FIX_DATE the reminder never runs, even
 # with a gate (stub) configured.
 out=$(BUMP_DEP_NO_NETWORK=1 BUMP_DEP_RETAG_REMINDER_CMD="$RETAG_STUB" run_bump 'larsartmann/exmod' v9.9.9 --no-lint)
-if ! printf '%s' "$out" | grep -q 'nested-retag reminder'; then
+if ! grep -q 'nested-retag reminder' <<<"$out"; then
   echo "  ok 15: no fix date, no reminder"
   pass=$((pass + 1))
 else

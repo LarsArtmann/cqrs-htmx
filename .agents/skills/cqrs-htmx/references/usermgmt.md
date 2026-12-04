@@ -10,8 +10,7 @@ Import: `"github.com/larsartmann/cqrs-htmx/usermgmt/v4"`. This submodule provide
 | ------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **In-memory** (dev/prototyping)       | `NewService(ServiceConfig{})`                                    | `*Service` with in-memory event store, bus, read models. Lost on restart.                                                      |
 | **SQL read models, in-memory events** | `NewService(ServiceConfig{ReadModelDB: db})`                     | Persistent read models, ephemoral event log.                                                                                   |
-| **SQLite full stack** (one call)      | `NewSQLiteEventSourcedSetup(SQLiteSetupConfig{DSN: "users.db"})` | `*SQLiteEventSourcedSetup` (repos, bundle, `*sql.DB`, read models, projections). Wire into `NewService` or use repos directly. |
-| **Postgres full stack** (one call)    | `NewPostgresEventSourcedSetup(PostgresSetupConfig{DSN: ...})`    | Same, Postgres. Supports `EventDSN`/`QueryDSN` for I/O isolation.                                                              |
+| **Event-sourced infra, SQL or in-memory** | `NewEventSourcedSetup(EventSourcedConfig{ReadModelDB: db, ReadModelDialect: "sqlite" /* or "postgres" */, ...})` | `*EventSourcedSetup` (store, bus, repos, read models; `Close()`). `ReadModelDB` makes reads durable; wire into `NewService` or use repos directly. The declarative alternative is `systemadapter.DomainConfig()` + `system.New`. |
 | **Event signing/encryption** (opt-in) | `ServiceConfig{SecurityHooks: SecurityHooks{...}}`               | Wrap store + bus for at-rest encryption / signing. See "Security hooks" below.                                                 |
 
 For HTTP endpoints you always want a `*Service` (the one-call setups return infrastructure, not HTTP). The simplest end-to-end path is `NewService` → `NewAuthHandler` → `RegisterRoutes`.
@@ -190,7 +189,7 @@ These are intentionally **service-level, not HTTP routes** — the routing schem
 | Concern               | Service methods                                                                                                                                                                                                |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Tenants**           | `CreateTenant`, `SuspendTenant`, `ReactivateTenant`, `DeleteTenant`, `GetTenant`, `TenantMembers(ctx, tenantID)`                                                                                               |
-| **Members**           | `AddMember(ctx, actor, tenantID, roles)`, `UpdateMemberRoles`, `RemoveMember`                                                                                                                                  |
+| **Members**           | `AddMember(ctx, actor, tenantID, roles)`, `UpdateMemberRoles`, `RemoveMember`, `GrantRoles`/`RevokeRoles` (idempotent grant path: creates the membership and converges the role set)                               |
 | **Bots** (API tokens) | `RegisterBot`, `DeleteBot`, `GetBot`, `ResolveBotByToken`. Requires `ServiceConfig.TokenPepper`. Use `NewAPITokenMiddleware(svc)` + `RequireBot` for bot auth. Tokens are HMAC-hashed, never stored plaintext. |
 | **Impersonation**     | `BeginImpersonation(ctx, adminID, targetID, reason)`, `EndImpersonation`. Guards: super-admin only, reason required, self-impersonation blocked.                                                               |
 
@@ -203,7 +202,7 @@ Identity types: `usermgmt.ActorID` is a kind-discriminated struct (`{kind, raw}`
 - **`OptimizeSQLiteDB(ctx, db)`** — call BEFORE creating stores. Enables WAL + `synchronous=NORMAL` + busy_timeout + 64MB cache + mmap. No-op on Postgres/MySQL. Opt-in.
 - Construction order: `OptimizeSQLiteDB` → `NewSQLSessionStore` → `NewSQLEventStore` (or the one-call setup).
 - **`SQLEventStore.Close()` does not close the `*sql.DB`** (upstream borrows the handle) — close the DB yourself.
-- **MySQL is not supported for the event store** (upstream has no MySQL dialect). `SQLSessionStore` still supports MySQL.
+- **MySQL is supported for both stores** (dialect `"mysql"`; the event store has mapped to the go-cqrs-lite MySQL dialect since v4.6).
 - Migration script for Postgres upgrades from <v2.5.0: `usermgmt/migrations/0001_user_events_to_events.sql`.
 
 ## Security hooks (event signing / encryption)

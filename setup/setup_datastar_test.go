@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -255,7 +256,7 @@ func streamDatastarFeed(
 	b *setup.Bundle,
 	path string,
 	during func(*setup.Bundle),
-) *httptest.ResponseRecorder {
+) *streamRecorder {
 	t.Helper()
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -263,7 +264,7 @@ func streamDatastarFeed(
 	req := httptest.NewRequest(http.MethodGet, path, nil)
 	req = req.WithContext(usermgmt.WithUser(ctx, &usermgmt.User{ID: usermgmt.GenerateUserID()}))
 
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	mux := http.NewServeMux()
 	b.Mount(mux)
@@ -274,16 +275,73 @@ func streamDatastarFeed(
 		close(done)
 	}()
 
-	time.Sleep(150 * time.Millisecond)
+	// The handler must be subscribed to the shared hub before the hook runs,
+	// or the broadcast is missed: poll the hub instead of sleeping past
+	// registration (5s deadline, 10ms tick).
+	eventually(t, 5*time.Second, func() bool {
+		return b.Broadcaster.SubscriberCount() > 0
+	})
 
 	if during != nil {
+		before := len(rec.body())
 		during(b)
-	}
 
-	time.Sleep(150 * time.Millisecond)
+		// The hook's event must flush into the stream body before cancel, or
+		// the disconnect races the fan-out: poll for the body to grow.
+		eventually(t, 5*time.Second, func() bool {
+			return len(rec.body()) > before
+		})
+	}
 
 	cancel()
 	<-done
 
 	return rec
+}
+
+// streamRecorder wraps the recorder a handler goroutine streams into so the
+// test can poll the body while the stream is still open: bytes.Buffer is not
+// safe for concurrent use, so the wrapper is the synchronization point — one
+// mutex around every handler-side write and every test-side read.
+type streamRecorder struct {
+	*httptest.ResponseRecorder
+
+	mu sync.Mutex
+}
+
+func newStreamRecorder() *streamRecorder {
+	return &streamRecorder{ResponseRecorder: httptest.NewRecorder()}
+}
+
+func (w *streamRecorder) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.ResponseRecorder.Write(p)
+}
+
+// body reads the recorded stream under the write lock, so it may be called
+// while the handler goroutine is still writing frames.
+func (w *streamRecorder) body() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.Body.String()
+}
+
+// eventually replaces fixed waits with a condition poll: it fails the test
+// with a clear marker if the condition does not hold within the timeout
+// (10ms tick).
+func eventually(t *testing.T, timeout time.Duration, cond func() bool) {
+	t.Helper()
+
+	deadline := time.Now().Add(timeout)
+
+	for !cond() {
+		if time.Now().After(deadline) {
+			t.Fatal("condition never held within timeout")
+		}
+
+		time.Sleep(10 * time.Millisecond)
+	}
 }

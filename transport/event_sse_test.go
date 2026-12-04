@@ -54,7 +54,7 @@ func TestDomainEventToSSE(t *testing.T) {
 		t.Fatalf("unmarshal SSE payload: %v", err)
 	}
 
-	assertPayloadFields(t, payload, aggID.String(), evt.ID().String(), wantTime)
+	assertPayloadFields(t, payload, aggID.Get(), evt.ID().String(), wantTime)
 }
 
 // assertPayloadFields checks every field of the EventPayload envelope so the
@@ -142,12 +142,47 @@ func TestDomainEventToSSE_WireFormatGolden(t *testing.T) {
 
 	sseEvt := DomainEventToSSE(evt)
 
-	want := `{"type":"user.registered","streamType":"user","streamId":"` + aggID.String() +
+	want := `{"type":"user.registered","streamType":"user","streamId":"` + aggID.Get() +
 		`","version":3,"occurredAt":"2026-08-16T10:00:00Z","eventId":"` + evt.ID().String() + `"}`
 
 	if sseEvt.Data != want {
 		t.Errorf("envelope wire format drift:\n got: %s\nwant: %s", sseEvt.Data, want)
 	}
+}
+
+// TestDomainEventToSSE_StreamIDIdentityForm pins the streamId wire form to the
+// id module's IDENTITY form. StreamID.String() is the branded display form
+// ("StreamMarker:<ulid>", AGENTS.md gotcha 25) while sync_pull's streamId
+// carries the bare .Get() value — when the id module branded String(), the
+// envelope kept emitting the display form and the two wires split silently
+// under this file's golden tests. Built through the production constructor
+// (id.NewStreamID()) so the pin survives constructor changes: if the envelope
+// ever reverts to .String() this test goes red.
+func TestDomainEventToSSE_StreamIDIdentityForm(t *testing.T) {
+	t.Parallel()
+
+	wantTime := time.Date(2026, 8, 16, 10, 0, 0, 0, time.UTC)
+
+	evt, err := event.New(
+		event.Type("user.registered"),
+		id.NewStreamID(),
+		"user",
+		event.Version(3),
+		`{"email":"a@example.com"}`,
+		event.WithOccurredAt(wantTime),
+	)
+	if err != nil {
+		t.Fatalf("create event: %v", err)
+	}
+
+	sseEvt := DomainEventToSSE(evt)
+
+	var payload EventPayload
+	if err := json.Unmarshal([]byte(sseEvt.Data), &payload); err != nil {
+		t.Fatalf("unmarshal SSE payload: %v", err)
+	}
+
+	assertPayloadFields(t, payload, evt.StreamID().Get(), evt.ID().String(), wantTime)
 }
 
 // TestDomainEventToSSE_MarshalFailureFallback pins the degraded shape when the

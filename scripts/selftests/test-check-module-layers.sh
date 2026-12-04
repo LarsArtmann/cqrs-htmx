@@ -75,7 +75,7 @@ run_gate() { # dir
 mk_clean "$WORK/clean"
 out=$(run_gate "$WORK/clean")
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "OK: layering holds"; then
+if [ "$rc" -eq 0 ] && grep -q "OK: layering holds" <<<"$out"; then
   ok "1-clean-passes"
 else
   bad "1-clean-passes" "rc=$rc $out"
@@ -86,7 +86,7 @@ mk_clean "$WORK/back-edge"
 mk_pkg "$WORK/back-edge/htmx" htmx "$MOD/internal/hx" "$MOD"
 out=$(run_gate "$WORK/back-edge")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -qxF "FAIL: $MOD/htmx imports $MOD"; then
+if [ "$rc" -eq 1 ] && grep -qxF "FAIL: $MOD/htmx imports $MOD" <<<"$out"; then
   ok "2-root-back-edge-fails"
 else
   bad "2-root-back-edge-fails" "rc=$rc $out"
@@ -97,7 +97,7 @@ mk_clean "$WORK/floor"
 mk_pkg "$WORK/floor/internal/hx" hx "$MOD"
 out=$(run_gate "$WORK/floor")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -qxF "FAIL: $MOD/internal/hx imports $MOD"; then
+if [ "$rc" -eq 1 ] && grep -qxF "FAIL: $MOD/internal/hx imports $MOD" <<<"$out"; then
   ok "3-floor-violation-fails"
 else
   bad "3-floor-violation-fails" "rc=$rc $out"
@@ -108,7 +108,7 @@ mk_clean "$WORK/offrow"
 mk_pkg "$WORK/offrow/httperr" httperr "$MOD/htmx" "$MOD/internal/hx" "$MOD/eventcatalog"
 out=$(run_gate "$WORK/offrow")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -qxF "FAIL: $MOD/httperr imports $MOD/eventcatalog"; then
+if [ "$rc" -eq 1 ] && grep -qxF "FAIL: $MOD/httperr imports $MOD/eventcatalog" <<<"$out"; then
   ok "4-off-row-edge-fails"
 else
   bad "4-off-row-edge-fails" "rc=$rc $out"
@@ -119,7 +119,7 @@ mk_clean "$WORK/testedge"
 printf 'package eventcatalog\n\nimport (\n\t_ "%s"\n)\n' "$MOD" >"$WORK/testedge/eventcatalog/fixture_test.go"
 out=$(run_gate "$WORK/testedge")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -qxF "FAIL: $MOD/eventcatalog imports $MOD"; then
+if [ "$rc" -eq 1 ] && grep -qxF "FAIL: $MOD/eventcatalog imports $MOD" <<<"$out"; then
   ok "5-test-import-back-edge-fails"
 else
   bad "5-test-import-back-edge-fails" "rc=$rc $out"
@@ -130,7 +130,7 @@ mk_clean "$WORK/missing"
 rm -rf "$WORK/missing/httperr"
 out=$(run_gate "$WORK/missing")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "missing on disk: httperr/"; then
+if [ "$rc" -eq 1 ] && grep -q "missing on disk: httperr/" <<<"$out"; then
   ok "6-missing-layer-fails"
 else
   bad "6-missing-layer-fails" "rc=$rc $out"
@@ -140,7 +140,7 @@ fi
 mkdir -p "$WORK/bare"
 out=$(run_gate "$WORK/bare")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "no go.mod"; then
+if [ "$rc" -eq 1 ] && grep -q "no go.mod" <<<"$out"; then
   ok "7-no-gomod-fails"
 else
   bad "7-no-gomod-fails" "rc=$rc $out"
@@ -150,7 +150,7 @@ fi
 mk_clean "$WORK/allowed"
 out=$(run_gate "$WORK/allowed")
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "httperr: 2 in-module import(s)"; then
+if [ "$rc" -eq 0 ] && grep -q "httperr: 2 in-module import(s)" <<<"$out"; then
   ok "8-allowed-rows-counted"
 else
   bad "8-allowed-rows-counted" "rc=$rc $out"
@@ -161,7 +161,7 @@ mk_clean "$WORK/cycle"
 mk_pkg "$WORK/cycle/internal/hx" hx "$MOD/htmx"
 out=$(run_gate "$WORK/cycle")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "go list could not load the layer packages"; then
+if [ "$rc" -eq 1 ] && grep -q "go list could not load the layer packages" <<<"$out"; then
   ok "9-cycle-fails-loudly"
 else
   bad "9-cycle-fails-loudly" "rc=$rc $out"

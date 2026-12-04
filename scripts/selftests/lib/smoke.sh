@@ -143,7 +143,7 @@ smoke_wait_http() { # smoke_wait_http <port> [path] [secs]
   local port="$1" path="${2:-/}" secs="${3:-15}"
   local waited=0
   while [ "$waited" -lt $((secs * 10)) ]; do
-    if smoke_http GET "http://127.0.0.1:$port$path" 2>/dev/null | grep -q '^STATUS'; then
+    if grep -q '^STATUS' < <(smoke_http GET "http://127.0.0.1:$port$path" 2>/dev/null); then
       return 0
     fi
     # Log-first rule: if the server DIED, fail now with its log — do not

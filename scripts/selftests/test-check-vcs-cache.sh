@@ -41,7 +41,7 @@ git -C "$F1/cache/vcs/github.com-larsartmann-go-datastar" remote add origin http
 OUT="$(VCS_CACHE_ROOT="$F1/cache/vcs" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$rc" "F1 healthy bare repo exits 0 (got $rc)"
-report "$(echo "$OUT" | grep -q "All 1 VCS cache entries" && echo 0 || echo 1)" "F1 reports 1 entry checked"
+report "$(grep -q "All 1 VCS cache entries" <<<"$OUT" && echo 0 || echo 1)" "F1 reports 1 entry checked"
 rm -rf "$F1"
 
 # --- F2: origin-less bare repo fails with the repair hint -------------------
@@ -51,8 +51,8 @@ git -C "$F2/cache/vcs" init -q --bare github.com-larsartmann-go-datastar
 OUT="$(VCS_CACHE_ROOT="$F2/cache/vcs" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$([ "$rc" -eq 1 ] && echo 0 || echo 1)" "F2 origin-less bare repo exits 1 (got $rc)"
-report "$(echo "$OUT" | grep -q "NO remote.origin.url" && echo 0 || echo 1)" "F2 names the broken entry"
-report "$(echo "$OUT" | grep -q "remote add origin" && echo 0 || echo 1)" "F2 prints the repair command"
+report "$(grep -q "NO remote.origin.url" <<<"$OUT" && echo 0 || echo 1)" "F2 names the broken entry"
+report "$(grep -q "remote add origin" <<<"$OUT" && echo 0 || echo 1)" "F2 prints the repair command"
 rm -rf "$F2"
 
 # --- F3: missing cache/vcs is a no-op pass ----------------------------------
@@ -60,7 +60,7 @@ F3="$(mktemp -d)"
 OUT="$(VCS_CACHE_ROOT="$F3/cache/vcs" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$rc" "F3 missing cache/vcs exits 0 (got $rc)"
-report "$(echo "$OUT" | grep -q "nothing to do" && echo 0 || echo 1)" "F3 explains the no-op"
+report "$(grep -q "nothing to do" <<<"$OUT" && echo 0 || echo 1)" "F3 explains the no-op"
 rm -rf "$F3"
 
 echo ""

@@ -35,7 +35,7 @@ check() {
     failures=$((failures + 1))
     return
   fi
-  if [ -n "$pattern" ] && ! printf '%s\n' "$out" | grep -q "$pattern"; then
+  if [ -n "$pattern" ] && ! grep -q "$pattern" <<<"$out"; then
     echo "FAIL $name: output missing '$pattern'"
     printf '%s\n' "$out" | head -5
     failures=$((failures + 1))
@@ -90,7 +90,7 @@ ROOT_PROFILE="$TMP/root-coverage.out"
 
 out=$(bash "$CHECK" . "$ROOT_PROFILE" 2>&1)
 rc=$?
-if printf '%s\n' "$out" | grep -q 'could not parse'; then
+if grep -q 'could not parse' <<<"$out"; then
   echo "FAIL ci-shape parse: real profile unparsable"
   printf '%s\n' "$out" | head -5
   failures=$((failures + 1))
@@ -103,7 +103,7 @@ fi
 # profile).
 grep '^mode:' "$ROOT_PROFILE" >"$TMP/low.out"
 out=$(bash "$CHECK" . "$TMP/low.out" 2>&1)
-if [ "$?" -eq 1 ] && printf '%s\n' "$out" | grep -qi 'below\|under\|threshold'; then
+if [ "$?" -eq 1 ] && grep -qi 'below\|under\|threshold' <<<"$out"; then
   echo "ok   under-threshold profile fails"
 else
   echo "FAIL under-threshold: expected rc=1 naming the miss"
@@ -114,7 +114,7 @@ fi
 # Unparsable profile: garbage bytes (the canary must fire, never pass).
 printf 'not a coverage profile\n' >"$TMP/garbage.out"
 out=$(bash "$CHECK" . "$TMP/garbage.out" 2>&1)
-if printf '%s\n' "$out" | grep -q 'could not parse'; then
+if grep -q 'could not parse' <<<"$out"; then
   echo "ok   unparsable profile fails (canary)"
 else
   rc=$?
@@ -157,7 +157,7 @@ if [ -f "$CORE_PROFILE" ]; then
   cp "$CORE_PROFILE" "$TMP/core-coverage.out"
   out=$(cd "$TMP" && bash "$CHECK" dashboardui/core core-coverage.out 2>&1)
   rc=$?
-  if printf '%s\n' "$out" | grep -q 'could not parse\|no such file'; then
+  if grep -q 'could not parse\|no such file' <<<"$out"; then
     echo "FAIL relative-profile leg: existing profile unreadable from foreign measure_dir"
     printf '%s\n' "$out" | head -5
     failures=$((failures + 1))

@@ -37,8 +37,11 @@ func DomainEventToSSE(evt event.Event) sse.Event {
 	payload := EventPayload{
 		Type:       string(evt.Type()),
 		StreamType: string(evt.StreamType()),
-		//cqrs-lint:ignore(C044) golden-pinned SSE envelope wire form — clients treat the ID as opaque and echo cursors back; parse side strips the prefix
-		StreamID:   evt.StreamID().String(),
+		// streamId carries the IDENTITY form (.Get()): StreamID.String() is the
+		// branded display form ("StreamMarker:<ulid>", gotcha 25) and must never
+		// ride the wire — sync_pull already emits .Get(). Pinned by
+		// TestDomainEventToSSE_StreamIDIdentityForm.
+		StreamID:   evt.StreamID().Get(),
 		Version:    evt.Version().UInt64(),
 		OccurredAt: evt.OccurredAt().Format(time.RFC3339),
 		EventID:    evt.ID().String(),

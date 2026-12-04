@@ -51,7 +51,7 @@ expect_pass() { # <dir> <label>
 expect_fail() { # <dir> <label> <must-mention>
   OUT="$(ADMINUI_SURFACE_ROOT="$1" bash "$CHECKER" 2>&1)"
   rc=$?
-  if [ "$rc" -ne 0 ] && printf '%s' "$OUT" | grep -qF "$3"; then
+  if [ "$rc" -ne 0 ] && grep -qF "$3" <<<"$OUT"; then
     report 0 "$2"
   else
     report 1 "$2 (rc=$rc, wanted mention of '$3'): $OUT"

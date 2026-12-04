@@ -49,7 +49,7 @@ fi
 
 missing=0
 for skip in "${expected[@]}"; do
-  if ! printf '%s\n' "$actual" | grep -qx "$skip"; then
+  if ! grep -qx "$skip" <<<"$actual"; then
     echo "✗ buildflow-skips: documented skip '$skip' is MISSING — the gotcha-35 deletion class; restore it with its comment" >&2
     missing=1
   fi
@@ -57,7 +57,7 @@ done
 
 while IFS= read -r skip; do
   [ -n "$skip" ] || continue
-  if ! printf '%s\n' "${expected[@]}" | grep -qx "$skip"; then
+  if ! grep -qx "$skip" <<<"$(printf '%s\n' "${expected[@]}")"; then
     echo "⚠ buildflow-skips: undocumented skip '$skip' — add it to the expected set in check-buildflow-skips.sh with a justification"
   fi
 done <<<"$actual"

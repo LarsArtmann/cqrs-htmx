@@ -208,6 +208,22 @@ func TestIntegration_JournalSSEStore_Replay(t *testing.T) {
 	}
 }
 
+// waitForSubscribers polls b until the SSE handler has subscribed (5s
+// deadline, 10ms tick) so a broadcast cannot race the handler's Subscribe.
+func waitForSubscribers(t *testing.T, b *Broadcaster) {
+	t.Helper()
+
+	deadline := time.Now().Add(5 * time.Second)
+
+	for b.SubscriberCount() < 1 {
+		if time.Now().After(deadline) {
+			t.Fatalf("broadcaster still has %d subscribers after 5s", b.SubscriberCount())
+		}
+
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
 // --- T02: ACK confirmed over SSE ---
 
 func TestIntegration_ACK_ConfirmedOverSSE(t *testing.T) {
@@ -221,8 +237,8 @@ func TestIntegration_ACK_ConfirmedOverSSE(t *testing.T) {
 	resp := dialSSE(t, server.URL+"/events", "")
 	defer func() { _ = resp.Body.Close() }()
 
-	// Give the handler time to subscribe before we broadcast
-	time.Sleep(100 * time.Millisecond)
+	// Wait until the handler has subscribed before we broadcast
+	waitForSubscribers(t, bc)
 
 	// Simulate a successful dispatch
 	hook := bc.BroadcastOnAck()
@@ -262,7 +278,7 @@ func TestIntegration_ACK_RejectedOverSSE(t *testing.T) {
 	resp := dialSSE(t, server.URL+"/events", "")
 	defer func() { _ = resp.Body.Close() }()
 
-	time.Sleep(100 * time.Millisecond)
+	waitForSubscribers(t, bc)
 
 	// Simulate a failed dispatch. A rejection-family error is the client
 	// contract and its detail must survive the broadcast; an unclassified
@@ -347,7 +363,7 @@ func TestIntegration_ReconnectAndLiveACK(t *testing.T) {
 	}
 
 	// Phase 2: trigger a live ACK broadcast — must arrive in the SAME stream
-	time.Sleep(100 * time.Millisecond) // ensure handler is in the live loop
+	waitForSubscribers(t, bc) // ensure handler is subscribed and in the live loop
 
 	hook := bc.BroadcastOnAck()
 	hook(t.Context(), makeAckRequest("cmd-live-003"), nil)
@@ -382,7 +398,8 @@ func TestIntegration_ACK_NoCommandID_NoBroadcast(t *testing.T) {
 	resp := dialSSE(t, server.URL+"/events", "")
 	defer func() { _ = resp.Body.Close() }()
 
-	time.Sleep(100 * time.Millisecond)
+	// Handler must be subscribed before the (possibly no-op) hook runs
+	waitForSubscribers(t, bc)
 
 	// Request WITHOUT X-Command-Id → hook should be a no-op
 	req := httptest.NewRequest(http.MethodPost, "/commands", nil)

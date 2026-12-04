@@ -43,7 +43,7 @@ assert_rc() { # <label> <expected-rc>
 
 assert_contains() { # <label> <needle>
   DETAIL="output did not contain: $2"
-  if printf '%s' "$OUTPUT" | grep -qF "$2"; then report 0 "$1"; else report 1 "$1"; fi
+  if grep -qF "$2" <<<"$OUTPUT"; then report 0 "$1"; else report 1 "$1"; fi
 }
 
 echo ""

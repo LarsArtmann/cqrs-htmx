@@ -243,3 +243,40 @@ func codeOf(t *testing.T, err error) string {
 
 	return coded.ErrorCode()
 }
+
+// TestIdentifierValidationFailures pins the adapter's identifier-validation
+// rejection (this adapter has no LEI path, so the register reference is the
+// only identifier): family, code, and the canonical cause stay pinned for
+// both validation branches of the reference.
+func TestIdentifierValidationFailures(t *testing.T) {
+	tests := []struct {
+		name      string
+		ref       legalparty.RegisterRef
+		wantCause string
+	}{
+		{"missing registry", legalparty.RegisterRef{Number: "B1204_HRB707415"}, "legalparty.register.registry_required"},
+		{"missing number", legalparty.RegisterRef{Registry: "de"}, "legalparty.register.number_required"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+				t.Error("must not call the API for an invalid identifier")
+			})
+
+			_, err := client.ResolveByRegister(context.Background(), tt.ref)
+			if err == nil {
+				t.Fatal("an invalid identifier must reject without an API call")
+			}
+			if code := codeOf(t, err); code != "legalparty.registry.reference_invalid" {
+				t.Errorf("error code: got %q, want the adapter's invalid-reference rejection", code)
+			}
+			if code := codeOf(t, errors.Unwrap(err)); code != tt.wantCause {
+				t.Errorf("cause code: got %q, want go-legalparty's own rejection", code)
+			}
+			if family := errorfamily.Classify(err); family != errorfamily.Rejection {
+				t.Errorf("family: got %v, want a rejection (bad input is never retried)", family)
+			}
+		})
+	}
+}

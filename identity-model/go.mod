@@ -24,4 +24,5 @@ require (
 	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
+	golang.org/x/net v0.63.0 // indirect
 )

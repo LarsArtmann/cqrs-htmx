@@ -148,7 +148,7 @@ for doc in "${DOCS[@]}"; do
     fi
 
     doc_base="${doc#"$REPO_ROOT"/}"
-    if printf '%s\n' "$DOC_ALLOWLIST" | grep -q "^${doc_base}	${sym}$"; then
+    if grep -q "^${doc_base}	${sym}$" <<<"$DOC_ALLOWLIST"; then
       continue
     fi
 

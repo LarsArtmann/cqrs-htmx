@@ -41,7 +41,7 @@ command -v gh >/dev/null 2>&1 || {
 api_out="$(gh api "repos/{owner}/{repo}/dependabot/alerts?state=open" 2>&1)"
 rc=$?
 if [ "$rc" -ne 0 ]; then
-  if printf '%s' "$api_out" | grep -q '403\|404\|Bad credentials\|gh auth'; then
+  if grep -q '403\|404\|Bad credentials\|gh auth' <<<"$api_out"; then
     if [ "${CI:-}" = "true" ]; then
       echo "check-dependabot-alerts: WARN (ci) — GitHub API unavailable/unauthorized; alert watch skipped"
       exit 0

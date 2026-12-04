@@ -86,10 +86,15 @@ func run() error {
 		AdminDashboardURL: "/dashboard/",
 		// The demo owns its security layer so the CSP can carry the
 		// 'unsafe-hashes' carve-out the library's auto-fit grid needs (see
-		// demoCSP below). DisableSecurityMiddleware + the rebuilt chain in
-		// ExtraMiddleware is the documented consumer pattern for exactly this.
+		// gridCarveOutCSP below). setup has no CSPBuilder knob of its own, so
+		// DisableSecurityMiddleware stays — but the hand-rebuilt three-entry
+		// stack collapses to the shipped one-liner
+		// cqrshtmx.RecommendedSecurityMiddlewareWithCSP: the same entries the
+		// recommended stack serves, only the CSP builder differs.
 		DisableSecurityMiddleware: true,
-		ExtraMiddleware:           []func(http.Handler) http.Handler{demoSecurity()},
+		ExtraMiddleware: []func(http.Handler) http.Handler{
+			cqrshtmx.RecommendedSecurityMiddlewareWithCSP(gridCarveOutCSP()),
+		},
 	})
 	if err != nil {
 		return fmt.Errorf("setup.New: %w", err)
@@ -187,45 +192,21 @@ func run() error {
 // variable in its stylesheet) but the browser logs a CSP console error.
 const tcAutoFitGridStyle = "--tc-grid-min:190px;"
 
-// demoCSP mirrors the recommended CSP and adds CSP's sanctioned carve-out
-// for that one documented attribute: 'unsafe-hashes' + its exact sha256.
-// This is narrower than 'unsafe-inline' — every OTHER inline style stays
-// blocked. The hash is computed from the constant, so a width change
+// gridCarveOutCSP mirrors the recommended CSP and adds CSP's sanctioned
+// carve-out for that one documented attribute: 'unsafe-hashes' + its exact
+// sha256. This is narrower than 'unsafe-inline' — every OTHER inline style
+// stays blocked. The hash is computed from the constant, so a width change
 // upstream fails loudly (the console error returns and the battery's
 // console guard reddens) instead of silently carrying a stale allowance.
-func demoCSP(nonce string) string {
+// Same builder shape admin-demo passes to adminui.Config.CSPBuilder.
+func gridCarveOutCSP() func(nonce string) string {
 	sum := sha256.Sum256([]byte(tcAutoFitGridStyle))
 	styleHash := base64.StdEncoding.EncodeToString(sum[:])
-	return "default-src 'self'; script-src 'self' 'nonce-" + nonce + "'; " +
-		"style-src 'self' 'nonce-" + nonce + "' 'unsafe-hashes' 'sha256-" + styleHash + "'; " +
-		"img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
-}
-
-// demoSecurity is the bundle's security layer rebuilt with demoCSP: the same
-// three entries as cqrshtmx.RecommendedSecurityStack (recovery, security
-// headers, per-request CSP nonce), differing only in the CSP builder.
-func demoSecurity() func(http.Handler) http.Handler {
-	securityCfg := httputil.DefaultSecurityHeadersConfig()
-	securityCfg.PermissionsPolicy = cqrshtmx.RecommendedPermissionsPolicy
-
-	stack := httputil.NewMiddlewareStack()
-	for _, entry := range []struct {
-		name       string
-		middleware func(http.Handler) http.Handler
-	}{
-		{httputil.MiddlewareRecovery, cqrshtmx.RecoveryMiddleware},
-		{httputil.MiddlewareSecurityHeaders, httputil.SecurityHeaders(securityCfg)},
-		{httputil.MiddlewareNonce, httputil.Nonce(httputil.NonceConfig{Size: 0, CSPBuilder: demoCSP})},
-	} {
-		if err := stack.Add(entry.name, entry.middleware); err != nil {
-			log.Fatalf("demo security stack: %v", err)
-		}
+	return func(nonce string) string {
+		return "default-src 'self'; script-src 'self' 'nonce-" + nonce + "'; " +
+			"style-src 'self' 'nonce-" + nonce + "' 'unsafe-hashes' 'sha256-" + styleHash + "'; " +
+			"img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 	}
-	if err := stack.Validate(); err != nil {
-		log.Fatalf("demo security stack: %v", err)
-	}
-
-	return stack.Middleware()
 }
 
 // dsDemoPage is the minimal DataStar client for /ds-demo: the SDK connects

@@ -34,6 +34,10 @@ bun install   # or: pnpm install
 # One spec
 ./node_modules/.bin/playwright test bridges.spec.ts --reporter=line
 
+# Loaded machine or CI-like parallel run: raise the sync catch-up ceiling
+# (default 30000 ms) — the offline-sync waits race machine load
+E2E_CATCHUP_CEILING_MS=60000 ./node_modules/.bin/playwright test sync.spec.ts
+
 # Both engines (chromium + firefox) — builds the nixpkgs lib forest the
 # prebuilt firefox needs on NixOS, locates the cached Playwright firefox
 nix run .#e2e-firefox
@@ -116,6 +120,14 @@ bash scripts/tools/e2e-kill-strays.sh
 you can signal, and a stray is defined by the battery ports, not by its name.
 The tool refuses while another session's battery is live; coordinate first,
 then pass `--force`.)
+
+The config now enforces this itself (T16 step 97): on a local run (`!CI`)
+`playwright.config.ts` runs the kill script once at config load, before any
+webServer starts or is reused — free ports make it a no-op; exit 3 (a live
+battery refuses) or an unclearable port fails the run loudly instead of
+silently reusing. To clear a stray by hand, find the holder per port with
+`ss -tlnpH 'sport = :18923'` (substitute the port) and `kill <pid>`, or
+re-run the script with `--force` once the other session's battery is done.
 
 ### NixOS browser notes
 

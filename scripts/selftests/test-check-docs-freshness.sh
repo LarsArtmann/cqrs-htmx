@@ -61,7 +61,7 @@ EOF
 CHECK_FAILED=0
 OUTPUT="$(check_import_paths "$TMPDIR/bad.md")" || CHECK_FAILED=1
 report "$([ "$CHECK_FAILED" -eq 1 ] && echo 0 || echo 1)" "/v4-less subpackage path fails"
-report "$(printf '%s' "$OUTPUT" | grep -qF "$TMPDIR/bad.md:4" && echo 0 || echo 1)" "offender named with file:line (got: $OUTPUT)"
+report "$(grep -qF "$TMPDIR/bad.md:4" <<<"$OUTPUT" && echo 0 || echo 1)" "offender named with file:line (got: $OUTPUT)"
 
 # --- Test 3: root-module /v4-less import (quote-terminated) is caught ---
 cat >"$TMPDIR/badroot.md" <<'EOF'

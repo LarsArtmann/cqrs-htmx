@@ -454,6 +454,66 @@
               );
             };
 
+            land = {
+              type = "app";
+              meta.description = "Land this private dev worktree onto the shared tree as ONE patch (staged, unstaged and untracked alike, staged renames included); a rejected patch leaves the shared tree byte-identical (gotcha 73: the auto-commit daemon only ever sees complete states)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "land";
+                  runtimeInputs = [ pkgs.coreutils pkgs.git ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/tools/land.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            resync = {
+              type = "app";
+              meta.description = "Fast-forward this private dev worktree onto the shared tree's current HEAD without losing the worktree's uncommitted work (staged renames included; on any doubt exits 1 and leaves a safety backup patch) (gotcha 73)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "resync";
+                  runtimeInputs = [ pkgs.coreutils pkgs.git ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/tools/resync.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            hermetic-tests = {
+              type = "app";
+              meta.description = "Run ONE Go module's test suite hermetically: GOWORK=off (never the ambient go.work), GOEXPERIMENT=jsonv2 and -count=1, with the repository's Go cache guard applied";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "hermetic-tests";
+                  runtimeInputs = [ pkgs.coreutils pkgs.git pkgs.go ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/tools/hermetic-tests.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-landing-helpers = {
+              type = "app";
+              meta.description = "Fixture self-test for the landing helpers (gotcha 73): one-patch landing incl. new files and staged renames, rejected-patch byte-identity, resync onto a moved shared HEAD";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-landing-helpers";
+                  runtimeInputs = [ pkgs.coreutils pkgs.git pkgs.go ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-landing-helpers.sh
+                  '';
+                }
+              );
+            };
+
             test = goApp {
               name = "run-tests";
               description = "Run Go tests with race detector across all workspace modules (auto-discovered, excludes e2e/examples)";
@@ -1266,6 +1326,12 @@
                       bash bash scripts/selftests/test-check-conflict-markers.sh
                       bash bash scripts/checks/check-goos-filename.sh
                       bash bash scripts/selftests/test-check-goos-filename.sh
+                      bash bash scripts/checks/check-readme-unreleased.sh
+                      bash bash scripts/selftests/test-check-readme-unreleased.sh
+                      bash bash scripts/checks/check-features-claims.sh
+                      bash bash scripts/selftests/test-check-features-claims.sh
+                      bash bash scripts/selftests/test-dep-footprint.sh
+                      bash bash scripts/selftests/test-landing-helpers.sh
                       bash bash scripts/checks/check-browser-script-size.sh
                       bash bash scripts/selftests/test-check-browser-script-size.sh
                       bash bash scripts/checks/check-debug-files.sh
@@ -1356,6 +1422,12 @@
                         "conflict-markers-self-test:bash scripts/selftests/test-check-conflict-markers.sh"
                         "goos-filename:bash scripts/checks/check-goos-filename.sh"
                         "goos-filename-self-test:bash scripts/selftests/test-check-goos-filename.sh"
+                        "readme-unreleased:bash scripts/checks/check-readme-unreleased.sh"
+                        "readme-unreleased-self-test:bash scripts/selftests/test-check-readme-unreleased.sh"
+                        "features-claims:bash scripts/checks/check-features-claims.sh"
+                        "features-claims-self-test:bash scripts/selftests/test-check-features-claims.sh"
+                        "dep-footprint-self-test:bash scripts/selftests/test-dep-footprint.sh"
+                        "landing-helpers-self-test:bash scripts/selftests/test-landing-helpers.sh"
                         "browser-script-size:bash scripts/checks/check-browser-script-size.sh"
                         "browser-script-size-self-test:bash scripts/selftests/test-check-browser-script-size.sh"
                         "debug-files:bash scripts/checks/check-debug-files.sh"
@@ -1494,6 +1566,36 @@
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/checks/check-readme-badges.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            check-readme-unreleased = {
+              type = "app";
+              meta.description = "Refuse a README What-you-get claim go get cannot deliver: a root symbol not in the newest root tag must sit on a bullet marked unreleased";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "check-readme-unreleased";
+                  runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.git ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/check-readme-unreleased.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-check-readme-unreleased = {
+              type = "app";
+              meta.description = "Fixture self-test for check-readme-unreleased.sh (10 cases: tag-symbol bullet passes / unmarked HEAD-only symbol fails / unreleased marker passes / cqrshtmx.NoSuchThing fails / bare word ignored / pinned newer tag / no What-you-get heading rc 2 / tagless repo rc 2 / other-package mention ignored / env-added symbol fails)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-check-readme-unreleased";
+                  runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.git ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-check-readme-unreleased.sh
                   '';
                 }
               );
@@ -2053,6 +2155,66 @@
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-check-goos-filename.sh
+                  '';
+                }
+              );
+            };
+
+            check-features-claims = {
+              type = "app";
+              meta.description = "Refuse a FEATURES.md table row naming a cqrshtmx.<Name> that no root-level non-test Go file at HEAD declares (the feature contract must not sell a symbol nobody can import)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "check-features-claims";
+                  runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.git ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/check-features-claims.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-check-features-claims = {
+              type = "app";
+              meta.description = "Fixture self-test for check-features-claims.sh (7 cases: clean pass / unknown symbol names line / non-root htmx.Target ignored / prose ignored / no-cqrshtmx table rc 2 / missing FEATURES rc 2 / env symbol fails)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-check-features-claims";
+                  runtimeInputs = [ pkgs.coreutils pkgs.gnugrep pkgs.git ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-check-features-claims.sh
+                  '';
+                }
+              );
+            };
+
+            dep-footprint = {
+              type = "app";
+              meta.description = "Render the dependency-footprint table for the workspace: --markdown prints exactly the README Dependency-footprint table (same header, alignment and row order, so a regeneration is a paste, not a reflow), --from-tsv <file> feeds a canned TSV through the same renderer; the default TSV output stays byte-identical (a missing file exits 2)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "dep-footprint";
+                  runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.go pkgs.jq ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/dep-footprint.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-dep-footprint = {
+              type = "app";
+              meta.description = "Fixture self-test for dep-footprint.sh (5 cases: --markdown header plus one row per TSV line in input order / n/a closure cell / --from-tsv pass-through unchanged / fixture-repo root yields header plus two rows / missing TSV rc 2)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-dep-footprint";
+                  runtimeInputs = [ pkgs.coreutils pkgs.findutils pkgs.diffutils pkgs.gnugrep pkgs.go ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-dep-footprint.sh
                   '';
                 }
               );

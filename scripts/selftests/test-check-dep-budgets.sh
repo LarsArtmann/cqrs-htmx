@@ -73,7 +73,7 @@ write_fixture "$F1" 18 2 3 1
 OUT="$(DEP_BUDGETS_ROOT="$F1" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$rc" "F1 18 block + 1 single-line real deps (2 indirect + 3 comments excluded) exit 0 (got $rc)"
-report "$(echo "$OUT" | grep -q "example.com/fixture: 19 deps (budget: 19)" && echo 0 || echo 1)" "F1 counts exactly 19 deps (18 block + 1 single-line; comment/indirect exclusion intact)"
+report "$(grep -q "example.com/fixture: 19 deps (budget: 19)" <<<"$OUT" && echo 0 || echo 1)" "F1 counts exactly 19 deps (18 block + 1 single-line; comment/indirect exclusion intact)"
 rm -rf "$F1"
 
 # --- F2: over budget fails ---------------------------------------------------
@@ -82,7 +82,7 @@ write_fixture "$F2" 20 0 0 0
 OUT="$(DEP_BUDGETS_ROOT="$F2" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$([ "$rc" -eq 1 ] && echo 0 || echo 1)" "F2 20 real deps over budget 19 -> exit 1 (got $rc)"
-report "$(echo "$OUT" | grep -q "OVER BUDGET" && echo 0 || echo 1)" "F2 reports OVER BUDGET"
+report "$(grep -q "OVER BUDGET" <<<"$OUT" && echo 0 || echo 1)" "F2 reports OVER BUDGET"
 rm -rf "$F2"
 
 # --- F3: empty require block + comments only --------------------------------
@@ -91,7 +91,7 @@ write_fixture "$F3" 0 0 4 0
 OUT="$(DEP_BUDGETS_ROOT="$F3" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$rc" "F3 zero real deps exit 0 (got $rc)"
-report "$(echo "$OUT" | grep -q "example.com/fixture: 0 deps" && echo 0 || echo 1)" "F3 counts exactly 0 deps"
+report "$(grep -q "example.com/fixture: 0 deps" <<<"$OUT" && echo 0 || echo 1)" "F3 counts exactly 0 deps"
 rm -rf "$F3"
 
 # --- F4: the real repo still passes -----------------------------------------

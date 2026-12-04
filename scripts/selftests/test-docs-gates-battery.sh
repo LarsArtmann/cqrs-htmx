@@ -66,8 +66,8 @@ env_stub() {
 out="$(env_stub 0)"
 rc=$?
 if [ "$rc" -eq 0 ] &&
-  printf '%s' "$out" | grep -q 'all five gates PASS' &&
-  printf '%s' "$out" | grep -q 'cadence    FAIL'; then
+  grep -q 'all five gates PASS' <<<"$out" &&
+  grep -q 'cadence    FAIL' <<<"$out"; then
   ok "green battery passes and prints the matrix"
 else
   bad "green battery" "rc=$rc out=$out"
@@ -77,8 +77,8 @@ fi
 out="$(env_stub 1)"
 rc=$?
 if [ "$rc" -eq 0 ] &&
-  printf '%s' "$out" | grep -q 'WARNING' &&
-  printf '%s' "$out" | grep -q 'audit-all  FAIL'; then
+  grep -q 'WARNING' <<<"$out" &&
+  grep -q 'audit-all  FAIL' <<<"$out"; then
   ok "findings are advisory (exit 0) with the matrix surfaced"
 else
   bad "advisory findings" "rc=$rc out=$out"
@@ -87,7 +87,7 @@ fi
 # --- 3. the same findings under --strict exit 1 ------------------------------
 out="$(env_stub 1 --strict)"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'FAIL under --strict'; then
+if [ "$rc" -eq 1 ] && grep -q 'FAIL under --strict' <<<"$out"; then
   ok "--strict turns findings into exit 1"
 else
   bad "strict findings" "rc=$rc out=$out"
@@ -96,7 +96,7 @@ fi
 # --- 4. a broken battery exits 2, never as a findings verdict ----------------
 out="$(env_stub 2)"
 rc=$?
-if [ "$rc" -eq 2 ] && printf '%s' "$out" | grep -q 'battery itself failed'; then
+if [ "$rc" -eq 2 ] && grep -q 'battery itself failed' <<<"$out"; then
   ok "broken battery exits 2"
 else
   bad "broken battery" "rc=$rc out=$out"
@@ -117,7 +117,7 @@ mkdir -p "$EMPTY_BIN"
 out="$(PATH="$EMPTY_BIN" DOCS_GATES_NO_NIX=1 DOCS_GATES_ROOT="$ROOT" \
   "$BASH_BIN" "$TOOL" 2>&1)"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'SKIP'; then
+if [ "$rc" -eq 0 ] && grep -q 'SKIP' <<<"$out"; then
   ok "absent binary is an honest SKIP (exit 0, reason printed)"
 else
   bad "absent binary" "rc=$rc out=$out"
@@ -130,8 +130,8 @@ out="$(PATH="$EMPTY_BIN" DOCS_GATES_BIN="$NONEXEC" DOCS_GATES_NO_NIX=1 \
   DOCS_GATES_ROOT="$ROOT" "$BASH_BIN" "$TOOL" 2>&1)"
 rc=$?
 if [ "$rc" -eq 0 ] &&
-  printf '%s' "$out" | grep -q 'not executable' &&
-  printf '%s' "$out" | grep -q 'SKIP'; then
+  grep -q 'not executable' <<<"$out" &&
+  grep -q 'SKIP' <<<"$out"; then
   ok "non-executable DOCS_GATES_BIN degrades to SKIP with a warning"
 else
   bad "non-executable binary" "rc=$rc out=$out"
@@ -141,7 +141,7 @@ fi
 out="$(DOCS_GATES_BIN="$STUB" DOCS_GATES_NO_NIX=1 DOCS_GATES_ROOT="$ROOT" \
   bash "$TOOL" --bogus 2>&1)"
 rc=$?
-if [ "$rc" -eq 2 ] && printf '%s' "$out" | grep -q 'usage:'; then
+if [ "$rc" -eq 2 ] && grep -q 'usage:' <<<"$out"; then
   ok "unknown argument exits 2 with usage"
 else
   bad "unknown argument" "rc=$rc out=$out"

@@ -94,7 +94,7 @@ require (
 seed_tags t1 go-retry 'v0.7.0' 'v0.8.0'
 run_gate "$work/t1"
 report "$([ "$RC" -eq 0 ] && echo 0 || echo 1)" "T1 aligned pin exits 0 (got $RC)"
-report "$(echo "$OUT" | grep -q '\[aligned\]' && echo 0 || echo 1)" "T1 row reports [aligned]"
+report "$(grep -q '\[aligned\]' <<<"$OUT" && echo 0 || echo 1)" "T1 row reports [aligned]"
 
 # --- T2: lag 2, advisory ------------------------------------------------------
 new_fixture t2
@@ -107,12 +107,12 @@ require (
 seed_tags t2 go-sse 'v0.6.2' 'v0.6.3' 'v0.6.4'
 run_gate "$work/t2"
 report "$([ "$RC" -eq 0 ] && echo 0 || echo 1)" "T2 lag 2 advisory exits 0 (got $RC)"
-report "$(echo "$OUT" | grep -q '\[LAG 2\]' && echo 0 || echo 1)" "T2 row reports [LAG 2]"
+report "$(grep -q '\[LAG 2\]' <<<"$OUT" && echo 0 || echo 1)" "T2 row reports [LAG 2]"
 
 # --- T3: lag 2, strict-lag 1 --------------------------------------------------
 run_gate "$work/t2" --strict-lag 1
 report "$([ "$RC" -eq 3 ] && echo 0 || echo 1)" "T3 lag 2 over budget 1 exits 3 (got $RC)"
-report "$(echo "$OUT" | grep -q 'worst lag 2 exceeds budget 1' && echo 0 || echo 1)" "T3 verdict names worst lag and budget"
+report "$(grep -q 'worst lag 2 exceeds budget 1' <<<"$OUT" && echo 0 || echo 1)" "T3 verdict names worst lag and budget"
 
 # --- T4: unknown prefix (the sqliteengine trap) -------------------------------
 new_fixture t4
@@ -125,7 +125,7 @@ require (
 seed_tags t4 go-cqrs-lite 'metaengine/sqliteengine/v4.6.0' 'metaengine/sqliteengine/v4.6.1'
 run_gate "$work/t4"
 report "$([ "$RC" -eq 1 ] && echo 0 || echo 1)" "T4 wrong-prefix derivation exits 1 (got $RC)"
-report "$(echo "$OUT" | grep -q 'UNKNOWN' && echo 0 || echo 1)" "T4 reports UNKNOWN, not a silent zero"
+report "$(grep -q 'UNKNOWN' <<<"$OUT" && echo 0 || echo 1)" "T4 reports UNKNOWN, not a silent zero"
 
 # --- T5: cold fetch failure is LOUD -------------------------------------------
 new_fixture t5
@@ -138,7 +138,7 @@ require (
 printf '#!/usr/bin/env bash\nexit 1\n' >"$work/t5/fetch"
 run_gate "$work/t5"
 report "$([ "$RC" -eq 4 ] && echo 0 || echo 1)" "T5 fetch failure exits 4 (got $RC)"
-report "$(echo "$OUT" | grep -q 'go-health' && echo 0 || echo 1)" "T5 names the unverifiable repo"
+report "$(grep -q 'go-health' <<<"$OUT" && echo 0 || echo 1)" "T5 names the unverifiable repo"
 
 # --- T6: pseudo pins — non-exempt errors, replace-exempt skips ----------------
 new_fixture t6
@@ -158,8 +158,8 @@ require (
 seed_tags t6 go-output 'v0.38.7'
 run_gate "$work/t6"
 report "$([ "$RC" -eq 1 ] && echo 0 || echo 1)" "T6 non-exempt pseudo pin exits 1 (got $RC)"
-report "$(echo "$OUT" | grep -q 'PSEUDO' && echo 0 || echo 1)" "T6 reports PSEUDO"
-report "$(echo "$OUT" | grep 'PSEUDO' | grep -q 'go-ndjson' && echo "$OUT" | grep -c 'PSEUDO' | grep -q '^1$' && echo 0 || echo 1)" "T6 replace-exempt pseudo (go-output) is skipped, not PSEUDO"
+report "$(grep -q 'PSEUDO' <<<"$OUT" && echo 0 || echo 1)" "T6 reports PSEUDO"
+report "$(grep -q 'go-ndjson' < <(echo "$OUT" | grep 'PSEUDO') && [ "$(grep -c 'PSEUDO' <<<"$OUT")" = 1 ] && echo 0 || echo 1)" "T6 replace-exempt pseudo (go-output) is skipped, not PSEUDO"
 
 # --- T7: cqrs-htmx self-requires are the release-train's lane -----------------
 new_fixture t7
@@ -171,7 +171,7 @@ require (
 )'
 run_gate "$work/t7"
 report "$([ "$RC" -eq 0 ] && echo 0 || echo 1)" "T7 self-repo require ignored, exit 0 (got $RC)"
-report "$(echo "$OUT" | grep -q 'usermgmt' && echo 1 || echo 0)" "T7 no row for the self-require"
+report "$(grep -q 'usermgmt' <<<"$OUT" && echo 1 || echo 0)" "T7 no row for the self-require"
 
 # --- T8: workspace disagreement warns but stays advisory-green -----------------
 new_fixture t8
@@ -190,7 +190,7 @@ require (
 seed_tags t8 go-retry 'v0.8.0'
 run_gate "$work/t8"
 report "$([ "$RC" -eq 0 ] && echo 0 || echo 1)" "T8 disagreement stays advisory exit 0 (got $RC)"
-report "$(echo "$OUT" | grep -q 'DISAGREE' && echo 0 || echo 1)" "T8 reports DISAGREE warning"
+report "$(grep -q 'DISAGREE' <<<"$OUT" && echo 0 || echo 1)" "T8 reports DISAGREE warning"
 
 # --- T9: warm cache never calls the fetch stub ---------------------------------
 : >"$work/fetchlog-check"
@@ -215,8 +215,8 @@ require github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.6.0'
 seed_tags t10 go-cqrs-lite 'metaengine/sqliteengine/v4.6.0' 'metaengine/sqliteengine/v4.6.1' 'metaengine/v4.20.0'
 run_gate "$work/t10"
 report "$([ "$RC" -eq 0 ] && echo 0 || echo 1)" "T10 nested prefix + single-line require exit 0 (got $RC)"
-report "$(echo "$OUT" | grep -q 'metaengine/sqliteengine/' && echo 0 || echo 1)" "T10 derives metaengine/sqliteengine/ (the trap, positive case)"
-report "$(echo "$OUT" | grep -q '\[LAG 1\]' && echo 0 || echo 1)" "T10 counts lag 1 against v4.6.1"
+report "$(grep -q 'metaengine/sqliteengine/' <<<"$OUT" && echo 0 || echo 1)" "T10 derives metaengine/sqliteengine/ (the trap, positive case)"
+report "$(grep -q '\[LAG 1\]' <<<"$OUT" && echo 0 || echo 1)" "T10 counts lag 1 against v4.6.1"
 
 # --- T11: CI=true downgrades fetch failure to a warning (house rule) -------------
 new_fixture t11
@@ -234,7 +234,7 @@ OUT="$(env CI=true TREADMILL_ROOT="$work/t11" \
   bash "$GATE" 2>&1)"
 RC=$?
 report "$([ "$RC" -eq 0 ] && echo 0 || echo 1)" "T11 CI=true fetch failure downgrades to exit 0 (got $RC)"
-report "$(echo "$OUT" | grep -q 'WARN: cannot list tags of go-health' && echo 0 || echo 1)" "T11 emits the CI advisory warning"
+report "$(grep -q 'WARN: cannot list tags of go-health' <<<"$OUT" && echo 0 || echo 1)" "T11 emits the CI advisory warning"
 
 echo ""
 echo "Results: $pass passed, $fail failed"

@@ -9,7 +9,10 @@ const (
 	ActionAll     Action = "*"
 )
 
-// Valid reports whether a is one of the declared Action constants.
+// Valid reports whether a is one of the declared Action constants. The
+// imperative write path ([Authz.AddPolicy]) refuses an action that is not
+// valid; the projection write path ([Authz.Apply]) accepts whatever the
+// journal carries.
 func (a Action) Valid() bool {
 	switch a {
 	case ActionExecute, ActionRead, ActionAll:
@@ -27,7 +30,10 @@ const (
 	EffectDeny  Effect = "deny"
 )
 
-// Valid reports whether e is one of the declared Effect constants.
+// Valid reports whether e is one of the declared Effect constants. The
+// imperative write path ([Authz.AddPolicy]) refuses an effect that is not
+// valid; the projection write path ([Authz.Apply]) accepts whatever the
+// journal carries.
 func (e Effect) Valid() bool {
 	switch e {
 	case EffectAllow, EffectDeny:
@@ -38,6 +44,11 @@ func (e Effect) Valid() bool {
 }
 
 // Role is a named role used in RBAC group policies.
+//
+// Roles live in one of two namespaces: global roles granted in
+// [WildcardDomain] — super_admin and the admin panel's bootstrap admin (see
+// [AdminRoles]) — and tenant roles granted in a single tenant domain (see
+// [AssignableRoles]; super_admin is global-only).
 type Role string
 
 const (
@@ -48,7 +59,10 @@ const (
 	RoleOwner      Role = "owner"
 )
 
-// Valid reports whether r is one of the declared Role constants.
+// Valid reports whether r is one of the declared Role constants. The
+// imperative write path ([Authz.AddGroupPolicy]) refuses a role that is not
+// valid; the projection write paths ([Authz.Apply], [Authz.ApplyGroupPolicy])
+// accept whatever the journal carries.
 func (r Role) Valid() bool {
 	switch r {
 	case RoleSuperAdmin, RoleAdmin, RoleUser, RoleViewer, RoleOwner:

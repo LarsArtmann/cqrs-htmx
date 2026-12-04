@@ -114,7 +114,7 @@ func exportEventsCSV(w http.ResponseWriter, events []event.Event) {
 			evt.ID().String(),
 			string(evt.Type()),
 			string(evt.StreamType()),
-			evt.StreamID().String(),
+			evt.StreamID().Get(),
 			evt.Version().String(),
 			evt.OccurredAt().Format("2006-01-02T15:04:05Z07:00"),
 		}
@@ -131,7 +131,7 @@ func exportEventsJSON(w http.ResponseWriter, events []event.Event) {
 			EventID:    evt.ID().String(),
 			Type:       string(evt.Type()),
 			StreamType: string(evt.StreamType()),
-			StreamID:   evt.StreamID().String(),
+			StreamID:   evt.StreamID().Get(),
 			Version:    evt.Version().String(),
 			OccurredAt: evt.OccurredAt().Format("2006-01-02T15:04:05Z07:00"),
 		}
@@ -158,7 +158,7 @@ func exportCommandsCSV(w http.ResponseWriter, cmds []*command.PersistedCommand) 
 			cmd.ID().String(),
 			string(cmd.Type()),
 			string(cmd.StreamType()),
-			cmd.StreamID().String(),
+			cmd.StreamID().Get(),
 			cmd.ReceivedAt().Format("2006-01-02T15:04:05Z07:00"),
 		}
 	}
@@ -179,7 +179,7 @@ func exportCommandsJSON(w http.ResponseWriter, cmds []*command.PersistedCommand)
 			CommandID:  cmd.ID().String(),
 			Type:       string(cmd.Type()),
 			StreamType: string(cmd.StreamType()),
-			StreamID:   cmd.StreamID().String(),
+			StreamID:   cmd.StreamID().Get(),
 			ReceivedAt: cmd.ReceivedAt().Format("2006-01-02T15:04:05Z07:00"),
 		}
 	}

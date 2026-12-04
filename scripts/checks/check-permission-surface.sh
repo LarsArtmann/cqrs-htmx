@@ -70,12 +70,12 @@ report() { printf '  %s:%s: %s\n' "$1" "$2" "$3"; }
 # developer already uses).
 is_suppressed() {
   local file="$1" lnum="$2" text="$3"
-  if printf '%s' "$text" | grep -q 'permission-surface-allow'; then
+  if grep -q 'permission-surface-allow' <<<"$text"; then
     return 0
   fi
   local prev
   prev="$(sed -n "$((lnum - 1))p" "$file" 2>/dev/null || true)"
-  printf '%s' "$prev" | grep -q 'permission-surface-allow'
+  grep -q 'permission-surface-allow' <<<"$prev"
 }
 
 scan() {
@@ -161,7 +161,7 @@ while IFS= read -r line; do
   fi
 
   # Allowed: the canonical codes themselves (with or without the constants).
-  if printf '%s' "$text" | grep -qE 'NewRejection\((cqrshtmx\.)?Code(Forbidden|Unauthorized)|NewRejection\("(forbidden|unauthorized)"'; then
+  if grep -qE 'NewRejection\((cqrshtmx\.)?Code(Forbidden|Unauthorized)|NewRejection\("(forbidden|unauthorized)"' <<<"$text"; then
     continue
   fi
 

@@ -75,6 +75,32 @@ func (a *Authz) DomainsForUser(userID UserID) ([]TenantID, error) {
 	return filtered, nil
 }
 
+// RolesInAllDomains returns the directly assigned roles for a user in every
+// domain [Authz.DomainsForUser] reports, keyed by domain. The wildcard domain
+// ([WildcardDomain]) appears as a key when the user holds a global grant, and
+// a user without grants yields a non-nil empty map.
+func (a *Authz) RolesInAllDomains(userID UserID) (map[TenantID][]Role, error) {
+	if a.enforcer == nil {
+		return nil, ErrEnforcerNotInitialized
+	}
+
+	domains, err := a.DomainsForUser(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	rolesByDomain := make(map[TenantID][]Role, len(domains))
+	for _, domain := range domains {
+		roles, err := a.RolesForUser(userID, domain)
+		if err != nil {
+			return nil, err
+		}
+		rolesByDomain[domain] = roles
+	}
+
+	return rolesByDomain, nil
+}
+
 // UsersForRole returns all user IDs that have the given role in the domain.
 func (a *Authz) UsersForRole(role Role, domain TenantID) ([]string, error) {
 	if a.enforcer == nil {

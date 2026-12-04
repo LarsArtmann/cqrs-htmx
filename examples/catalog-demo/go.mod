@@ -3,7 +3,7 @@ module github.com/larsartmann/cqrs-htmx/examples/catalog-demo
 go 1.27
 
 require (
-	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0
+	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0
 	github.com/larsartmann/go-cqrs-lite/deriver/v4 v4.5.0

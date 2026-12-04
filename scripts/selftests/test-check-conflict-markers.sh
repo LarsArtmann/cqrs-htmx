@@ -67,7 +67,7 @@ printf 'one\n<<<<<<< Updated upstream\ntwo\n' >"$r/file.txt"
 git -C "$r" add -A
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'file.txt'; then
+if [ "$rc" -eq 1 ] && grep -q 'file.txt' <<<"$out"; then
   ok "<<<<<<< line fails and names the file"
 else
   bad "<<<<<<< line" "rc=$rc out=$out"
@@ -152,7 +152,7 @@ git -C "$r" add -A
 printf 'one\ntwo\n' >"$r/file.txt" # working tree repaired, index still dirty
 out="$(run_staged "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'file.txt'; then
+if [ "$rc" -eq 1 ] && grep -q 'file.txt' <<<"$out"; then
   ok "--staged fails on an index marker the working tree no longer shows"
 else
   bad "--staged dirty index" "rc=$rc out=$out"
@@ -196,7 +196,7 @@ printf 'one\n<<<<<<< Updated upstream\ntwo\n' >"$WORK/linked-wt/file.txt"
 git -C "$WORK/linked-wt" add -A
 out="$(run_staged "$WORK/linked-wt")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'file.txt'; then
+if [ "$rc" -eq 1 ] && grep -q 'file.txt' <<<"$out"; then
   ok "--staged fails on a marker inside a linked worktree"
 else
   bad "linked worktree --staged" "rc=$rc out=$out"

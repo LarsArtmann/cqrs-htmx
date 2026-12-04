@@ -91,16 +91,16 @@ echo ""
 # --- WT1: dry-run happy path ---------------------------------------------------
 run_tool "$MOD" v4.99.0
 report "$([ "$RC" -eq 0 ] && echo 0 || echo 1)" "WT1 dry-run exits 0 (got $RC)"
-report "$(echo "$OUT" | grep -q 'guards (verify-tag --dry-run)' && echo 0 || echo 1)" "WT1 guards leg ran for real"
-report "$(echo "$OUT" | grep -q '\[dry-run\] push:' && echo 0 || echo 1)" "WT1 push leg printed as a command"
+report "$(grep -q 'guards (verify-tag --dry-run)' <<<"$OUT" && echo 0 || echo 1)" "WT1 guards leg ran for real"
+report "$(grep -q '\[dry-run\] push:' <<<"$OUT" && echo 0 || echo 1)" "WT1 push leg printed as a command"
 report "$([ "$(grep -c '^git push' "$LOG")" = "0" ] && echo 0 || echo 1)" "WT1 dry-run called NO real push"
 
 # --- WT2: dry-run, guards refuse ------------------------------------------------
 make_stub verify-tag 1
 run_tool "$MOD" v4.99.0
 report "$([ "$RC" -eq 1 ] && echo 0 || echo 1)" "WT2 guard refusal exits 1 (got $RC)"
-report "$(echo "$OUT" | grep -q 'REFUSED' && echo 0 || echo 1)" "WT2 names the refused leg"
-report "$(echo "$OUT" | grep -q 'Nothing was pushed or tagged' && echo 0 || echo 1)" "WT2 states nothing was pushed"
+report "$(grep -q 'REFUSED' <<<"$OUT" && echo 0 || echo 1)" "WT2 names the refused leg"
+report "$(grep -q 'Nothing was pushed or tagged' <<<"$OUT" && echo 0 || echo 1)" "WT2 states nothing was pushed"
 make_stub verify-tag
 
 # --- WT3: execute happy path — order + flags -------------------------------------
@@ -131,7 +131,7 @@ chmod +x "$work/git"
 run_tool "$MOD" v4.99.0 --execute
 report "$([ "$RC" -eq 1 ] && echo 0 || echo 1)" "WT4 push refusal exits 1 (got $RC)"
 report "$(
-  awk '/---RUN---/{n++} n==4' "$LOG" | grep -q -- '--push' | head -1
+  grep -q -- '--push' < <(awk '/---RUN---/{n++} n==4' "$LOG") | head -1
   [ "$(awk '/---RUN---/{n++} n==4' "$LOG" | grep -c -- 'verify-tag usermgmt/totp v4.99.0 --push')" = "0" ] && echo 0 || echo 1
 )" "WT4 tag leg NOT attempted after push refusal"
 
@@ -159,7 +159,7 @@ make_stub train
 make_stub bump-dep 1
 run_tool "$MOD" v4.99.0 --execute
 report "$([ "$RC" -eq 1 ] && echo 0 || echo 1)" "WT6 sweep refusal exits 1 (got $RC)"
-report "$(echo "$OUT" | grep -q "leg 'sweep' REFUSED" && echo 0 || echo 1)" "WT6 names the refused leg (sweep)"
+report "$(grep -q "leg 'sweep' REFUSED" <<<"$OUT" && echo 0 || echo 1)" "WT6 names the refused leg (sweep)"
 make_stub bump-dep
 
 # --- WT7: carriers reported with the next invocation --------------------------------
@@ -185,8 +185,8 @@ OUT="$(WAVE_TAG_VERIFY_TAG_CMD="bash $work/verify-tag" \
   bash "$TOOL" "$MOD" v4.99.0 --execute 2>&1)"
 RC=$?
 report "$([ "$RC" -eq 0 ] && echo 0 || echo 1)" "WT7 carrier wave completes exit 0 (got $RC)"
-report "$(echo "$OUT" | grep -q 'setup (latest v4.14.4 → next v4.14.5)' && echo 0 || echo 1)" "WT7 carrier prints latest + next patch"
-report "$(echo "$OUT" | grep -q 'wave-tag.sh setup v4.14.5 --execute' && echo 0 || echo 1)" "WT7 prints the exact next invocation"
+report "$(grep -q 'setup (latest v4.14.4 → next v4.14.5)' <<<"$OUT" && echo 0 || echo 1)" "WT7 carrier prints latest + next patch"
+report "$(grep -q 'wave-tag.sh setup v4.14.5 --execute' <<<"$OUT" && echo 0 || echo 1)" "WT7 prints the exact next invocation"
 
 # --- WT8: usage errors -----------------------------------------------------------------
 # (the arg-validation block's go.mod-not-found check IS the wave-row existence

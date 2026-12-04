@@ -42,7 +42,7 @@ fail=0
 # Case 1: drift module is named, gate exits 1.
 out="$(TIDY_GATE_ROOT="$tmp" bash "$GATE" 2>&1)"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "driftmod" && printf '%s' "$out" | grep -q "DRIFT"; then
+if [ "$rc" -eq 1 ] && grep -q "driftmod" <<<"$out" && grep -q "DRIFT" <<<"$out"; then
   echo "  ok 1: drift module named, rc=1"
 else
   echo "  FAIL 1: expected rc=1 naming driftmod, got rc=$rc:"
@@ -61,7 +61,7 @@ use (
 EOF
 out="$(TIDY_GATE_ROOT="$tmp" bash "$GATE" 2>&1)"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "tidy-clean"; then
+if [ "$rc" -eq 0 ] && grep -q "tidy-clean" <<<"$out"; then
   echo "  ok 2: clean tree passes, rc=0"
 else
   echo "  FAIL 2: expected rc=0 tidy-clean, got rc=$rc:"
@@ -92,7 +92,7 @@ EOF
 mkdir -p "$tmp/ghostmod"
 out="$(TIDY_GATE_ROOT="$tmp" bash "$GATE" 2>&1)"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "ghostmod"; then
+if [ "$rc" -eq 1 ] && grep -q "ghostmod" <<<"$out"; then
   echo "  ok 4: go.mod-less member named, rc=1"
 else
   echo "  FAIL 4: expected rc=1 naming ghostmod, got rc=$rc:"

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Full-page render golden `testdata/page.golden.html` (2026-12-04).** Pins the entire rendered login HTML exactly as mounted (layout shell, favicon, stylesheet, light-theme body class, passkey form, OAuth2 buttons, registration section, nonce-stamped scripts) so markup drift that could break the JS contract (the `lp-*` IDs), the CSP nonce attributes, or compiled Tailwind class coverage fails loudly with the first differing line; deterministic (constant nonce, fixed theme), regenerate with `go test . -run TestPage_FullRenderGolden -update`.
+
 ## [v4.19.0] - 2026-11-21
 
 ## [v4.18.0] - 2026-11-11

@@ -59,7 +59,7 @@ expect_fail() {
   local name="$1" r="$2" needle="$3" out rc
   out="$(run "$r")"
   rc=$?
-  if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -qF "$needle"; then
+  if [ "$rc" -eq 1 ] && grep -qF "$needle" <<<"$out"; then
     ok "$name"
   else
     bad "$name" "rc=$rc out=$out"

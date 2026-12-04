@@ -331,6 +331,90 @@ func TestFoldUser_SignInEvents(t *testing.T) {
 	})
 }
 
+// TestFoldUser_AppendsDoNotWriteThroughToPreviousState pins clone-before-append
+// for the two appending folds. FoldUser hands each helper a shallow copy of the
+// caller's state, so an in-place append onto a slice with spare capacity would
+// write the new element into the previous state's backing array — a second fold
+// over that state would then see the element again.
+func TestFoldUser_AppendsDoNotWriteThroughToPreviousState(t *testing.T) {
+	v := CurrentSchemaVersion
+
+	t.Run("CredentialAdded does not write through to the previous state", func(t *testing.T) {
+		state := seededUserState()
+		state.Credentials = make([]WebAuthnCredential, 1, 4)
+		state.Credentials[0] = WebAuthnCredential{ID: []byte{0x11}, SignCount: 3}
+		snapshot := state.Credentials
+		oldLen := len(state.Credentials)
+
+		evt := userStreamEvent(t, EventCredentialAdded, CredentialAddedPayload{
+			SchemaVersion: v,
+			CredentialCore: CredentialCore{
+				ID:        []byte{0x33},
+				PublicKey: []byte{0xAA, 0xBB},
+				SignCount: 9,
+				Name:      "new",
+			},
+		})
+
+		got, err := FoldUser(state, evt)
+		if err != nil {
+			t.Fatalf("FoldUser(%s): %v", EventCredentialAdded, err)
+		}
+
+		want := WebAuthnCredential{
+			ID:        []byte{0x33},
+			PublicKey: []byte{0xAA, 0xBB},
+			SignCount: 9,
+			Name:      "new",
+			CreatedAt: evt.OccurredAt(),
+		}
+		if len(got.Credentials) != oldLen+1 || !reflect.DeepEqual(got.Credentials[oldLen], want) {
+			t.Fatalf("FoldUser(%s)\n got: %#v\nwant append of: %#v", EventCredentialAdded, got.Credentials, want)
+		}
+
+		if len(state.Credentials) != oldLen {
+			t.Fatalf("FoldUser(%s) grew the previous state's slice: %#v", EventCredentialAdded, state.Credentials)
+		}
+		for i, c := range snapshot[oldLen:cap(snapshot)] {
+			if !reflect.DeepEqual(c, WebAuthnCredential{}) {
+				t.Fatalf("FoldUser(%s) wrote through to the previous state's backing array at index %d: %#v", EventCredentialAdded, oldLen+i, c)
+			}
+		}
+	})
+
+	t.Run("ExternalAccountLinked does not write through to the previous state", func(t *testing.T) {
+		state := seededUserState()
+		state.ExternalAccounts = make([]ExternalAccount, 1, 4)
+		state.ExternalAccounts[0] = ExternalAccount{Provider: "google", Subject: "google-1"}
+		snapshot := state.ExternalAccounts
+		oldLen := len(state.ExternalAccounts)
+
+		evt := userStreamEvent(t, EventExternalAccountLinked, ExternalAccountLinkedPayload{
+			SchemaVersion:       v,
+			ExternalAccountCore: ExternalAccountCore{Provider: "gitlab", Subject: "gitlab-1"},
+		})
+
+		got, err := FoldUser(state, evt)
+		if err != nil {
+			t.Fatalf("FoldUser(%s): %v", EventExternalAccountLinked, err)
+		}
+
+		want := ExternalAccount{Provider: "gitlab", Subject: "gitlab-1", LinkedAt: evt.OccurredAt()}
+		if len(got.ExternalAccounts) != oldLen+1 || !reflect.DeepEqual(got.ExternalAccounts[oldLen], want) {
+			t.Fatalf("FoldUser(%s)\n got: %#v\nwant append of: %#v", EventExternalAccountLinked, got.ExternalAccounts, want)
+		}
+
+		if len(state.ExternalAccounts) != oldLen {
+			t.Fatalf("FoldUser(%s) grew the previous state's slice: %#v", EventExternalAccountLinked, state.ExternalAccounts)
+		}
+		for i, ea := range snapshot[oldLen:cap(snapshot)] {
+			if !reflect.DeepEqual(ea, ExternalAccount{}) {
+				t.Fatalf("FoldUser(%s) wrote through to the previous state's backing array at index %d: %#v", EventExternalAccountLinked, oldLen+i, ea)
+			}
+		}
+	})
+}
+
 // TestFoldUser_UndecodablePayload: an event whose payload does not decode must
 // fail the fold as corruption and hand the input back untouched.
 func TestFoldUser_UndecodablePayload(t *testing.T) {

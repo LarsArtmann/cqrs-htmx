@@ -306,7 +306,7 @@ retag_reminder() {
     awk '{ for (i = 1; i <= NF; i++) if ($i ~ /\//) { print $i; break } }' | sort -u)
 }
 
-if grep -rE "$MATCH_RE" --include=go.mod . 2>/dev/null | grep -v '/testdata/' | grep -v "$VERSION" | grep -q .; then
+if [ -n "$(grep -rE "$MATCH_RE" --include=go.mod . 2>/dev/null | grep -v '/testdata/' | grep -v "$VERSION" | head -1)" ]; then
   echo "bump-dep: ABSENCE ASSERTION FAILED — stale requires remain:"
   grep -rE "$MATCH_RE" --include=go.mod . | grep -v '/testdata/' | grep -v "$VERSION" | head -10
   exit 1

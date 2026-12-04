@@ -1,5 +1,12 @@
 import { test, expect, type Page, type BrowserContext, type Route } from "@playwright/test";
 
+// Offline sync catch-up ceiling (T16 TODO "e2e sync offline-reads
+// load-flake posture"). The 2026-09-13 flake class: the SharedWorker's boot
+// catch-up races machine load — 15s went red under sibling-session load,
+// green at rest. Default stays 30s; raise E2E_CATCHUP_CEILING_MS (ms) on
+// loaded machines or CI-like parallel runs.
+const CATCHUP_CEILING_MS = Number(process.env.E2E_CATCHUP_CEILING_MS ?? 30_000);
+
 // IndexedDB inspection scripts as string expressions. Using strings avoids
 // Playwright's TypeScript transformer issues with module-level arrow
 // functions that access DOM APIs.
@@ -258,7 +265,7 @@ test("multiple offline commands are queued and delivered on reconnect", async ({
           return names.indexOf(n) >= 0;
         }).length;
       },
-      { timeout: 30000 },
+      { timeout: CATCHUP_CEILING_MS },
     )
     .toBe(3);
 });
@@ -307,7 +314,7 @@ test("batched offline commands flush as ONE /sync/push request", async ({ page, 
   await page.unroute("**/api/sync-items");
   await context.setOffline(false);
 
-  await expect.poll(() => page.evaluate(QUEUE_DEPTH), { timeout: 30000 }).toBe(0);
+  await expect.poll(() => page.evaluate(QUEUE_DEPTH), { timeout: CATCHUP_CEILING_MS }).toBe(0);
 
   await expect
     .poll(
@@ -318,7 +325,7 @@ test("batched offline commands flush as ONE /sync/push request", async ({ page, 
           return items.indexOf(n) >= 0;
         }).length;
       },
-      { timeout: 30000 },
+      { timeout: CATCHUP_CEILING_MS },
     )
     .toBe(3);
 
@@ -364,18 +371,18 @@ test("offline reads serve cached events via window.cqrsSync.getEvents()", async 
   await page.goto("/");
   await expect(page.locator("[data-sync-status]")).toContainText(
     /Connected|Synced|All changes saved/i,
-    { timeout: 30_000 },
+    { timeout: CATCHUP_CEILING_MS },
   );
 
   // First pull populates the cache from the seeded journal. The status
   // indicator does NOT gate the boot-time catch-up pull (it reflects the
   // push/SSE connection), so poll the cache until the pull lands.
-  // 30s ceiling: the SharedWorker's boot catch-up races machine load (the
+  // CATCHUP_CEILING_MS (default 30s): the SharedWorker's boot catch-up races machine load (the
   // 2026-09-13 flake class — 15s red under sibling-session load, green at
   // rest).
   await expect
     .poll(async () => (await page.evaluate<SyncSnapshot>(GET_EVENTS)).events.length, {
-      timeout: 30_000,
+      timeout: CATCHUP_CEILING_MS,
     })
     .toBeGreaterThanOrEqual(2);
   const online = await page.evaluate<SyncSnapshot>(GET_EVENTS);
@@ -404,12 +411,12 @@ test("sync:reset on backendId change clears the cache but keeps the queue", asyn
   await page.goto("/");
   await expect(page.locator("[data-sync-status]")).toContainText(
     /Connected|Synced|All changes saved/i,
-    { timeout: 30_000 },
+    { timeout: CATCHUP_CEILING_MS },
   );
 
   await expect
     .poll(async () => (await page.evaluate<SyncSnapshot>(GET_EVENTS)).events.length, {
-      timeout: 30_000,
+      timeout: CATCHUP_CEILING_MS,
     })
     .toBeGreaterThanOrEqual(2);
 

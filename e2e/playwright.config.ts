@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { defineConfig, devices } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -43,6 +44,65 @@ const wkExec = wkBundle ? path.join(wkBundle, "bin", "MiniBrowser") : wkRaw;
 // language version, so only a full X.Y.Z is pinned (2026-11-28 red).
 const goFloor = /^go (\S+)$/m.exec(fs.readFileSync(GOWORK, "utf8"))?.[1] ?? "";
 const GOTOOLCHAIN = /^\d+\.\d+\.\d+$/.test(goFloor) ? `go${goFloor}` : undefined;
+
+// Stale-port guard (plan T16 step 97; gotchas 59 and 72 — the stale-webServer
+// trap): outside CI, `reuseExistingServer` silently reuses whatever already
+// listens on a battery port — including a leaked server from an earlier run,
+// so a local run can test YESTERDAY'S binary. At config load, run the kill
+// ritual once (scripts/tools/e2e-kill-strays.sh) before any webServer starts
+// or is reused: free ports → no-op; strays → killed by port; rc 1 (a port
+// survives the sweep) and rc 3 (the live-battery etiquette refusal) fail the
+// run LOUD instead of silently reusing. The rc-3 refusal gets a second look:
+// this config loads INSIDE a running `playwright test` process, which is
+// exactly what the script's `pgrep -f 'playwright test'` finds, so exit 3 is
+// only fatal when a battery port is STILL occupied after the refusal (a
+// foreign session's live battery, or a stray the etiquette stop declined to
+// touch). CI is untouched: no script call there, and `reuseExistingServer`
+// is already false so every server starts fresh or fails on its URL.
+const KILL_STRAYS = path.resolve(__dirname, "..", "scripts", "tools", "e2e-kill-strays.sh");
+const BATTERY_PORTS = [18923, 18930, 18931, 18932, 18933, 18940, 18941];
+
+// Battery ports holding a listener right now, via the same probe (ss) the
+// kill script uses; null when ss is unavailable (nothing can be proven).
+function occupiedBatteryPorts(): string[] | null {
+  try {
+    const listing = execFileSync("ss", ["-tlnH"], { encoding: "utf8" });
+    return BATTERY_PORTS.filter((p) => new RegExp(`:${p}\\b`).test(listing)).map(String);
+  } catch {
+    return null;
+  }
+}
+
+if (!process.env.CI) {
+  const ritual =
+    'the e2e/README.md ritual ("Sanctioned runs and the stale-server trap"): bash scripts/tools/e2e-kill-strays.sh';
+  try {
+    execFileSync("bash", [KILL_STRAYS], { stdio: "inherit" });
+  } catch (err) {
+    const status = (err as { status?: number | null }).status;
+    if (status === 3) {
+      const held = occupiedBatteryPorts();
+      if (held === null || held.length > 0) {
+        throw new Error(
+          `stale-port guard: e2e-kill-strays.sh refused (exit 3) — a playwright battery appears LIVE${
+            held && held.length > 0
+              ? ` and battery port(s) ${held.join(", ")} still occupied`
+              : " and the port probe failed (cannot prove the battery ports clear)"
+          }; killing the servers under another session's battery corrupts its run. Coordinate with the other session first, then re-run with --force — see ${ritual}.`,
+        );
+      }
+      console.error(
+        "e2e stale-port guard: kill-strays refused (exit 3, self-detected battery) but all battery ports are clear — continuing.",
+      );
+    } else {
+      throw new Error(
+        `stale-port guard: e2e-kill-strays.sh exited ${status ?? "non-zero"} and battery port(s) may still be held — refusing to start against a possibly-stale server (battery ports: ${BATTERY_PORTS.join(
+          " ",
+        )}). Clear them by hand — see ${ritual}.`,
+      );
+    }
+  }
+}
 
 /**
  * Playwright config for cqrs-htmx offline sync E2E tests.

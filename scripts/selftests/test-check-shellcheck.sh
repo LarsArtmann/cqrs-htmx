@@ -23,7 +23,7 @@ mkdir -p "$ok_tree/checks"
 printf '#!/usr/bin/env bash\nset -euo pipefail\necho "clean"\n' >"$ok_tree/checks/clean.sh"
 out="$(SHELLCHECK_SCRIPTS_DIR="$ok_tree" bash "$CHECK" 2>&1)"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '1 script(s)'; then
+if [ "$rc" -eq 0 ] && grep -q '1 script(s)' <<<"$out"; then
   echo "ok   clean fixture tree passes"
 else
   note_fail "clean fixture tree: $out"
@@ -34,7 +34,7 @@ bad_tree="$TMP/bad-scripts"
 mkdir -p "$bad_tree/checks"
 printf '#!/usr/bin/env bash\nset -uo pipefail\nGATE=1\necho "boom"\n' >"$bad_tree/checks/bad.sh"
 out="$(SHELLCHECK_SCRIPTS_DIR="$bad_tree" bash "$CHECK" 2>&1)"
-if [ $? -eq 1 ] && printf '%s' "$out" | grep -q 'SC2034'; then
+if [ $? -eq 1 ] && grep -q 'SC2034' <<<"$out"; then
   echo "ok   planted SC2034 fails with the finding visible"
 else
   note_fail "planted SC2034: $out"
@@ -44,7 +44,7 @@ fi
 empty_tree="$TMP/empty-scripts"
 mkdir -p "$empty_tree"
 out="$(SHELLCHECK_SCRIPTS_DIR="$empty_tree" bash "$CHECK" 2>&1)"
-if [ $? -eq 2 ] && printf '%s' "$out" | grep -q 'no .sh files'; then
+if [ $? -eq 2 ] && grep -q 'no .sh files' <<<"$out"; then
   echo "ok   empty file list is a loud error, not a silent pass"
 else
   note_fail "empty file list: $out"

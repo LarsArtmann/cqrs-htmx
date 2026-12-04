@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Housekeeping
+
+- **Testing: the SQL setup templates are pinned to interface-only wiring (ADR-0038, 2026-12-04).** New `TestSQLSetups_DoNotMirrorService` fails when `sqlite_setup.go`, `sql_setup_shared.go`, `sql_hydrate.go` or `stack_repositories.go` reference `*Service` in a struct field or a function signature, so the planned `*Service` split into sub-services cannot silently break the setups; planted-shape unit tests cover the scanner.
+
 ### Fixed
 
 - **A blank email can no longer erase a user; email uniqueness is checked on change and serialized on register (2026-11-27).** `ChangeEmail(id, "")` used to emit an `EmailChanged` carrying an empty address, and because `UserState.Exists()` is `Email != ""` every later command on that user answered `*.not_found`. The change-email and register deciders now refuse blank addresses (`usermgmt.change_email.email_required`, `usermgmt.register.email_required`); `Service.ChangeEmail` parses the address and answers `usermgmt.email_exists`/`ErrEmailExists` when a different user holds it, storing the normalised form; `ValidateCommand` no longer skips an empty email; and Register, ChangeEmail, the JSON import and the OAuth2 first-login hold one striped per-address lock across their uniqueness check and dispatch (single-instance guard; a database unique index stays an owner decision). 18 new tests.
@@ -14,9 +18,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **The stale "no MySQL dialect" notes are corrected (2026-11-28).** `NewSQLEventStore(ctx, db, "mysql")` has mapped to the go-cqrs-lite MySQL dialect since v4.6 (2026-08-01), but the dialect comment in `sql_event_store.go` and the MySQL section of `migrations/README.md` still said the event store rejects MySQL and told consumers to export their events and re-import on Postgres. Both now state the support and point at `docs/guides/mysql-setup.md`. No behavior change.
 
+- **The `LinkExternalAccount` decider documents its email as informational (2026-12-04).** `ExternalAccountLinked` serialises the provider address with `omitempty` and the account's identity is the (provider, subject) pair, so a provider that sends no email claim must still be able to link: the decider now states that the email is informational and may be empty, pinned by a new table-driven test (`""` and whitespace accepted, one event, no error), unlike ChangeEmail and RegisterUser, whose deciders refuse blank addresses. No behaviour change.
+
 ### Added
 
 - **Identity merge and tenant rename/merge (cqrs-htmx #46/#47).** `Service.MergeUsers` folds duplicate users into a survivor end to end: typed validation (survivor_required, no_losers, self_merge, duplicate_loser, loser_not_found), terminal conflicts (survivor_merged and deleted-loser with named context, loser_merged naming the other survivor, third-party external-account conflict naming both rows), one atomic `MergeUsers` command that adopts credentials/external accounts/TOTP/verified-email proof as ordinary lifecycle events, membership role-set union (survivor add/update first, loser removal after), bot transfer, session revocation, and loser tombstones LAST — every step idempotent, so a failed merge is re-run, never left half-dead. `Service.RenameTenant`/`MergeTenants` are the tenant twins (roster move + tombstone last). `Service.DuplicateUsers`/`DuplicateTenants` report the clusters (email, external account, normalized tenant name) and `ServiceConfig.UniqueTenantNames` is the opt-in creation guard. Read models follow merge pointers (`Retired`, `MergeTarget`, pointer-following `FindByID`); the SQL layer keeps tombstones (pointer in Data) and rebuilds them on hydrate; the Casbin projection clears grants on both merge events; the bot read model moves owners.
+
+- **Docs: the README gains a `ServiceConfig` reference table (2026-12-04).** One row per exported field, embedded `SecurityHooks` and `SnapshotConfig` included, with the defaults from the doc comments, plus a pointer to `go doc` for `HandlerConfig`.
 
 ### Changed
 

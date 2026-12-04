@@ -64,7 +64,8 @@ func NewClient(httpClient *http.Client, opts ...Option) *Client {
 // ResolveByLEI fetches the registry record for the LEI holder.
 func (c *Client) ResolveByLEI(ctx context.Context, lei legalparty.LEI) (legalparty.RegistryFacts, error) {
 	if _, err := legalparty.ParseLEI(string(lei)); err != nil {
-		return legalparty.RegistryFacts{}, err
+		return legalparty.RegistryFacts{}, errorfamily.WrapRejection(err,
+			"legalparty.registry.reference_invalid", "validate the LEI for the GLEIF lookup")
 	}
 
 	record, err := c.fetchRecord(ctx, c.baseURL+"/lei-records/"+url.PathEscape(string(lei)))

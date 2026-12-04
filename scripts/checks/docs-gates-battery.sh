@@ -64,7 +64,7 @@ elif [ "${DOCS_GATES_NO_NIX:-0}" != "1" ] && command -v nix >/dev/null 2>&1; the
   out="$(nix run github:Artmann-Technologies/docs-gates -- "${run_args[@]}" 2>&1)"
   rc=$?
   # A nix failure that never reached the battery is SKIP, not a verdict.
-  if ! printf '%s' "$out" | grep -q 'verdict matrix'; then
+  if ! grep -q 'verdict matrix' <<<"$out"; then
     echo "SKIP: docs-gates-battery — could not run the battery (nix/network):"
     printf '%s\n' "$out" | tail -5 | sed 's/^/    /'
     echo "SKIP: advisory surface, exit 0 — run it locally: nix run github:Artmann-Technologies/docs-gates -- run ."

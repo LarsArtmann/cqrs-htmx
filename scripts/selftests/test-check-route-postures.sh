@@ -51,7 +51,7 @@ printf 'module fixture.mod/x\n\ngo 1.27\n' >"$TMP/fixture-mod/go.mod"
 # --- case 1: passing pins --------------------------------------------------
 out="$(ROUTE_POSTURE_ROOT="$TMP" ROUTE_POSTURE_MODULES="fixture-mod" ROUTE_POSTURE_GO="$TMP/go" GO_TEST_MODE=pass bash "$CHECK" 2>&1)"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '1 manifest test(s) green'; then
+if [ "$rc" -eq 0 ] && grep -q '1 manifest test(s) green' <<<"$out"; then
   echo "ok   passing pin is green with a nonzero test count"
 else
   note_fail "passing pin: rc=$rc out=$out"
@@ -60,7 +60,7 @@ fi
 # --- case 2: failing pin ---------------------------------------------------
 out="$(ROUTE_POSTURE_ROOT="$TMP" ROUTE_POSTURE_MODULES="fixture-mod" ROUTE_POSTURE_GO="$TMP/go" GO_TEST_MODE=fail bash "$CHECK" 2>&1)"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'manifest pins FAILED'; then
+if [ "$rc" -eq 1 ] && grep -q 'manifest pins FAILED' <<<"$out"; then
   echo "ok   failing pin is red and names the module"
 else
   note_fail "failing pin: rc=$rc out=$out"
@@ -69,7 +69,7 @@ fi
 # --- case 3: the empty-match trap ------------------------------------------
 out="$(ROUTE_POSTURE_ROOT="$TMP" ROUTE_POSTURE_MODULES="fixture-mod" ROUTE_POSTURE_GO="$TMP/go" GO_TEST_MODE=empty bash "$CHECK" 2>&1)"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'ZERO manifest tests'; then
+if [ "$rc" -eq 1 ] && grep -q 'ZERO manifest tests' <<<"$out"; then
   echo "ok   zero matched tests is a loud red, not a silent green"
 else
   note_fail "empty-match trap: rc=$rc out=$out"
@@ -78,7 +78,7 @@ fi
 # --- case 4: missing module dir --------------------------------------------
 out="$(ROUTE_POSTURE_ROOT="$TMP" ROUTE_POSTURE_MODULES="nope-mod" ROUTE_POSTURE_GO="$TMP/go" bash "$CHECK" 2>&1)"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'nope-mod'; then
+if [ "$rc" -eq 1 ] && grep -q 'nope-mod' <<<"$out"; then
   echo "ok   missing module dir is red"
 else
   note_fail "missing module: rc=$rc out=$out"

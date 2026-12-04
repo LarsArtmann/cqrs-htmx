@@ -7,7 +7,6 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/larsartmann/go-cqrs-lite/dedup/v4"
 	"github.com/larsartmann/go-sse"
@@ -156,7 +155,7 @@ func TestServeDomainEvents_ReplayLiveSeam_NoDuplicateDelivery(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -175,7 +174,9 @@ func TestServeDomainEvents_ReplayLiveSeam_NoDuplicateDelivery(t *testing.T) {
 
 	close(store.release)
 
-	time.Sleep(100 * time.Millisecond)
+	// The final live event on the wire proves replay and live delivery have
+	// fully drained the seam — then it is safe to disconnect.
+	waitUntilBodyContains(t, rec, "fresh-3")
 	cancel()
 	<-done
 

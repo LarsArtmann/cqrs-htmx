@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # check-shellcheck.sh — shellcheck every gate script under scripts/, the SAME
-# file set CI's "Shellcheck gate scripts" step lints (koalaman/shellcheck:stable
+# file set CI's "Shellcheck gate scripts" step lints (koalaman/shellcheck:v0.12.0
 # over scripts/**/*.sh). Until this gate existed (2026-11-03) shellcheck ran
 # ONLY in CI — a local check-modules green could never see the finding class
 # that reddened CI run 41675571500 (an unused --gate flag + two
@@ -8,8 +8,12 @@
 #
 # Binary resolution: $SHELLCHECK_BIN overrides; else a shellcheck on PATH
 # (the check-modules app provides one via runtimeInputs); else `nix run
-# nixpkgs#shellcheck` when nix exists (local nixpkgs tracks stable closely —
-# the SC2016/SC2034 classes this gate exists for are stable across both).
+# nixpkgs#shellcheck` when nix exists. CI pins koalaman/shellcheck:v0.12.0
+# (pinned 2026-12-03 after v0.12.0's SC2337/SC2336 checks reddened CI with no
+# repo change); the local nixpkgs shellcheck is 0.11.0 and does not know
+# SC2337/SC2336, so CI is the enforcement surface for those two checks until
+# the flake's nixpkgs carries 0.12.0 — set SHELLCHECK_BIN to a v0.12.0 binary
+# to lint with the CI version locally.
 #
 # Env: SHELLCHECK_SCRIPTS_DIR  override the linted tree (fixture self-test).
 # Exit: 0 clean · 1 findings · 2 shellcheck unavailable.

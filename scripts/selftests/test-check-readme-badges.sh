@@ -20,7 +20,7 @@ check() {
     failures=$((failures + 1))
     return
   fi
-  if [ -n "$pattern" ] && ! printf '%s\n' "$out" | grep -q "$pattern"; then
+  if [ -n "$pattern" ] && ! grep -q "$pattern" <<<"$out"; then
     echo "FAIL $name: output missing '$pattern'"
     printf '%s\n' "$out" | head -5
     failures=$((failures + 1))
@@ -52,7 +52,7 @@ rc=$?
 if [ "$rc" -eq 0 ] &&
   grep -q 'tag/LarsArtmann/cqrs-htmx.json?filter' "$CAPTURE" &&
   grep -q 'Go-1.27+-00ADD8.json' "$CAPTURE" &&
-  printf '%s\n' "$out" | grep -q '2 badge(s) resolved'; then
+  grep -q '2 badge(s) resolved' <<<"$out"; then
   echo "ok   happy: both URLs normalized to .json and resolved"
 else
   echo "FAIL happy: rc=$rc"

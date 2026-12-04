@@ -46,19 +46,19 @@ make_tree "$R"
 printf 'Use `cqrshtmx.RealThing` for stuff.\n' >"$R/.agents/skills/x/SKILL.md"
 out=$(SKILL_CLAIMS_ROOT="$R" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "1 documented symbol"; then ok "1-exists"; else bad "1-exists" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "1 documented symbol" <<<"$out"; then ok "1-exists"; else bad "1-exists" "rc=$rc $out"; fi
 
 # 2. removed symbol
 printf 'Use `cqrshtmx.GoneThing` for stuff.\n' >"$R/.agents/skills/x/SKILL.md"
 out=$(SKILL_CLAIMS_ROOT="$R" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "cqrshtmx.GoneThing"; then ok "2-drift-fails"; else bad "2-drift-fails" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "cqrshtmx.GoneThing" <<<"$out"; then ok "2-drift-fails"; else bad "2-drift-fails" "rc=$rc $out"; fi
 
 # 3. root-alias leakage: SubOnly exists ONLY in usermgmt
 printf 'Use `cqrshtmx.SubOnly` for stuff.\n' >"$R/.agents/skills/x/SKILL.md"
 out=$(SKILL_CLAIMS_ROOT="$R" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "root package"; then ok "3-no-root-leakage"; else bad "3-no-root-leakage" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "root package" <<<"$out"; then ok "3-no-root-leakage"; else bad "3-no-root-leakage" "rc=$rc $out"; fi
 
 # 4. per-doc allowlist: the built-in auditlog/README.md entries suppress the
 # local-variable (`setup.Opts`) / upstream-package (`auditlog.Config`) names
@@ -84,14 +84,14 @@ printf 'Use `errorfamily.NewRejection` and `htmx.RealThing`.\n' >"$R/README.md"
 mkdir -p "$R/htmx" && printf 'package htmx\n\nfunc RealThing() {}\n' >"$R/htmx/h.go"
 out=$(SKILL_CLAIMS_EXT_DIRS="$EXT" SKILL_CLAIMS_ROOT="$R" bash "$TOOL" "$R/README.md" 2>&1)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "1 upstream symbol(s) resolve"; then ok "6-upstream-resolves"; else bad "6-upstream-resolves" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "1 upstream symbol(s) resolve" <<<"$out"; then ok "6-upstream-resolves"; else bad "6-upstream-resolves" "rc=$rc $out"; fi
 printf 'The event family: `event.NewRejection` builds one.\n' >"$R/README.md"
 out=$(SKILL_CLAIMS_EXT_DIRS="$EXT" SKILL_CLAIMS_ROOT="$R" bash "$TOOL" "$R/README.md" 2>&1)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "advisory): $R/README.md names event.NewRejection"; then ok "7-upstream-advisory"; else bad "7-upstream-advisory" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "advisory): $R/README.md names event.NewRejection" <<<"$out"; then ok "7-upstream-advisory"; else bad "7-upstream-advisory" "rc=$rc $out"; fi
 out=$(SKILL_CLAIMS_STRICT=1 SKILL_CLAIMS_EXT_DIRS="$EXT" SKILL_CLAIMS_ROOT="$R" bash "$TOOL" "$R/README.md" 2>&1)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "names event.NewRejection"; then ok "8-upstream-strict"; else bad "8-upstream-strict" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "names event.NewRejection" <<<"$out"; then ok "8-upstream-strict"; else bad "8-upstream-strict" "rc=$rc $out"; fi
 
 echo "skill-claims self-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

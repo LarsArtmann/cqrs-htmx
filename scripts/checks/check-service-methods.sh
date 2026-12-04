@@ -23,12 +23,38 @@
 #        surface; the next crossing starts the v5 decomposition — further
 #        raises must amend docs/adr/0038-service-decomposition-proposed.md)
 #        SUBSERVICE_METHOD_LIMIT  ceiling per focused sub-service (default 30)
-# Exit:  0 = every type under its limit, 1 = any type at/over its limit
+#        SERVICE_METHODS_ADR  override the ADR whose newest ceiling row must
+#        carry the two limits (fixture self-test)
+# Exit:  0 = every type under its limit, 1 = any type at/over its limit or the
+#        ADR's newest ceiling row disagrees with the limits, 2 = the ADR is
+#        missing (the guard itself is broken; never green)
 
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LIMIT="${SERVICE_METHOD_LIMIT:-85}"
+SUBSERVICE_LIMIT="${SUBSERVICE_METHOD_LIMIT:-30}"
+
+# The limits live here and in ADR-0038's Ceiling history table; this assert
+# keeps either side from drifting silently.
+# "Newest ceiling row" = the last table row whose first column is a date (the
+# table appends one row per amendment).
+ADR="${SERVICE_METHODS_ADR:-$REPO_ROOT/docs/adr/0038-service-decomposition-proposed.md}"
+if [ ! -f "$ADR" ]; then
+  echo "✗ service-methods: ADR not found: $ADR" >&2
+  exit 2
+fi
+ROW="$(grep -E '^\|[[:space:]]*[0-9]{4}-[0-9]{2}-[0-9]{2}' "$ADR" | tail -n 1)"
+if [ -z "$ROW" ] ||
+  ! grep -qE "\b${LIMIT}\b" <<<"$ROW" ||
+  ! grep -qE "\b${SUBSERVICE_LIMIT}\b" <<<"$ROW"; then
+  found="$(sed -E 's/[0-9]{4}-[0-9]{2}-[0-9]{2}//g' <<<"$ROW" |
+    grep -oE '[0-9]+' | tr '\n' ' ')"
+  found="${found% }"
+  found="${found:-none}"
+  echo "✗ service-methods: the ADR's ceiling row says ${found} but the guard enforces SERVICE_METHOD_LIMIT=${LIMIT} SUBSERVICE_METHOD_LIMIT=${SUBSERVICE_LIMIT}: change both in the same commit" >&2
+  exit 1
+fi
 
 # Count all methods (exported + unexported) with a *Service receiver in usermgmt.
 # Excludes test files and generated _templ.go files.
@@ -52,7 +78,6 @@ fi
 remaining=$((LIMIT - count))
 echo "OK: ${count} methods, ${remaining} until the decomposition trigger."
 
-SUBSERVICE_LIMIT="${SUBSERVICE_METHOD_LIMIT:-30}"
 failed=0
 while read -r type; do
   [ -n "$type" ] || continue

@@ -117,13 +117,24 @@ func TestMemoryIdempotencyStore_SweepRemovesExpiredEntries(t *testing.T) {
 
 	ctx := context.Background()
 	_ = store.Record(ctx, "will-expire", 1*time.Millisecond)
-	time.Sleep(50 * time.Millisecond) // sweeper runs at 10ms intervals
 
-	// After sweep, Seen must report false — the entry was removed by the
-	// background goroutine, not just lazily on read.
-	seen, _ := store.Seen(ctx, "will-expire")
-	if seen {
-		t.Fatal("expected swept entry to not be seen")
+	// Poll until the expired entry reports unseen: the background sweeper
+	// removes expired entries at 10ms intervals (Seen's lazy deletion on
+	// read is the fallback observable — the public API cannot distinguish
+	// the two paths, so the condition is simply "no longer seen").
+	deadline := time.Now().Add(5 * time.Second)
+
+	for {
+		seen, _ := store.Seen(ctx, "will-expire")
+		if !seen {
+			break
+		}
+
+		if time.Now().After(deadline) {
+			t.Fatalf("expired idempotency entry %q still seen after 5s — sweeper did not remove it", "will-expire")
+		}
+
+		time.Sleep(10 * time.Millisecond)
 	}
 }
 

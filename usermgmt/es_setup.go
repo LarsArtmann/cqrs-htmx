@@ -145,7 +145,9 @@ type EventSourcedConfig struct {
 
 // EventSourcedSetup holds the wired infrastructure for the event-sourced user aggregate.
 // Store and Bus are interfaces so that wrapped stores (e.g. encrypted stores)
-// and middleware-applied buses are correctly exposed to callers.
+// and middleware-applied buses are correctly exposed to callers. It depends on
+// interfaces only and never mirrors the field layout of *Service (ADR-0038), a
+// rule pinned by TestSQLSetups_DoNotMirrorService.
 type EventSourcedSetup struct {
 	Store                event.Store
 	Bus                  event.Bus

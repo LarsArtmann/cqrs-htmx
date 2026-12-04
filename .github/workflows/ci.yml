@@ -1049,7 +1049,12 @@ jobs:
     # raw baseline is machine-pinned and CI runners are a different machine
     # population. Rationale + re-pin flow: docs/benchmarks/README.md.
     steps:
+      # check-readme-unreleased.sh resolves README claims against the newest
+      # root semver tag and exits 2 ("the scan verified nothing") when no tag
+      # exists in the checkout; the default shallow checkout fetches no tags.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-tags: true
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -1082,7 +1087,7 @@ jobs:
           # runners (no /mnt mount there) and shellcheck exited 3 on an empty
           # file list.
           mapfile -t files < <(cd scripts && find . -name '*.sh' | sort | sed 's|^\./|/mnt/scripts/|')
-          docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable "${files[@]}"
+          docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:v0.12.0 "${files[@]}"
 
       - name: Actionlint workflow
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color
@@ -1277,6 +1282,33 @@ jobs:
         run: bash scripts/selftests/test-check-readme-quickstart.sh
         env:
           GOEXPERIMENT: jsonv2
+
+      # A README bullet naming a symbol go get cannot deliver until the next root
+      # tag is a lie; such a bullet must say "unreleased".
+      - name: README unreleased-symbol gate
+        run: bash scripts/checks/check-readme-unreleased.sh
+
+      - name: README unreleased-symbol gate self-test
+        run: bash scripts/selftests/test-check-readme-unreleased.sh
+
+      # A FEATURES row that names a symbol nobody can import sells a contract
+      # the code does not keep.
+      - name: FEATURES.md root-symbol claims gate
+        run: bash scripts/checks/check-features-claims.sh
+
+      - name: FEATURES.md root-symbol claims gate self-test
+        run: bash scripts/selftests/test-check-features-claims.sh
+
+      # Dependency-footprint table renderer: the gate itself needs
+      # `GOWORK=off go list -m all` over 32 modules and stays out of the
+      # composite; only its fixture self-test runs here.
+      - name: Dependency footprint self-test
+        run: bash scripts/selftests/test-dep-footprint.sh
+
+      # Gotcha 73 mechanized: one-patch landing (new files + staged renames),
+      # rejected-patch byte-identity, resync onto a moved shared HEAD.
+      - name: Landing helpers self-test
+        run: bash scripts/selftests/test-landing-helpers.sh
 
   security:
     runs-on: ubuntu-latest

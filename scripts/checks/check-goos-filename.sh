@@ -76,7 +76,7 @@ while IFS= read -r file; do
   # The //go:build line is only read by Go when it precedes the package
   # clause, so the scan stops at that clause.
   build_line="$(awk '/^package /{exit} /^\/\/go:build /{print; exit}' "$ROOT/$file")"
-  if ! printf '%s\n' "$build_line" | grep -Eq "(^|[ !(&|])${token}([ !)&|]|$)"; then
+  if ! grep -Eq "(^|[ !(&|])${token}([ !)&|]|$)" <<<"$build_line"; then
     violations+=("$file: the name implies $token, but no //go:build line above the package clause names it")
   fi
 done < <(git -C "$ROOT" ls-files -- '*.go')

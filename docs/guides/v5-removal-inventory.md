@@ -12,7 +12,8 @@ removal, already executed), and the CHANGELOG's `### Deprecated` sections.
 ### 1. Root httputil/SSE re-exports — DONE as migration target, remove in v5
 
 Files: `csrf_reexport.go`, `ratelimit_reexport.go`, `server_timing_reexport.go`
-(39 symbols), `security.go` (deprecated alias + delegating wrapper over
+(CORRECTED 2026-12-04: 36 `// Deprecated:` markers, 33 alias declarations per
+`scripts/checks/reexport-baseline.tsv` — was "39 symbols"), `security.go` (deprecated alias + delegating wrapper over
 `httputil.SecurityHeadersConfig`), `sse_event.go`, `sse_store.go`,
 `event_store_sse.go` (go-sse re-export shims).
 
@@ -67,7 +68,7 @@ Files: `sse_broadcaster.go` (`Broadcaster.Raw`, `NewBroadcasterFromRaw`,
 - **Removal criterion:** delete symbols + their tests; guide
   [sse-and-datastar.md](sse-and-datastar.md) already documents only Hub APIs.
 
-### 3. usermgmt → identity-model re-export layer (~161 symbols, 22 files)
+### 3. usermgmt → identity-model re-export layer (~169 `// Deprecated:` markers, 23 files — corrected 2026-12-04, was ~161 symbols / 22 files)
 
 Files: every `es_*.go` event/command/state file plus `authz_types.go`,
 `auth_interfaces.go`, `credential.go`, `crypto.go`, `email.go`, `errors.go`,
@@ -223,6 +224,45 @@ caveats for the next re-run:
   `event.ErrAggregateNotFound`→`event.ErrStreamNotFound`).
 - `metaengine.OnTyped` — migrated to `OnRecordTyped` 2026-08-14
   (systemadapter).
+
+### 7. Added since the last inventory pass (2026-11/12)
+
+Four surfaces landed after the 2026-08-30 sweep; v5 carries a disposition
+for each. KEEP unless an ADR/ROADMAP row quoted below says otherwise.
+
+- **Client tracking (root)** — `TrackHandler` (`tracking.go:195`),
+  `TrackerScriptHandler`, `TrackerScriptTag`, `TrackingVersion`
+  (`tracking_embed.go:27`/`:36`/`:46`) and the embedded
+  `tracking/tracker.js` (`//go:embed`, `tracking_embed.go:14`). No
+  ROADMAP/ADR row names them. **Disposition: KEEP in v5 (no removal
+  planned).**
+
+- **The props seam (ADR-0068)** — root `QuerySet`/`Loader`/`Load`/
+  `LoadQuery` (`query_set.go`), `Views`/`View`/`Region`/`Page`/`OOB`/
+  `LoadScopeFor` (`views.go`), `RenderTemplResult` (`options_render.go`),
+  `OnLoad`/`OnLoadError` (`query_set.go`). **Disposition: KEEP in v5 (no
+  removal planned)** — but the home package is v5-revisit material,
+  quoted from `ROADMAP.md:182` (ADR-0068 amendment 3): "The v5 breaking
+  window is the revisit trigger: move the family to one package with its
+  config seam in one cut, retire `RenderPartialOrFull` in favour of
+  `Views`" — a package MOVE with a codemod rule, not a removal. `sync/`,
+  `openapi/` and the seam stay in the root package because they need
+  `App` internals (`AGENTS.md:60`: "v5 material behind an ADR").
+
+- **Frontend sync pull/push (ADR-0056)** — mount
+  `setup.Config.SyncPullPath` + `Config.SyncPullFilter`
+  (`setup/config.go:310`/`:312`); root `SyncPullHandler`
+  (`sync_pull.go:186`) and `App.SyncPushHandler` (`sync_push.go:170`).
+  The only ROADMAP ask is additive (an opt-in backend-ID default knob,
+  `ROADMAP.md:150`). **Disposition: KEEP in v5 (no removal planned).**
+
+- **`transport/`** — the canonical SSE domain-event surface
+  (`transport/event_sse.go`, `transport/journalsse.go`,
+  `transport/serve.go`; the `/sse` envelope `DomainEventToSSE` +
+  `EventPayload`, golden-pinned per `ROADMAP.md:50`). WebSocket
+  transport was already removed in v4.7.0 (ADR-0046, class 6); SSE-only
+  is the end state (`ROADMAP.md:17`). **Disposition: KEEP in v5 (no
+  removal planned).**
 
 ## Sweep protocol for the v5 cut
 

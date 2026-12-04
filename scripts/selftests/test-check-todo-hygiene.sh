@@ -42,7 +42,7 @@ check_case() {
     fail=$((fail + 1))
     return
   fi
-  if [ -n "$want_text" ] && ! printf '%s' "$out" | grep -q "$want_text"; then
+  if [ -n "$want_text" ] && ! grep -q "$want_text" <<<"$out"; then
     echo "  FAIL $name: output lacks '$want_text'" >&2
     printf '%s\n' "$out" | sed 's/^/      /' >&2
     fail=$((fail + 1))
@@ -165,7 +165,7 @@ check_case 9-empty "$WORK/empty" 0 "todo-hygiene: clean"
 
 # 10. verbose sections
 out=$(run_gate "$WORK/clean" --verbose)
-if printf '%s' "$out" | grep -q "SECTION P1" && printf '%s' "$out" | grep -q "rows=2 dead=0"; then
+if grep -q "SECTION P1" <<<"$out" && grep -q "rows=2 dead=0" <<<"$out"; then
   echo "  ok 10-verbose-sections"
   pass=$((pass + 1))
 else

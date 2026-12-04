@@ -27,7 +27,7 @@ expect() {
   shift 3
   out="$("$@" 2>&1)"
   rc=$?
-  if [ "$rc" -eq "$want_rc" ] && echo "$out" | grep -q "$want_grep"; then
+  if [ "$rc" -eq "$want_rc" ] && grep -q "$want_grep" <<<"$out"; then
     echo "  ok: $desc"
     PASS=$((PASS + 1))
   else

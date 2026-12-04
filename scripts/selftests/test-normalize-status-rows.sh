@@ -102,7 +102,7 @@ fi
 
 # --- Case 4: idempotent ---------------------------------------------------
 out=$(python3 "$NORMALIZER" "$fixture" 2>&1)
-if printf '%s' "$out" | grep -q "nothing to fix"; then
+if grep -q "nothing to fix" <<<"$out"; then
   echo "  ok 4: idempotent (second run finds nothing to fix)"
   pass=$((pass + 1))
 else
@@ -117,7 +117,7 @@ write_fixture "$dry"
 before=$(cat "$dry")
 out=$(python3 "$NORMALIZER" --dry-run "$dry" 2>&1)
 after=$(cat "$dry")
-if [ "$before" = "$after" ] && printf '%s' "$out" | grep -q "dry-run"; then
+if [ "$before" = "$after" ] && grep -q "dry-run" <<<"$out"; then
   echo "  ok 5: --dry-run leaves the file byte-identical"
   pass=$((pass + 1))
 else

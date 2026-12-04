@@ -1,7 +1,7 @@
 version: "2"
 run:
   timeout: 5m
-  go: 1.27.2
+  go: "1.27"
   build-tags:
     - goexperiment.arenas
     - goexperiment.goroutineleakprofile
@@ -116,14 +116,6 @@ linters:
   exclusions:
     generated: lax
     rules:
-      - path: errors\.go$
-        text: is a global variable
-        linters:
-          - gochecknoglobals
-      - path: constants\.go$
-        text: is a global variable
-        linters:
-          - gochecknoglobals
       # aliases.go is the module's deliberate, baseline-frozen re-export of the
       # go-legalparty vocabulary (scripts/checks/reexport-baseline.tsv lists it
       # as exempt:domain-vocabulary): its Parse*/New* function values must stay
@@ -133,13 +125,6 @@ linters:
         text: is a global variable
         linters:
           - gochecknoglobals
-      - path: country\.go$
-        text: is a global variable
-        linters:
-          - gochecknoglobals
-      - path: ids\.go$
-        linters:
-          - recvcheck
       - path: fold\.go$
         linters:
           - cyclop

@@ -17,7 +17,7 @@ require (
 	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1
 	github.com/larsartmann/cqrs-htmx/usermgmt/webauthn/v4 v4.13.0
 	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
-	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0
+	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/encryption/v4 v4.4.7
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3

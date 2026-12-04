@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"sync"
 	"sync/atomic"
-	"time"
 
 	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
 	"github.com/larsartmann/go-sse"
@@ -86,7 +85,12 @@ var _ = Describe("SSE Broadcaster and Integration", func() {
 				close(done)
 			}()
 
-			time.Sleep(50 * time.Millisecond)
+			// Wait until the handler has subscribed: the retry hint and the
+			// connected event are written unconditionally after Subscribe
+			// and before the pump blocks, so registration is the condition
+			// that both frames are in the recorder (reading rec.Body before
+			// <-done would race the handler goroutine).
+			Eventually(func() int { return b.SubscriberCount() }).Should(Equal(1))
 			cancel()
 			<-done
 

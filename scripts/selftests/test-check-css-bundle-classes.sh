@@ -65,7 +65,7 @@ F1="$(mktemp -d)"
 make_fixture "$F1" "$BASE_CSS"
 run_in_fixture "$F1"
 report "$RC" "F1 identical sets exit 0 (got $RC)"
-report "$(echo "$OUT" | grep -q '2 bundles class-set exact' && echo 0 || echo 1)" "F1 reports both bundles exact"
+report "$(grep -q '2 bundles class-set exact' <<<"$OUT" && echo 0 || echo 1)" "F1 reports both bundles exact"
 rm -rf "$F1"
 
 # --- F2: fresh build missing a class fails, naming it -------------------------
@@ -74,7 +74,7 @@ MISSING_CSS='.bg-gray-100{color:red}.text-sm\:bold{font-weight:700}'
 make_fixture "$F2" "$MISSING_CSS"
 run_in_fixture "$F2"
 report "$([ "$RC" -eq 1 ] && echo 0 || echo 1)" "F2 missing-class exits 1 (got $RC)"
-report "$(echo "$OUT" | grep -qF 'md\:flex' && echo 0 || echo 1)" "F2 output names the missing md:flex token"
+report "$(grep -qF 'md\:flex' <<<"$OUT" && echo 0 || echo 1)" "F2 output names the missing md:flex token"
 rm -rf "$F2"
 
 # --- F3: fresh build with an extra class fails, naming it ---------------------
@@ -83,7 +83,7 @@ EXTRA_CSS="$BASE_CSS.bg-red-500{background:red}"
 make_fixture "$F3" "$EXTRA_CSS"
 run_in_fixture "$F3"
 report "$([ "$RC" -eq 1 ] && echo 0 || echo 1)" "F3 extra-class exits 1 (got $RC)"
-report "$(echo "$OUT" | grep -q 'bg-red-500' && echo 0 || echo 1)" "F3 output names the extra bg-red-500 token"
+report "$(grep -q 'bg-red-500' <<<"$OUT" && echo 0 || echo 1)" "F3 output names the extra bg-red-500 token"
 rm -rf "$F3"
 
 # --- F4: missing .fresh file fails, naming the file ---------------------------
@@ -92,7 +92,7 @@ make_fixture "$F4" "$BASE_CSS"
 rm "$F4/dashboardui/assets/dashboard-tw.css.fresh"
 run_in_fixture "$F4"
 report "$([ "$RC" -eq 1 ] && echo 0 || echo 1)" "F4 missing .fresh exits 1 (got $RC)"
-report "$(echo "$OUT" | grep -q 'dashboard-tw.css.fresh' && echo 0 || echo 1)" "F4 names the missing fixture file"
+report "$(grep -q 'dashboard-tw.css.fresh' <<<"$OUT" && echo 0 || echo 1)" "F4 names the missing fixture file"
 rm -rf "$F4"
 
 # --- F5: formatting-only difference passes (the gate's purpose) ---------------

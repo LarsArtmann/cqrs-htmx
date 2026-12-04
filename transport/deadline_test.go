@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -19,6 +20,7 @@ import (
 type deadlineSpy struct {
 	*httptest.ResponseRecorder
 
+	mu      sync.Mutex
 	calls   int
 	cleared bool
 	last    time.Time
@@ -34,6 +36,9 @@ func newDeadlineSpy() *deadlineSpy {
 }
 
 func (s *deadlineSpy) SetWriteDeadline(t time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	s.calls++
 	s.last = t
 
@@ -42,6 +47,16 @@ func (s *deadlineSpy) SetWriteDeadline(t time.Time) error {
 	}
 
 	return nil
+}
+
+// writeDeadlineCleared reads cleared under the same lock the handler
+// goroutine's SetWriteDeadline takes, so the test can poll it while the
+// stream is still being set up.
+func (s *deadlineSpy) writeDeadlineCleared() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.cleared
 }
 
 // deadlineSpyWrapper hides the deadline interface behind an Unwrap hop, the
@@ -96,7 +111,9 @@ func TestServeDomainEvents_ClearsWriteDeadline(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	// The deadline is cleared by the handler goroutine during stream setup;
+	// poll for it instead of sleeping past the write.
+	waitUntilCondition(t, "write deadline cleared", spy.writeDeadlineCleared)
 	cancel()
 	<-done
 

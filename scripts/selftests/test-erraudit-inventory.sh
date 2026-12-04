@@ -20,7 +20,7 @@ check() { # check <name> <expected-rc> <actual-rc> <required-grep> <output>
     failures=$((failures + 1))
     return
   fi
-  if [ -n "$pattern" ] && ! printf '%s\n' "$out" | grep -q "$pattern"; then
+  if [ -n "$pattern" ] && ! grep -q "$pattern" <<<"$out"; then
     echo "FAIL $name: output missing '$pattern'"
     echo "$out" | head -5
     failures=$((failures + 1))
@@ -59,12 +59,12 @@ EOF
 
 out=$(ERRAUDIT_BIN="$TMP/fake-erraudit" bash "$INVENTORY" "$TMP/ws" 2>&1)
 check "healthy-sweep candidates+TOTAL" 0 $? 'candidates=2' "$out"
-printf '%s\n' "$out" | grep -q '  ./mod-a: 2' || {
+grep -q '  ./mod-a: 2' <<<"$out" || {
   echo "FAIL healthy-sweep: mod-a count wrong"
   echo "$out"
   failures=$((failures + 1))
 }
-printf '%s\n' "$out" | grep -q 'TOTAL=2' || {
+grep -q 'TOTAL=2' <<<"$out" || {
   echo "FAIL healthy-sweep: TOTAL wrong"
   echo "$out"
   failures=$((failures + 1))
@@ -122,8 +122,8 @@ rc=$?
 if [ "$rc" -eq 0 ] &&
   grep -q -- '--max' "$STRICT_ARGS_CAPTURE" &&
   grep -q -- '--disable generic_return' "$STRICT_ARGS_CAPTURE" &&
-  printf '%s\n' "$out" | grep -q 'mod-a: 1' &&
-  printf '%s\n' "$out" | grep -q 'TOTAL=2'; then
+  grep -q 'mod-a: 1' <<<"$out" &&
+  grep -q 'TOTAL=2' <<<"$out"; then
   echo "ok   strict: canonical flags used, findings counted, rc 2 = advisory green"
 else
   echo "FAIL strict: rc=$rc args=$(cat "$STRICT_ARGS_CAPTURE" 2>/dev/null)"

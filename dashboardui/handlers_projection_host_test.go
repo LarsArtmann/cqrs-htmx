@@ -82,7 +82,7 @@ func TestOverviewStats_WithProjectionHost(t *testing.T) {
 
 	defer func() { _ = host.Stop() }()
 
-	time.Sleep(200 * time.Millisecond)
+	eventually(t, 5*time.Second, func() bool { return workersStarted(host) })
 
 	d := MustNew(Config{Journal: stubJournal{}, ProjectionHost: host})
 
@@ -119,7 +119,7 @@ func TestOverviewStats_ProjectionHostHealthClassification(t *testing.T) {
 		t.Fatalf("Start: %v", err)
 	}
 
-	time.Sleep(200 * time.Millisecond)
+	eventually(t, 5*time.Second, func() bool { return workersStarted(host) })
 
 	_ = host.Stop()
 
@@ -155,7 +155,7 @@ func TestDLQIndexHandler_WithProjectionHost(t *testing.T) {
 
 	defer func() { _ = host.Stop() }()
 
-	time.Sleep(200 * time.Millisecond)
+	eventually(t, 5*time.Second, func() bool { return workersStarted(host) })
 
 	d := MustNew(Config{Journal: stubJournal{}, ProjectionHost: host})
 
@@ -189,7 +189,7 @@ func TestDLQIndexHandler_ShowsDeadLetterCounts(t *testing.T) {
 
 	defer func() { _ = host.Stop() }()
 
-	time.Sleep(200 * time.Millisecond)
+	eventually(t, 5*time.Second, func() bool { return workersStarted(host) })
 
 	entries := []projectionhost.DeadLetterEntry{
 		{ProjectionName: "test-projection", EventID: "evt-1", EventType: "test.event"},
@@ -233,7 +233,7 @@ func TestOverview_HealthStatCard(t *testing.T) {
 
 	defer func() { _ = host.Stop() }()
 
-	time.Sleep(200 * time.Millisecond)
+	eventually(t, 5*time.Second, func() bool { return workersStarted(host) })
 
 	d := MustNew(Config{Journal: stubJournal{}, ProjectionHost: host})
 
@@ -275,7 +275,7 @@ func TestProjectionDetailHandler_Renders(t *testing.T) {
 
 	defer func() { _ = host.Stop() }()
 
-	time.Sleep(200 * time.Millisecond)
+	eventually(t, 5*time.Second, func() bool { return workersStarted(host) })
 
 	d := MustNew(Config{Journal: stubJournal{}, ProjectionHost: host})
 
@@ -318,7 +318,7 @@ func TestProjectionDetailHandler_NotFound(t *testing.T) {
 
 	defer func() { _ = host.Stop() }()
 
-	time.Sleep(200 * time.Millisecond)
+	eventually(t, 5*time.Second, func() bool { return workersStarted(host) })
 
 	d := MustNew(Config{Journal: stubJournal{}, ProjectionHost: host})
 
@@ -331,4 +331,44 @@ func TestProjectionDetailHandler_NotFound(t *testing.T) {
 	if rr.Code != http.StatusNotFound {
 		t.Errorf("expected 404, got %d", rr.Code)
 	}
+}
+
+// eventually replaces the fixed startup sleeps with a condition poll: it
+// fails the test if the condition does not hold within the timeout (10ms
+// tick). Timeout is a few seconds so a wedged worker fails fast with a
+// marker instead of hanging the suite.
+//
+//nolint:unparam // timeout kept as a parameter for signature parity with the setup module's helper; call sites use 5s today
+func eventually(t *testing.T, timeout time.Duration, cond func() bool) {
+	t.Helper()
+
+	deadline := time.Now().Add(timeout)
+
+	for !cond() {
+		if time.Now().After(deadline) {
+			t.Fatal("condition never held within timeout")
+		}
+
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// workersStarted reports whether every registered worker has left idle —
+// Start's per-worker goroutines are up (a journal-only worker settles at
+// live while subscribed or stopped once fully drained; idle means the
+// goroutine has not started yet). This is the observable the old fixed
+// 200ms waits approximated.
+func workersStarted(host *projectionhost.Host) bool {
+	states := host.Status()
+	if len(states) == 0 {
+		return false
+	}
+
+	for _, s := range states {
+		if s.Status == projectionhost.WorkerIdle {
+			return false
+		}
+	}
+
+	return true
 }

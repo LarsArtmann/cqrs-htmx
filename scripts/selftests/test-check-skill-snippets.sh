@@ -46,7 +46,7 @@ make_skill "$R" 'package x
 func Hello() string { return "hi" }'
 out=$(SKILL_SNIPPETS_ROOT="$R" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "1 code fence"; then ok "1-compiles"; else bad "1-compiles" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "1 code fence" <<<"$out"; then ok "1-compiles"; else bad "1-compiles" "rc=$rc $out"; fi
 
 # 2. mangled fence
 R="$WORK/case2"
@@ -54,7 +54,7 @@ make_skill "$R" 'func Broken() {
 	fmt.Println("no closing brace"'
 out=$(SKILL_SNIPPETS_ROOT="$R" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "does not parse"; then ok "2-mangled-fails"; else bad "2-mangled-fails" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "does not parse" <<<"$out"; then ok "2-mangled-fails"; else bad "2-mangled-fails" "rc=$rc $out"; fi
 
 # 3. api-tour marker skips
 R="$WORK/case3"
@@ -63,7 +63,7 @@ b := cqrshtmx.NewBroadcaster()
 b.Subscribe()   // -> chan SSEEvent'
 out=$(SKILL_SNIPPETS_ROOT="$R" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "1 signature-reference fence"; then ok "3-api-tour-skipped"; else bad "3-api-tour-skipped" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "1 signature-reference fence" <<<"$out"; then ok "3-api-tour-skipped"; else bad "3-api-tour-skipped" "rc=$rc $out"; fi
 
 # 4. signature-reference fence (no code lines) skips
 R="$WORK/case4"
@@ -78,7 +78,7 @@ make_skill "$R" 'mux := http.NewServeMux()
 _ = mux'
 out=$(SKILL_SNIPPETS_ROOT="$R" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "1 code fence"; then ok "5-func-wrap"; else bad "5-func-wrap" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "1 code fence" <<<"$out"; then ok "5-func-wrap"; else bad "5-func-wrap" "rc=$rc $out"; fi
 
 echo "skill-snippets self-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

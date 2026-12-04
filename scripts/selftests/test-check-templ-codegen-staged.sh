@@ -69,7 +69,7 @@ echo "unrelated" >notes.txt
 git add notes.txt
 out=$(run_gate)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "no staged .templ/_templ.go changes — skip"; then
+if [ "$rc" -eq 0 ] && grep -q "no staged .templ/_templ.go changes — skip" <<<"$out"; then
   echo "  ok 1: non-templ staging is a fast skip"
   pass=$((pass + 1))
 else
@@ -83,9 +83,9 @@ git add adminui/x.templ
 out=$(run_gate)
 rc=$?
 if [ "$rc" -eq 1 ] &&
-  printf '%s' "$out" | grep -q "codegen drift in adminui" &&
-  printf '%s' "$out" | grep -q "adminui/x_templ.go" &&
-  printf '%s' "$out" | grep -q "nix run .#gen"; then
+  grep -q "codegen drift in adminui" <<<"$out" &&
+  grep -q "adminui/x_templ.go" <<<"$out" &&
+  grep -q "nix run .#gen" <<<"$out"; then
   echo "  ok 2: stale _templ.go next to a staged .templ edit fails with the fix hint"
   pass=$((pass + 1))
 else
@@ -97,7 +97,7 @@ fi
 git add adminui/x_templ.go
 out=$(run_gate)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "adminui — no drift"; then
+if [ "$rc" -eq 0 ] && grep -q "adminui — no drift" <<<"$out"; then
   echo "  ok 3: regenerated pair committed together passes"
   pass=$((pass + 1))
 else
@@ -111,7 +111,7 @@ printf 'hand edit\n' >>adminui/x_templ.go
 git add adminui/x_templ.go
 out=$(run_gate)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "codegen drift in adminui"; then
+if [ "$rc" -eq 1 ] && grep -q "codegen drift in adminui" <<<"$out"; then
   echo "  ok 4: hand-edited _templ.go is caught (regeneration is canonical)"
   pass=$((pass + 1))
 else

@@ -63,12 +63,12 @@ CSV
 out="$("$checker" --declarations "$declarations" --policies "$orphan" 2>&1)"
 assert_rc 1 $? "orphan row"
 
-if ! printf '%s' "$out" | grep -q 'command/DeleteEverything'; then
+if ! grep -q 'command/DeleteEverything' <<<"$out"; then
   echo "FAIL: orphan row not named: $out"
   failures=$((failures + 1))
 fi
 
-if ! printf '%s' "$out" | grep -q 'declared under command/: command/CreateItem'; then
+if ! grep -q 'declared under command/: command/CreateItem' <<<"$out"; then
   echo "FAIL: orphan row did not suggest its declared neighbours: $out"
   failures=$((failures + 1))
 fi
@@ -123,7 +123,7 @@ CSV
 out="$("$checker" --declarations "$declarations" --policies "$suppressed" 2>&1)"
 assert_rc 0 $? "suppressed orphan"
 
-if ! printf '%s' "$out" | grep -q 'suppressed: 1'; then
+if ! grep -q 'suppressed: 1' <<<"$out"; then
   echo "FAIL: suppression not counted: $out"
   failures=$((failures + 1))
 fi

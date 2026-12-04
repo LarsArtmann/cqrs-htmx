@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Housekeeping
+
+- **The package's exported API surface is pinned by a golden test (2026-12-04).** `TestExportedAPISurface` writes one sorted line per exported type, const, var, function and method (templ-generated files included) to `adminui/testdata/exported_api_surface.golden`; any consumer-visible addition or signature change now shows up as a reviewable diff (regenerate with `go test . -run TestExportedAPISurface -update`).
+
 ### Fixed
 
 - **The dashboard shows each tenant-fleet card once (2026-12-03).** The super-admin dashboard rendered "Tenants" and "Suspended tenants" twice since 2026-11-24 (a duplicated append) and read the tenant list twice for it. The stats now take one `AllTenants()` pass for the total, the suspended count and both cards. Pinned by `TestRender_DashboardTenantFleetCardsOnce` and `TestSuperAdminStats_TenantFleetValues`.
@@ -83,6 +87,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **`Config.PageSize`: the rows-per-page knob for every paginated list.** The 50 rows per page on the users, tenants, audit, and search lists was a hardcoded constant; a deployment wanting tighter or larger pages had no seam. `Config.PageSize` feeds every `pageBounds` call site (one config value shapes all lists) and is clamped into 10..`MaxListRows` at `New` — clamped, not rejected, because an out-of-range value is a tuning mistake, not an invalid panel; unset keeps the historical 50, so the default changes nothing. Pinned by `pagination_test.go` (clamp boundary cases — below-floor, negative, and above-ceiling values snap to the boundary — plus an end-to-end render test: an 11-user directory splits into two pages at PageSize 10 and stays one 11-row page at the default).
 
 - **The user detail page is honest about authentication state.** The panel rendered the Passkeys, TOTP, and External-accounts surfaces unconditionally, so a deployment without those providers showed dead cards — an empty state that implies an enrollment or link the user can never perform. The page now reads the Service's published capability probes (`HasWebAuthn`/`HasTOTP`/`HasOAuth2`, `ConfiguredOAuth2Providers`) into an `authMethods` snapshot and gates every sign-in surface on it: no WebAuthn provider, no Passkeys card (and no Credentials stat); no OAuth2 provider, no External-accounts card or stat; no TOTP provider, no "TOTP MFA" details row. Dead cards never render — not even as empty states. The same truth powers a first-class rescue signal the panel could not express before: a **"Cannot sign in" badge** (with the last-passkey confirm's blast-radius copy — "locked out of their account until a passkey is re-enrolled, a provider is linked, or TOTP is enabled") fires when a user holds no credential, no linked provider, and no TOTP, i.e. is locked out of their own account; it clears the moment any single channel exists. Pinned by `user_auth_state_test.go` (probe snapshot over bare vs provider-rich services, the cannot-sign-in truth table — credential-only / external-only / TOTP-only / none — at helper and render level, badge clears after a real `AddCredential`), the enriched `user_lifecycle_test.go` dead-card absence pins, and the flipped `oauth_views_test.go` external-card gate. Paper only: the supervised-enrollment rescue design (short-TTL one-time token satisfying owner-match without a session) is drafted for the owner in `docs/decisions/2026-11-24_adminui-supervised-enrollment-note.md`.
+
+- **Docs: the README configuration table documents all 20 `Config` fields (2026-12-04).** It adds `PageSize`, `ReadOnly`, `AuthorizerPosture`, `NonceFunc`, `Labels`, `Locale`, `Dir` and `CSPBuilder`; `check-adminui-surface` stays green.
 
 ## [v4.18.0] - 2026-11-21
 

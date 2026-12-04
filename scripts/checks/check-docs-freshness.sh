@@ -95,7 +95,7 @@ for f in "${LIVING_DOCS[@]}"; do
       found=1
     fi
     if [ "$found" -eq 0 ]; then
-      if grep -rlE "^[[:space:]]*replace[[:space:]]+$modpath([[:space:]]|v[0-9])" --include=go.mod . 2>/dev/null | grep -qv vendor; then
+      if [ -n "$(grep -rlE "^[[:space:]]*replace[[:space:]]+$modpath([[:space:]]|v[0-9])" --include=go.mod . 2>/dev/null | grep -v vendor | head -1)" ]; then
         found=1
       fi
     fi

@@ -209,6 +209,8 @@ func FoldUser(
 	// Sign-in factors beyond credentials: TOTP and linked external identities.
 	case EventTOTPEnabled:
 		next, err = applyTOTPEnabled(next, evt)
+	// Decided: no applyX decoder — the payload carries only the schema
+	// version, so the factor switches off undecoded; a fold test pins it.
 	case EventTOTPDisabled:
 		next.TOTPEnabled = false
 		next.TOTPSecret = nil
@@ -487,14 +489,15 @@ func applyCredentialRemoved(state UserState, evt event.Event) (UserState, error)
 
 // applyCredentialAdded records a WebAuthn authenticator with the sign counter
 // the event carried. Its later life belongs to applyCredentialUsed and
-// applyCredentialRemoved.
+// applyCredentialRemoved. The slice is cloned before the append
+// (withAppendedUnique's rule: no write-through to the caller's state).
 func applyCredentialAdded(state UserState, evt event.Event) (UserState, error) {
 	p, err := UnmarshalPayload[CredentialAddedPayload](evt)
 	if err != nil {
 		return state, err
 	}
 
-	state.Credentials = append(state.Credentials, NewCredentialFromPayload(p, evt.OccurredAt()))
+	state.Credentials = append(slices.Clone(state.Credentials), NewCredentialFromPayload(p, evt.OccurredAt()))
 
 	return state, nil
 }
@@ -615,14 +618,16 @@ func applyTOTPEnabled(state UserState, evt event.Event) (UserState, error) {
 }
 
 // applyExternalAccountLinked adds a linked third-party identity (provider +
-// subject). LinkedAt is the event's own timestamp, not a payload field.
+// subject). LinkedAt is the event's own timestamp, not a payload field. The
+// slice is cloned before the append (withAppendedUnique's rule: no
+// write-through to the caller's state).
 func applyExternalAccountLinked(state UserState, evt event.Event) (UserState, error) {
 	p, err := UnmarshalPayload[ExternalAccountLinkedPayload](evt)
 	if err != nil {
 		return state, err
 	}
 
-	state.ExternalAccounts = append(state.ExternalAccounts, ExternalAccount{
+	state.ExternalAccounts = append(slices.Clone(state.ExternalAccounts), ExternalAccount{
 		Provider:    p.Provider,
 		Subject:     p.Subject,
 		Email:       p.Email,

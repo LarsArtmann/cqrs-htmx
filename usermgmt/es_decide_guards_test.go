@@ -106,6 +106,30 @@ func TestDecideRegisterUser_WhitespaceEmailRejected(t *testing.T) {
 	}
 }
 
+// TestDecideLinkExternalAccount_BlankEmailAccepted pins the opposite contract
+// of the change-email and register guards: an external account's identity is
+// its (provider, subject) pair and the email is informational (the payload
+// serialises it with omitempty), so a provider that sends no email claim must
+// still link — a blank address is accepted, never refused.
+func TestDecideLinkExternalAccount_BlankEmailAccepted(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range blankEmailCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			decide := decideLinkExternalAccount(id.NewStreamID(), "google", "sub-"+tc.name, tc.email, "User")
+			events, err := decide(existingState(), 1)
+			if err != nil {
+				t.Fatalf("blank email must be accepted as informational, got error: %v", err)
+			}
+			if len(events) != 1 || events[0].Type() != eventExternalAccountLinked {
+				t.Fatalf("expected 1 ExternalAccountLinked event, got %d (%v)", len(events), events)
+			}
+		})
+	}
+}
+
 func TestDecideChangeDisplayName_Success(t *testing.T) {
 	decide := decideChangeDisplayName(id.NewStreamID(), "New Name")
 	events, err := decide(existingState(), 1)

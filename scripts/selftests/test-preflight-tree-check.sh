@@ -113,7 +113,7 @@ git -C "$M17REPO" -c user.email=t@t -c user.name=t commit -q --allow-empty -m "o
 # warn/silent CONTRACT, not on specific tree state.
 out=$(cd "$M17REPO" && PREFLIGHT_EXPECTED_BRANCH=zzz-no-such-branch PREFLIGHT_RECENCY_SECONDS=0 bash "$CHECKER" 2>&1)
 rc=$?
-if printf '%s\n' "$out" | grep -q "WARNING — on branch"; then
+if grep -q "WARNING — on branch" <<<"$out"; then
   echo "ok   m17: mismatched expected-branch warns"
 else
   echo "FAIL m17: branch-mismatch warning missing"
@@ -122,7 +122,7 @@ else
 fi
 CURRENT_BRANCH="$(git -C "$M17REPO" branch --show-current)"
 out=$(cd "$M17REPO" && PREFLIGHT_EXPECTED_BRANCH="$CURRENT_BRANCH" PREFLIGHT_RECENCY_SECONDS=0 bash "$CHECKER" 2>&1)
-if printf '%s\n' "$out" | grep -q "expected '"; then
+if grep -q "expected '" <<<"$out"; then
   echo "FAIL m17: matching branch must be silent about the branch"
   printf '%s\n' "$out" | head -4
   fail=$((fail + 1))
@@ -142,8 +142,8 @@ MPID=$!
 out=$(cd "$M17REPO" && PREFLIGHT_RECENCY_SECONDS=0 bash "$CHECKER" 2>&1)
 kill "$MPID" 2>/dev/null
 rm -rf "$MARKER_DIR" "$SLOG"
-if printf '%s\n' "$out" | grep -q "dependency-sweep log was written" &&
-  printf '%s\n' "$out" | grep -q "appears LIVE"; then
+if grep -q "dependency-sweep log was written" <<<"$out" &&
+  grep -q "appears LIVE" <<<"$out"; then
   echo "ok   m17: sibling-sweep warnings fire (fresh log + live PID)"
 else
   echo "FAIL m17: sibling-sweep warnings missing"

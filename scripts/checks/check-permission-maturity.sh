@@ -114,7 +114,7 @@ done <<<"$current"
 while IFS=$'\t' read -r service level; do
   [ -z "$service" ] && continue
   case "$service" in \#*) continue ;; esac
-  if ! printf '%s\n' "$current" | grep -qF "$service"$'\t'; then
+  if ! grep -qF "$service"$'\t' <<<"$current"; then
     echo "REGRESSION: $service vanished from $doc (baseline says $level)"
     regressions=$((regressions + 1))
   fi

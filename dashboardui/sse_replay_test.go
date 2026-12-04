@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -63,7 +64,7 @@ func TestDashboard_SSEReconnectReplay(t *testing.T) {
 	req = req.WithContext(ctx)
 	req.Header.Set("Last-Event-ID", events[0].ID().String())
 
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -72,7 +73,9 @@ func TestDashboard_SSEReconnectReplay(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(100 * time.Millisecond)
+	// The handler replays on its own goroutine: poll until the last replayed
+	// frame has flushed instead of sleeping past the write (5s deadline).
+	waitUntilBodyContains(t, rec, events[2].ID().String())
 	cancel()
 	<-done
 
@@ -125,7 +128,7 @@ func TestDashboard_SSEInitialBackfill(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/dashboard/events/stream", nil)
 	req = req.WithContext(ctx)
 
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -134,7 +137,9 @@ func TestDashboard_SSEInitialBackfill(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(100 * time.Millisecond)
+	// The handler backfills on its own goroutine: poll until the last
+	// backfilled frame has flushed instead of sleeping past the write.
+	waitUntilBodyContains(t, rec, evt2.ID().String())
 	cancel()
 	<-done
 
@@ -239,5 +244,57 @@ func TestDashboard_SSESubscribeAllFails(t *testing.T) {
 
 	if !strings.Contains(err.Error(), "subscribe") {
 		t.Errorf("error should mention subscribe, got: %v", err)
+	}
+}
+
+// streamRecorder wraps the recorder a handler goroutine streams into so the
+// test can poll the body while the stream is still open: bytes.Buffer is not
+// safe for concurrent use, so the wrapper is the synchronization point — one
+// mutex around every handler-side write and every test-side read.
+type streamRecorder struct {
+	*httptest.ResponseRecorder
+
+	mu sync.Mutex
+}
+
+func newStreamRecorder() *streamRecorder {
+	return &streamRecorder{ResponseRecorder: httptest.NewRecorder()}
+}
+
+func (w *streamRecorder) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.ResponseRecorder.Write(p)
+}
+
+// body reads the recorded stream under the write lock, so it may be called
+// while the handler goroutine is still writing frames.
+func (w *streamRecorder) body() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.Body.String()
+}
+
+// waitUntilBodyContains replaces the fixed flush sleeps: the SSE handler runs
+// on its own goroutine, so instead of sleeping past the replay flush, poll
+// (5s deadline, 10ms tick) until the wanted frame has reached the body.
+func waitUntilBodyContains(t *testing.T, w *streamRecorder, want string) {
+	t.Helper()
+
+	deadline := time.Now().Add(5 * time.Second)
+
+	for {
+		body := w.body()
+		if strings.Contains(body, want) {
+			return
+		}
+
+		if time.Now().After(deadline) {
+			t.Fatalf("body never contained %q; got: %s", want, body)
+		}
+
+		time.Sleep(10 * time.Millisecond)
 	}
 }

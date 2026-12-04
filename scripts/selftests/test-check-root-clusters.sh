@@ -58,7 +58,7 @@ r="$WORK/valid"
 mkfixture "$r"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'partition of the root package (2 files / 20 LOC'; then
+if [ "$rc" -eq 0 ] && grep -q 'partition of the root package (2 files / 20 LOC' <<<"$out"; then
   ok "a complete partition passes and reports the totals"
 else
   bad "valid partition" "rc=$rc out=$out"
@@ -71,7 +71,7 @@ yes 'package root' | head -n 5 >"$r/gamma.go"
 echo '2 25' >"$r/baseline"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'gamma.go'; then
+if [ "$rc" -eq 1 ] && grep -q 'gamma.go' <<<"$out"; then
   ok "an unmapped production file fails and is named"
 else
   bad "unmapped file" "rc=$rc out=$out"
@@ -83,7 +83,7 @@ mkfixture "$r"
 printf 'core\talpha.go\ncore\tbeta.go\ncore\tvanished.go\n' >"$r/manifest.tsv"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'vanished.go'; then
+if [ "$rc" -eq 1 ] && grep -q 'vanished.go' <<<"$out"; then
   ok "a manifest row for a vanished file fails"
 else
   bad "stale row" "rc=$rc out=$out"
@@ -95,7 +95,7 @@ mkfixture "$r"
 printf 'core\talpha.go\ncore\talpha.go\ncore\tbeta.go\n' >"$r/manifest.tsv"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'more than once'; then
+if [ "$rc" -eq 1 ] && grep -q 'more than once' <<<"$out"; then
   ok "a double-mapped file fails"
 else
   bad "duplicate row" "rc=$rc out=$out"
@@ -107,7 +107,7 @@ mkfixture "$r"
 printf 'core\ncore\talpha.go\ncore\tbeta.go\n' >"$r/manifest.tsv"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'malformed manifest row'; then
+if [ "$rc" -eq 1 ] && grep -q 'malformed manifest row' <<<"$out"; then
   ok "a one-column row fails as malformed"
 else
   bad "malformed row" "rc=$rc out=$out"
@@ -119,7 +119,7 @@ mkfixture "$r"
 echo '2 999' >"$r/baseline"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'disagree with'; then
+if [ "$rc" -eq 1 ] && grep -q 'disagree with' <<<"$out"; then
   ok "totals that disagree with the size baseline fail"
 else
   bad "totals disagree" "rc=$rc out=$out"
@@ -155,7 +155,7 @@ r="$WORK/emit"
 mkfixture "$r"
 out="$(run "$r" --emit)"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '| \*\*Total\*\* | \*\*2\*\* | \*\*20\*\* |'; then
+if [ "$rc" -eq 0 ] && grep -q '| \*\*Total\*\* | \*\*2\*\* | \*\*20\*\* |' <<<"$out"; then
   ok "--emit prints the markdown table with the reconciled total"
 else
   bad "emit" "rc=$rc out=$out"
@@ -174,7 +174,7 @@ mkfixture "$r"
 echo '2 20 99' >"$r/baseline"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 2 ] && printf '%s' "$out" | grep -q 'nothing else'; then
+if [ "$rc" -eq 2 ] && grep -q 'nothing else' <<<"$out"; then
   ok "a baseline with a trailing field exits 2"
 else
   bad "trailing field" "rc=$rc out=$out"
