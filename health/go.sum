@@ -86,8 +86,8 @@ github.com/larsartmann/go-etag/entitytag v0.6.2 h1:jZf2948bipd8N7fVehh9o2scq9+kA
 github.com/larsartmann/go-etag/entitytag v0.6.2/go.mod h1:e09zrSYF6RS8c0IzxZnI1HZQw15gIgwlyp3zerGv+bI=
 github.com/larsartmann/go-etag/server v0.6.2 h1:f0NsDy0Vy1/HRx0aoyj4j8aIdNueqJrhtg02EVyNlNI=
 github.com/larsartmann/go-etag/server v0.6.2/go.mod h1:8C4/ve9SY7Jmcgehy3iIWMYyVJuX0cLl0Aothgx70z0=
-github.com/larsartmann/go-health v0.10.0 h1:67Smot3Mc48pMLFx7V43xn55JjqdbiQCYVOjseKtP4Y=
-github.com/larsartmann/go-health v0.10.0/go.mod h1:oaTith1RwwDMaq0Qy2+ga3PoefmAfud1SsFqy8jeI08=
+github.com/larsartmann/go-health v0.11.0 h1:y8x8mg+aMejoFxzrEh4PfpbtcXAA1jfedH7Po/68HBA=
+github.com/larsartmann/go-health v0.11.0/go.mod h1:oaTith1RwwDMaq0Qy2+ga3PoefmAfud1SsFqy8jeI08=
 github.com/larsartmann/go-health-dashboard v0.13.3 h1:igZnuoLTTOw6NU0s0Xa7PWtpflQDKeXG90ogxYR+F/M=
 github.com/larsartmann/go-health-dashboard v0.13.3/go.mod h1:AiARf5vrY3ngYh53fV5koQ3EkfiMUtEZ5P6thSc/ED0=
 github.com/larsartmann/go-idempotency v0.6.0 h1:rtE05TWr1J3Joai2oZprTWZGal3WlAni1bYFBr3UciU=
