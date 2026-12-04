@@ -131,7 +131,7 @@ chmod +x "$work/git"
 run_tool "$MOD" v4.99.0 --execute
 report "$([ "$RC" -eq 1 ] && echo 0 || echo 1)" "WT4 push refusal exits 1 (got $RC)"
 report "$(
-  grep -q -- '--push' < <(awk '/---RUN---/{n++} n==4' "$LOG") | head -1
+  grep -q -- '--push' < <(awk '/---RUN---/{n++} n==4' "$LOG")
   [ "$(awk '/---RUN---/{n++} n==4' "$LOG" | grep -c -- 'verify-tag usermgmt/totp v4.99.0 --push')" = "0" ] && echo 0 || echo 1
 )" "WT4 tag leg NOT attempted after push refusal"
 
