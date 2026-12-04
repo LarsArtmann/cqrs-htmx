@@ -12,7 +12,7 @@
 | [architecture-understanding/](architecture-understanding/) | HTML deep-dives on module composability | [architecture-understanding/2026-08-09_05-36_module-integration-composability.html](architecture-understanding/2026-08-09_05-36_module-integration-composability.html) |
 | [benchmarks/](benchmarks/) | performance benchmark notes and results | [benchmarks/README.md](benchmarks/README.md) |
 | [brainstorming/](brainstorming/) | dated HTML research and ideation decks | [brainstorming/2026-06-21_actor-tenant-impersonation-redesign.html](brainstorming/2026-06-21_actor-tenant-impersonation-redesign.html) |
-| [decisions/](decisions/) | dated owner-decision notes for plan waves | [decisions/2026-11-24_adminui-supervised-enrollment-note.md](decisions/2026-11-24_adminui-supervised-enrollment-note.md) |
+| [decisions/](decisions/) | dated owner-decision notes for plan waves | [decisions/2026-12-04_streamid-wire-form-decision.md](decisions/2026-12-04_streamid-wire-form-decision.md) |
 | [design/](design/) | feature design documents | [design/durable-scheduling.md](design/durable-scheduling.md) |
 | [drafts/](drafts/) | unpolished drafts awaiting promotion or eviction | [drafts/2026-10-04-go-directive-patch-floor.md](drafts/2026-10-04-go-directive-patch-floor.md) |
 | [evaluations/](evaluations/) | library and option evaluations with verdicts | [evaluations/catchup-subscriber-evaluation.md](evaluations/catchup-subscriber-evaluation.md) |
@@ -22,7 +22,7 @@
 | [migrations/](migrations/) | storage and upgrade how-tos | [migrations/adding-mysql.md](migrations/adding-mysql.md) |
 | [modularization/](modularization/) | module-extraction proposals and execution plan | [modularization/EXECUTION_PLAN.md](modularization/EXECUTION_PLAN.md) |
 | [planning/](planning/) | historical plans and execution graphs | [planning/README.md](planning/README.md) |
-| [proposals/](proposals/) | owner-decision packets and release-notes drafts | [proposals/2026-11-27_query-set-to-templ-view-seam.md](proposals/2026-11-27_query-set-to-templ-view-seam.md) |
+| [proposals/](proposals/) | owner-decision packets and release-notes drafts | [proposals/2026-12-04_owner-decision-packet.md](proposals/2026-12-04_owner-decision-packet.md) |
 | [recipes/](recipes/) | end-to-end feature recipes | [recipes/offline-command-sync.md](recipes/offline-command-sync.md) |
 | [research/](research/) | deep-dive research reports | [research/README.md](research/README.md) |
 | [review/](review/) | fleet-library code reviews | [review/libs/cqrs-htmx.md](review/libs/cqrs-htmx.md) |
