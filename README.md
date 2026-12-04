@@ -386,7 +386,7 @@ Generated 2026-12-04 by `scripts/checks/dep-footprint.sh` — **never hand-edit 
 | .                            | 19     | 78      | 1.27     |
 | health                       | 6      | 103     | 1.27     |
 | huma                         | 6      | 120     | 1.27     |
-| identity-model               | 8      | n/a     | 1.27     |
+| identity-model               | 8      | 54      | 1.27     |
 | integration_test             | 37     | 336     | 1.27     |
 | legalparty-model             | 10     | 76      | 1.27     |
 | loginpage                    | 7      | 234     | 1.27     |
