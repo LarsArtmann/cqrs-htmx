@@ -1341,7 +1341,7 @@ jobs:
           GOEXPERIMENT: jsonv2
 
       - name: gosec
-        uses: securego/gosec@a7abd50b2947e53b26a7e200223e635ce36fac9b # master
+        uses: securego/gosec@d33c626dee2cdb3ecf02a6944cd2c48b98ac4abb # master
         with:
           args: "-no-fail -fmt sarif -out results.sarif ./..."
         env:
@@ -1359,7 +1359,7 @@ jobs:
           GONOSUMCHECK: "github.com/larsartmann/*"
 
       - name: Upload SARIF
-        uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         if: always()
         with:
           sarif_file: results.sarif
