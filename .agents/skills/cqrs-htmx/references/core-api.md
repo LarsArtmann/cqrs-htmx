@@ -354,7 +354,7 @@ htmx.ExtensionsHandler(names…)  // serve concatenated bundle of extensions
 htmx.ExtensionCDNScriptTag(name) // CDN <script> tag for one extension
 htmx.ExtensionVersion(name)     // "2.2.4" (sse), "0.8.0" (idiomorph), "1.0.0" (cqrs-query)
 htmx.ExtensionNames()           // ["cqrs-query", "idiomorph", "sse"]
-httputil.KeyExtractorFromRemoteAddr()   // default rate-limit key extractor
+httputil.KeyExtractorFromRemoteAddr()   // key = r.RemoteAddr: per TCP connection (port included), not per client; httputil.DefaultKeyedRateLimiterConfig uses httputil.KeyExtractorFromClientIP instead, and a nil KeyExtractor means one shared global bucket
 httputil.DefaultKeyedRateLimiterConfig() // keyed limiter defaults (the root RateLimiter* names left with the httputil move)
 httputil.SecurityHeaderSkip             // sentinel "-" to suppress a default security header
 httputil.RecommendedCSP / httputil.RecommendedHSTS // suggested header values (never auto-applied)
