@@ -187,18 +187,18 @@ a session without a decision.
 
 ## g) Questions I cannot answer myself
 
-1. **Commit policy.** Three coherent batches of this session are on `master` as
+1. **Commit policy.** Three coherent batches of this session are on `master` as **→ routed to the owner decision packet row C331 (the commit policy: private branch plus fast-forward as the norm)**
    `chore: auto-commit N changed file(s) (heuristic)`; the sibling session lands named
    commits by fast-forwarding a branch (`feat/client-tracking-root`, 09:12–09:21). I
    tried to settle it by reading: the harness forbids me to commit without the word
    "commit", and the 09-00 report's question 1 is unanswered. May a session commit named
    commits on a private branch and fast-forward `master`, the way the sibling does, or
    is "land one patch and let the daemon commit it" the rule?
-2. **audit-all.** After f3 drains the 205 live items, the count stays near 463 against a
+2. **audit-all.** After f3 drains the 205 live items, the count stays near 463 against a **→ routed to the owner decision packet row C130 (ROADMAP question 39; 696 against the pin of 263 on 2026-12-02)**
    pin of 263 — all archived-era. Policy forbids raising the pin without an owner tick.
    Do I re-pin to the measured number, or do you want drain sessions for archived-era
    items first? My default: re-pin, in the same change that lowers the live count.
-3. **Root `v4.20.0`.** Three finished pieces wait on it (TODO rows 167, 166, 165;
+3. **Root `v4.20.0`.** Three finished pieces wait on it (TODO rows 167, 166, 165; **→ routed to the owner decision packet row C101 (the release train; root tags still top out at v4.19.1 on 2026-12-04)**
    `feat/client-tracking-setup` is rebased onto `64ea7092`). Cut it now? And once it
    exists, who runs the row-167 sequence for that branch — the sibling session, or
    whoever picks up the row?
