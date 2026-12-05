@@ -55,7 +55,7 @@ Nothing destroyed, nothing lost. Three things are genuinely wrong or risky:
 **What the repo/tooling could do better**
 
 - The tidy gate exists twice in spirit: `check-go-mod-tidy.sh` (gate, wired into pre-push) and `tidy-sweep.sh` (fixer). The gate's failure text says "run 'go mod tidy' in the named module(s)", which in workspace mode makes the residue class WORSE (gotcha 27 a/d). It should name `bash scripts/tools/tidy-sweep.sh --fix`.
-- The residue was COMMITTED by heuristic daemon commits (`5957a6de`, `beb5c7d6` touch the affected `go.sum`s), which means whatever swept the dependency versions did not finish with a hermetic tidy before the daemon captured the tree. The commit-time hook has release-train advisory but no tidy gate; the class is only caught at push, hours later.
+- The residue was COMMITTED by heuristic daemon commits (`5957a6de`, `beb5c7d6` touch the affected `go.sum` files), which means whatever swept the dependency versions did not finish with a hermetic tidy before the daemon captured the tree. The commit-time hook has release-train advisory but no tidy gate; the class is only caught at push, hours later.
 - `tidy-sweep.sh --fix` on a shared tree rewrites 22 files at once while another session is mid-edit; that is the gotcha 47/73 shape from the other side. A `--check` in the pre-commit hook would move the catch to the moment of the cause.
 - `bump-dep.sh` is documented as green-gated and can leave edits uncommitted (gotcha 38 a); the daemon then lands them as heuristic commits with no tidy. If this drift came from a bump sweep, the tidy belongs inside the sweep, not after it. (Cause not attributed; the daemon commits hide the author.)
 
