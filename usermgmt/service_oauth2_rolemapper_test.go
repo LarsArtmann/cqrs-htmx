@@ -229,7 +229,10 @@ func countGlobalMembershipEvents(t *testing.T, ctx context.Context, svc *Service
 	if err != nil {
 		t.Fatalf("ReadAll: %v", err)
 	}
-	stream := identitymodel.DeriveMembershipID(ActorIDFromUser(userID), identitymodel.NewTenantID(identitymodel.WildcardDomain))
+	stream := identitymodel.DeriveMembershipID(
+		ActorIDFromUser(userID),
+		identitymodel.NewTenantID(identitymodel.WildcardDomain),
+	)
 	count := 0
 	for _, evt := range events {
 		if evt.StreamID().Get() == stream.Get() {

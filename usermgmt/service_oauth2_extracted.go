@@ -441,7 +441,9 @@ func (o *OAuth2Service) globalMembershipRoles(actorID ActorID) ([]Role, bool) {
 	if o.memberships == nil {
 		return nil, false
 	}
-	membership, ok := o.memberships.FindByAggregateID(identitymodel.DeriveMembershipID(actorID, NewTenantID(identitymodel.WildcardDomain)))
+	membership, ok := o.memberships.FindByAggregateID(
+		identitymodel.DeriveMembershipID(actorID, NewTenantID(identitymodel.WildcardDomain)),
+	)
 	if !ok {
 		return nil, false
 	}
