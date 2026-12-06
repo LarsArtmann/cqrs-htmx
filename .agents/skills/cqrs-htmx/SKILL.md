@@ -559,6 +559,53 @@ http.ListenAndServe(":8080", cqrshtmx.Chain(
 
 > **templ-components note:** `templ-components`'s `layout.Base` may generate CDN `<script>` tags for htmx. If you self-host via `HTMXScriptHandler`, override `PageProps.HTMXCDN` or remove the CDN tag -- don't load htmx twice.
 
+## A search page is a decoded request and a rendered region
+
+A search page repeats four steps by hand in most codebases: read `q` and the
+facets, match text in a loop, branch partial-or-page, glue the count and the
+pager on. The root module owns the first, third and fourth (ADR-0069); the
+matching belongs to go-cqrs-lite's `search/v4` index, never to a second
+`strings.Contains` loop next to it.
+
+```go
+// 1. In: one decoder for the URL (GET) ...
+req, err := cqrshtmx.DecodeSearch(r)
+// ... and one for the urlencoded body (the QUERY and POST twins).
+req, err = cqrshtmx.DecodeSearchBody(r)
+
+// 2. Search: the index does the matching. req.Query, req.Filters, req.Sort and
+//    req.Page go to it unchanged.
+result, err := usersIndex.Search(ctx, req)
+
+// 3. Out: one render option for both shapes.
+app.Query("SearchUsers", decoder,
+    cqrshtmx.RenderSearch(cqrshtmx.SearchViews[User]{
+        Results: usersResults,   // the region an htmx search swaps into its target
+        Page:    usersPage,      // the whole page for a direct visit or a restore
+        Count: usersCount, CountID: "users-count",   // optional, out of band
+        Pager: usersPager, PagerID: "users-pager",   // optional, out of band
+        Path:   "/admin/users",  // the pushed URL is this path plus the request
+    }),
+)
+```
+
+- **Reserved names are five:** `q`, `page`, `page_size`, `sort`, `dir`.
+  Everything else is a facet and reaches `req.Filters` untouched. `dir=desc`
+  selects the descending form of the sort key (`-name`), `dir=asc` the
+  ascending one.
+- **A bad text is a 400.** Too long or carrying control characters: a
+  Rejection in the library's error shape (`cqrshtmx.search.query`). An
+  unreadable body is `cqrshtmx.ErrSearchBody` (`cqrshtmx.search.body`).
+- **A fragment response** fires `HX-Trigger: search-results` with
+  `{"total": N, "via": "scan"}` and pushes `SearchURL(Path, req)`, so the
+  address bar, history and the shared link are the search the visitor sees.
+- **A full page** carries no fragment headers and no out-of-band views.
+- **GET and HEAD carry a strong ETag** and answer a matching `If-None-Match`
+  with 304, on both shapes. A QUERY response is not tagged.
+- **`PushURL` cannot be combined with a renderer** (its headers replace the
+  body); `RenderSearch` writes the push itself, so do not add `PushURL` next
+  to it.
+
 ## OpenAPI-first JSON APIs (Huma v2)
 
 Huma registers typed operations and owns decode, validation, status codes and

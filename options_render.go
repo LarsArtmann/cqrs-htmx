@@ -144,32 +144,39 @@ func ETagResults() HandlerOption {
 			return
 		}
 
-		config.render = func(w http.ResponseWriter, r *http.Request, result any) error {
-			buffered := &etagBufferedResponse{header: http.Header{}, body: bytes.Buffer{}}
-			if err := inner(buffered, r, result); err != nil {
-				return err
+		config.render = etagResponse(inner)
+	}
+}
+
+// etagResponse wraps one renderer with the conditional-request semantics
+// [ETagResults] documents. It is the single implementation; [RenderSearch]
+// shares it.
+func etagResponse(inner RenderFunc) RenderFunc {
+	return func(w http.ResponseWriter, r *http.Request, result any) error {
+		buffered := &etagBufferedResponse{header: http.Header{}, body: bytes.Buffer{}}
+		if err := inner(buffered, r, result); err != nil {
+			return err
+		}
+
+		tag := `"` + hx.HashTag(buffered.body.Bytes()) + `"`
+		for key, values := range buffered.header {
+			for _, value := range values {
+				w.Header().Add(key, value)
 			}
+		}
 
-			tag := `"` + hx.HashTag(buffered.body.Bytes()) + `"`
-			for key, values := range buffered.header {
-				for _, value := range values {
-					w.Header().Add(key, value)
-				}
-			}
+		w.Header().Set("ETag", tag)
 
-			w.Header().Set("ETag", tag)
-
-			if current, ok := etag.ParseETag(tag); ok &&
-				etag.MatchesIfNoneMatch(current, r.Header.Get("If-None-Match")) {
-				w.WriteHeader(http.StatusNotModified)
-
-				return nil
-			}
-
-			hx.WriteAll(w, buffered.body.Bytes())
+		if current, ok := etag.ParseETag(tag); ok &&
+			etag.MatchesIfNoneMatch(current, r.Header.Get("If-None-Match")) {
+			w.WriteHeader(http.StatusNotModified)
 
 			return nil
 		}
+
+		hx.WriteAll(w, buffered.body.Bytes())
+
+		return nil
 	}
 }
 

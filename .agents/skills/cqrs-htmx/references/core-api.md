@@ -127,6 +127,10 @@ cqrshtmx.RenderPartialOrFullFunc(partial, full)          // HTMX partial vs full
 cqrshtmx.RenderIf(check, match, noMatch)                 // custom predicate render selector
 cqrshtmx.Views[T](cqrshtmx.Page(fn), cqrshtmx.Region("#id", fn), cqrshtmx.OOB("id", fn)) // one props struct → page / region / OOB, selected from the request
 cqrshtmx.ETagResults()                                   // AFTER a renderer: strong FNV ETag over rendered bytes, 304 on If-None-Match
+cqrshtmx.DecodeSearch(r)                               // URL → search.Request: q, sort + dir, page; every other parameter is a facet
+cqrshtmx.DecodeSearchBody(r)                            // the QUERY/POST twin: the same parameters from a urlencoded body (64 KiB cap)
+cqrshtmx.EncodeSearch(req) / cqrshtmx.SearchURL(path, req) // a search.Request back into a URL query / a link
+cqrshtmx.RenderSearch(cqrshtmx.SearchViews[T]{...})     // results region + OOB count/pager for htmx, the page otherwise; fires search-results, pushes the URL, ETag on GET/HEAD
 cqrshtmx.Redirect(url)                                 // HTMX-aware (HX-Redirect for HTMX reqs)
 cqrshtmx.PushURL(url)                                  // HTMX address-bar update
 cqrshtmx.Trigger(event) / cqrshtmx.TriggerWithDetail(event, detail)  // HX-Trigger
