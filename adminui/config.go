@@ -150,6 +150,15 @@ type Config struct {
 	// For anything more than one link, prefer [Config.ExtraNav].
 	DashboardURL string
 
+	// Layout, when set, replaces the panel's built-in page shell (sidebar,
+	// header, theme toggle, stylesheet links) with a consumer-owned document:
+	// every full-page render calls it with the page metadata and the
+	// ready-rendered content, and its component becomes the response. This is
+	// the embed seam for applications that want the panels INSIDE their own
+	// app chrome; see [LayoutFunc] for the contract. When nil (the default),
+	// the panel renders its own complete standalone document.
+	Layout LayoutFunc
+
 	// Labels overrides display strings from the panel's label table by KEY —
 	// see labels.go for the full inventory (nav, chrome, confirm dialogs,
 	// empty states, page headers, table headers, primary actions). An

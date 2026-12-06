@@ -81,6 +81,26 @@ var _ = Describe("Partial Rendering", func() {
 			Expect(w.Body.String()).To(Equal("<full>Alice</full>"))
 		})
 
+		It("renders the full component for boosted navigations", func() {
+			app := newQueryAppWithResult(constantQueryHandler(aliceName))
+			r := httptest.NewRequest(http.MethodGet, "/users", strings.NewReader(`{}`))
+			r.Header.Set("Hx-Request", "true")
+			r.Header.Set("Hx-Boosted", "true")
+			w := serve(app.Query(
+				"GetUser",
+				decodeGetUserJSONQuery(),
+				cqrshtmx.RenderPartialOrFull(
+					func(result string) cqrshtmx.TemplComponent {
+						return &bddTemplComponent{html: "<partial>" + result + "</partial>"}
+					},
+					func(result string) cqrshtmx.TemplComponent {
+						return &bddTemplComponent{html: "<full>" + result + "</full>"}
+					},
+				),
+			), r)
+			Expect(w.Body.String()).To(Equal("<full>Alice</full>"))
+		})
+
 		It("returns an error for mismatched result type", func() {
 			app := newQueryAppWithResult(constantQueryHandler(42))
 			r := httptest.NewRequest(http.MethodGet, "/users", strings.NewReader(`{}`))
@@ -167,6 +187,32 @@ var _ = Describe("Partial Rendering", func() {
 			), r)
 			Expect(w.Body.String()).To(Equal("<html>Alice</html>"))
 		})
+
+		It("renders the full render function for boosted navigations", func() {
+			app := newQueryAppWithResult(constantQueryHandler(aliceName))
+			r := httptest.NewRequest(http.MethodGet, "/page", strings.NewReader(`{}`))
+			r.Header.Set("Hx-Request", "true")
+			r.Header.Set("Hx-Boosted", "true")
+			w := serve(app.Query(
+				"GetUser",
+				decodeGetUserJSONQuery(),
+				cqrshtmx.RenderPartialOrFullFunc(
+					func(w http.ResponseWriter, _ *http.Request, result any) error {
+						s, _ := result.(string)
+						_, err := w.Write([]byte("<p>" + s + "</p>"))
+
+						return err
+					},
+					func(w http.ResponseWriter, _ *http.Request, result any) error {
+						s, _ := result.(string)
+						_, err := w.Write([]byte("<html>" + s + "</html>"))
+
+						return err
+					},
+				),
+			), r)
+			Expect(w.Body.String()).To(Equal("<html>Alice</html>"))
+		})
 	})
 
 	Describe("RenderIf", func() {
@@ -231,6 +277,19 @@ var _ = Describe("Partial Rendering", func() {
 			r := httptest.NewRequest(http.MethodGet, "/items", nil)
 			r.Header.Set("Hx-Request", "true")
 			r.Header.Set("Hx-History-Restore-Request", "true")
+			err := cqrshtmx.RenderTemplComponent(w, r,
+				&bddTemplComponent{html: "<tr><td>partial</td></tr>"},
+				&bddTemplComponent{html: "<table><tr><td>full</td></tr></table>"},
+			)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(w.Body.String()).To(Equal("<table><tr><td>full</td></tr></table>"))
+		})
+
+		It("renders the full component for boosted navigations", func() {
+			w := httptest.NewRecorder()
+			r := httptest.NewRequest(http.MethodGet, "/items", nil)
+			r.Header.Set("Hx-Request", "true")
+			r.Header.Set("Hx-Boosted", "true")
 			err := cqrshtmx.RenderTemplComponent(w, r,
 				&bddTemplComponent{html: "<tr><td>partial</td></tr>"},
 				&bddTemplComponent{html: "<table><tr><td>full</td></tr></table>"},
