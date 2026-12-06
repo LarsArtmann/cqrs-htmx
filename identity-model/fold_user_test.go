@@ -348,12 +348,10 @@ func TestFoldUser_AppendsDoNotWriteThroughToPreviousState(t *testing.T) {
 
 		evt := userStreamEvent(t, EventCredentialAdded, CredentialAddedPayload{
 			SchemaVersion: v,
-			CredentialCore: CredentialCore{
-				ID:        []byte{0x33},
-				PublicKey: []byte{0xAA, 0xBB},
-				SignCount: 9,
-				Name:      "new",
-			},
+			ID:            []byte{0x33},
+			PublicKey:     []byte{0xAA, 0xBB},
+			SignCount:     9,
+			Name:          "new",
 		})
 
 		got, err := FoldUser(state, evt)
@@ -395,8 +393,8 @@ func TestFoldUser_AppendsDoNotWriteThroughToPreviousState(t *testing.T) {
 		oldLen := len(state.ExternalAccounts)
 
 		evt := userStreamEvent(t, EventExternalAccountLinked, ExternalAccountLinkedPayload{
-			SchemaVersion:       v,
-			ExternalAccountCore: ExternalAccountCore{Provider: "gitlab", Subject: "gitlab-1"},
+			SchemaVersion: v,
+			Provider:      "gitlab", Subject: "gitlab-1",
 		})
 
 		got, err := FoldUser(state, evt)

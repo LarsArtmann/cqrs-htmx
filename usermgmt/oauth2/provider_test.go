@@ -1292,11 +1292,11 @@ func TestProvider_FinishLogin_OIDC_CarriesAllClaims(t *testing.T) {
 
 func TestProvider_FinishLogin_PureOAuth2_CarriesAllClaims(t *testing.T) {
 	provCfg := newFakeOAuth2Server(t, map[string]any{
-		"id":       12345,
-		"login":   "octocat",
-		"groups":  []any{"admins"},
-		"plan":    "pro",
-		"nested":  map[string]any{"a": float64(1)},
+		"id":     12345,
+		"login":  "octocat",
+		"groups": []any{"admins"},
+		"plan":   "pro",
+		"nested": map[string]any{"a": float64(1)},
 	})
 
 	p, err := New(context.Background(), Config{
