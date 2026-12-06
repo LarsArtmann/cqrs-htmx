@@ -223,12 +223,12 @@ func Page(p PageData) templ.Component {
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</form><div id=\"lp-no-webauthn\" class=\"hidden mt-4 text-center\"><p>Your browser does not support passkeys.</p><p class=\"mt-1 text-sm text-gray-500 dark:text-gray-400\">Use a modern browser (Chrome, Firefox, Safari, or Edge) or try SSO if available.</p></div>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</form><div id=\"lp-no-webauthn\" class=\"hidden mt-4 text-center\"><p>Your browser does not support passkeys.</p><p class=\"mt-1 text-sm text-gray-500 dark:text-gray-400\">Use a modern browser (Chrome, Firefox, Safari, or Edge) or try SSO if available.</p></div><div id=\"lp-insecure-origin\" class=\"hidden mt-4\"><p class=\"font-medium text-gray-900 dark:text-gray-50\">Passkeys are switched off on this page.</p><p class=\"mt-1 text-sm text-gray-500 dark:text-gray-400\">Browsers allow passkeys only on a connection they trust: an https:// address or localhost. Your browser does not trust this page's address, <code id=\"lp-insecure-address\"></code>. The browser is fine; the address is the problem.</p><p id=\"lp-localhost-hint\" class=\"hidden mt-1 text-sm text-gray-500 dark:text-gray-400\">On the machine that runs the server, open <a id=\"lp-localhost-link\" href=\"http://localhost/\" class=\"font-medium text-blue-600 hover:underline dark:text-blue-400\"></a> instead. From another device, forward the port to that machine first (an SSH tunnel does this), then open the same address there.</p><p id=\"lp-https-hint\" class=\"hidden mt-1 text-sm text-gray-500 dark:text-gray-400\">Use an https:// address for this site; ask whoever runs it for one.</p></div>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					if p.ShowReg {
-						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<p class=\"mt-6 text-center text-sm text-gray-500 dark:text-gray-400\">Don&#39;t have an account? <a href=\"#\" id=\"lp-show-register\" class=\"font-medium text-blue-600 hover:underline dark:text-blue-400\">Create one</a></p>")
+						templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<p id=\"lp-register-prompt\" class=\"mt-6 text-center text-sm text-gray-500 dark:text-gray-400\">Don&#39;t have an account? <a href=\"#\" id=\"lp-show-register\" class=\"font-medium text-blue-600 hover:underline dark:text-blue-400\">Create one</a></p>")
 						if templ_7745c5c3_Err != nil {
 							return templ_7745c5c3_Err
 						}
@@ -481,7 +481,7 @@ func headExtras(p PageData) templ.Component {
 		var templ_7745c5c3_Var14 string
 		templ_7745c5c3_Var14, templ_7745c5c3_Err = templruntime.NewAttributeExpression(p.faviconURI()).ResolveURL(ctx)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `page.templ`, Line: 176, Col: 39}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `page.templ`, Line: 182, Col: 39}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var14)
 		if templ_7745c5c3_Err != nil {
