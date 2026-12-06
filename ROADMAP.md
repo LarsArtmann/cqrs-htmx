@@ -181,6 +181,10 @@ The split becomes worthwhile when:
 
 ADR-0068 amendment 3 keeps the whole render family in root for v4: `Views`, `View`, `Page`, `Region`, `OOB`, `OOBTempl` and `QuerySet` share `handlerConfig` with the older `RenderTempl` / `RenderPartialOrFull` / `RenderIf` / `OOBHTML`, so a split would make every consumer import two packages for one feature. The v5 breaking window is the revisit trigger: move the family to one package with its config seam in one cut, retire `RenderPartialOrFull` in favour of `Views`, and ship the rewrite as a codemod rule of the v5 auto-upgrade workstream (TODO_LIST, "v5 backwards auto-upgrade workstream", rules R1–R10). Only when the seam has a year of use (the 16-39 report §f46, recorded 2026-11-28; source: [`docs/status/2026-11-27_16-39_query-set-to-templ-props-seam-wave-executed_status.md`](docs/status/archived/2026-11-27_16-39_query-set-to-templ-props-seam-wave-executed_status.md)).
 
+### `htmx` package retirement: import go-htmx (v5)
+
+The package `htmx` is frozen. `github.com/larsartmann/go-htmx` (v0.1.0, released 2026-12-06) carries the same vocabulary in a module with no framework behind it, and `htmx/parity_test.go` pins the two against each other. In v5 this repository deletes `htmx/` and `htmx_reexport.go`, imports go-htmx, and ports the render family onto `htmx.Render` and `htmx.ErrorHandler`.
+
 ### WebSocket Transport Removal (DONE — pending version tag)
 
 The entire WebSocket surface (`ws.go`, `ws_broadcaster.go`, `ws_dispatch.go`, `ws_encoder.go` + 5 test files + `extensions/ws.min.js`) was deleted and released in v4.7.0 (2026-08-07) without a `Deprecated:` phase — the WS code path was small enough, structurally isolated, and zero consumers were using it in production (ADR 0046). The library is now SSE-only. ADR-0004 and ADR-0010 are superseded. Migration recipe in `docs/migrations/v4-to-v5.md` (created) and `docs/adr/0046-drop-websocket-sse-only.md`. Note: the WS removal is technically a breaking change under SemVer (14 exported symbols deleted) but was released as a minor bump (v4.7.0, not v5.0.0) — see open question #1 above (resolved).

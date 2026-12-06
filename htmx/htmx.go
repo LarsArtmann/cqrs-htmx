@@ -1,3 +1,11 @@
+// Package htmx holds the HTMX request facts, the header and swap constants
+// and the handlers that serve the htmx runtime and its extensions.
+//
+// The package is frozen. Its content was ported, name for name, into the
+// module github.com/larsartmann/go-htmx, which now owns the vocabulary:
+// changes land there first, and parity_test.go pins the constants and the
+// request parsing of the two packages against each other. In v5 this
+// package is deleted and cqrs-htmx imports go-htmx instead.
 package htmx
 
 import (

@@ -76,6 +76,10 @@ github.com/larsartmann/go-etag/entitytag v0.6.2 h1:jZf2948bipd8N7fVehh9o2scq9+kA
 github.com/larsartmann/go-etag/entitytag v0.6.2/go.mod h1:e09zrSYF6RS8c0IzxZnI1HZQw15gIgwlyp3zerGv+bI=
 github.com/larsartmann/go-etag/server v0.6.2 h1:f0NsDy0Vy1/HRx0aoyj4j8aIdNueqJrhtg02EVyNlNI=
 github.com/larsartmann/go-etag/server v0.6.2/go.mod h1:8C4/ve9SY7Jmcgehy3iIWMYyVJuX0cLl0Aothgx70z0=
+github.com/larsartmann/go-htmx v0.1.0 h1:ZYwiphGU9vt75I07061/GGi2XyDHd2Cp7iXATE7UKuk=
+github.com/larsartmann/go-htmx v0.1.0/go.mod h1:buEBulo3gHuKoNzwmo2VYJhl47Pz/L9zNlCOfHxAUpA=
+github.com/larsartmann/go-htmx/static v0.1.0 h1:idTNAMwOGmvvql83oNc6p6/lee6jq/Tk7+x7cmn49a0=
+github.com/larsartmann/go-htmx/static v0.1.0/go.mod h1:751LWG4eNCAD+91K1bOglYj6y6a4cjH2bia60FPWSCI=
 github.com/larsartmann/go-idempotency v0.6.0 h1:rtE05TWr1J3Joai2oZprTWZGal3WlAni1bYFBr3UciU=
 github.com/larsartmann/go-idempotency v0.6.0/go.mod h1:NdfAPx6bvxolNgNeb+yjqBoqbazupNIl3eCLbUqJOh0=
 github.com/larsartmann/go-sse v0.7.0 h1:dLT0eBk5hrxfajew84MmFoWHnEZ1eZfokqzbaA9qxH0=
