@@ -11,9 +11,10 @@ import (
 	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 )
 
-// RenderTemplComponent renders the partial component for HTMX partial requests
-// and the full component for all other requests. It sets Content-Type to
-// text/html; charset=utf-8.
+// RenderTemplComponent renders the partial component for a targeted HTMX
+// request and the full component for everything else, a boosted navigation
+// and a history restore included (the decision is [htmx.LoadScopeFor]). It
+// sets Content-Type to text/html; charset=utf-8.
 //
 // This is the standalone helper for non-CQRS handlers — routes that don't go
 // through [App.Query] or [App.Command] but still need the partial-vs-full-page
@@ -29,7 +30,7 @@ func RenderTemplComponent(w http.ResponseWriter, r *http.Request, partial, full 
 	w.Header().Set("Content-Type", ContentTypeHTML)
 
 	c := full
-	if htmx.RenderPartial(r) {
+	if htmx.LoadScopeFor(r) == htmx.ScopeFragment {
 		c = partial
 	}
 

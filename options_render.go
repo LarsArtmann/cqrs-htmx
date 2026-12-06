@@ -229,21 +229,22 @@ func RenderIf(check func(*http.Request) bool, match, noMatch RenderFunc) Handler
 	}
 }
 
-// RenderPartialOrFullFunc selects between two render functions based on whether
-// the request is an HTMX partial request ([RenderPartial]). When the request
-// comes from HTMX (and is not a history restore), partial is used; otherwise
-// full is used.
+// RenderPartialOrFullFunc selects between two render functions by load scope
+// ([htmx.LoadScopeFor]): a targeted HTMX request uses partial; a boosted
+// navigation, a history restore and a plain browser request use full.
 //
 // This is the non-generic version for consumers who use html/template, raw
 // string building, or any non-templ rendering. For templ users, prefer
 // [RenderPartialOrFull].
 func RenderPartialOrFullFunc(partial, full RenderFunc) HandlerOption {
-	return RenderIf(htmx.RenderPartial, partial, full)
+	return RenderIf(wantsFragment, partial, full)
 }
 
-// RenderPartialOrFull renders a partial templ fragment for HTMX requests and a
-// full-page templ component for regular requests, eliminating the manual
-// if-[RenderPartial] branching that every HTMX handler otherwise needs.
+// RenderPartialOrFull renders a partial templ fragment for a targeted HTMX
+// request and a full-page templ component for everything else, a boosted
+// navigation and a history restore included (the decision is
+// [htmx.LoadScopeFor]). It removes the manual partial-vs-full branching that
+// every HTMX handler otherwise needs.
 //
 // Both mappers receive the same typed query result. The partial mapper should
 // return just the fragment that changed (e.g. a table body); the full mapper
@@ -268,11 +269,18 @@ func RenderPartialOrFull[T any](partial, full func(T) TemplComponent) HandlerOpt
 
 			w.Header().Set("Content-Type", ContentTypeHTML)
 
-			if htmx.RenderPartial(r) {
+			if wantsFragment(r) {
 				return partial(typed).Render(r.Context(), w)
 			}
 
 			return full(typed).Render(r.Context(), w)
 		}
 	}
+}
+
+// wantsFragment reports whether the request wants a fragment rather than a
+// full page. It is the one decision behind the partial-or-full render
+// helpers: a boosted navigation swaps the whole body and needs the page.
+func wantsFragment(r *http.Request) bool {
+	return htmx.LoadScopeFor(r) == htmx.ScopeFragment
 }
