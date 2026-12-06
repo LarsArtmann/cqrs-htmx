@@ -386,8 +386,8 @@ type (
 func searchResultForTest(total uint, names ...string) search.Result[searchPageRow] {
 	result := search.Result[searchPageRow]{
 		//nolint:modernize // keyed: the page is named beside the flags
-		PaginatedResult: query.PaginatedResult[searchPageHit]{TotalCount: total},
-		Via:             search.ViaScan,
+		TotalCount: total,
+		Via:        search.ViaScan,
 	}
 
 	for _, name := range names {
