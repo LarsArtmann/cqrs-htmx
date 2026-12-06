@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -478,20 +479,88 @@ func TestRenderPage_SetsContentType(t *testing.T) {
 	}
 }
 
-func TestPage_BrowserUnsupportedFallback(t *testing.T) {
-	data := PageData{
-		Title:    "Test",
-		Brand:    "Test",
-		Accent:   "#4f46e5",
-		WebAuthn: true,
+// TestPage_PasskeyUnavailableNotices pins the markup behind the two notices
+// the embedded JS reveals in place of the passkey forms. Both start hidden,
+// so the page shows no verdict before the browser-side probe has named a
+// cause, and the registration prompt carries its own hook so the JS hides
+// "Don't have an account?" together with its link.
+func TestPage_PasskeyUnavailableNotices(t *testing.T) {
+	body := renderWithWebAuthn(t, PageData{
+		Title:   "Test",
+		Brand:   "Test",
+		Accent:  "#4f46e5",
+		ShowReg: true,
+	})
+	for _, want := range []string{
+		// A trusted origin without the API: the browser is the problem.
+		`id="lp-no-webauthn" class="hidden`,
+		"Your browser does not support passkeys.",
+		// An untrusted origin: the address is the problem.
+		`id="lp-insecure-origin" class="hidden`,
+		"Passkeys are switched off on this page.",
+		`id="lp-insecure-address"`,
+		`id="lp-localhost-hint" class="hidden`,
+		`id="lp-localhost-link" href="http://localhost/"`,
+		`id="lp-https-hint" class="hidden`,
+		`id="lp-register-prompt"`,
+	} {
+		assertContains(t, body, want, "passkey-unavailable markup missing: "+want)
 	}
-	data.inlineJS = "/* test */"
-	data.configJSON = "{}"
-	w := httptest.NewRecorder()
-	_ = Page(data).Render(context.Background(), w)
-	body := w.Body.String()
-	assertContains(t, body, `id="lp-no-webauthn"`, "browser-unsupported fallback div missing")
-	assertContains(t, body, `id="lp-no-webauthn" class="hidden`, "fallback div should be hidden by default")
+}
+
+// TestPage_JSHooksRender pins the markup half of the script contract: every
+// selector assets/login.js resolves from a string literal exists on the
+// richest page. Every lookup in the script is nil-guarded, so a hook the
+// markup dropped fails silently, and the symptom is a form that cannot sign
+// anybody in left on screen.
+func TestPage_JSHooksRender(t *testing.T) {
+	body := renderWithWebAuthn(t, PageData{
+		Title:   "Test",
+		Brand:   "Test",
+		Accent:  "#4f46e5",
+		ShowReg: true,
+	})
+	hooks := jsHooks(loginJS)
+	for _, required := range []string{"lp-login-form", "lp-insecure-origin", "lp-register-prompt"} {
+		if !slices.Contains(hooks, required) {
+			t.Fatalf("login.js no longer resolves %q; update the hook contract", required)
+		}
+	}
+	for _, hook := range hooks {
+		if strings.HasPrefix(hook, ".") {
+			if !hasClassToken(body, hook[1:]) {
+				t.Errorf("login.js selects .%s, the page renders no element with that class", hook[1:])
+			}
+			continue
+		}
+		assertContains(t, body, `id="`+hook+`"`, "login.js looks up an element the page does not render: "+hook)
+	}
+}
+
+// jsHooks lists the DOM selectors the script resolves from a string literal:
+// getElementById("x") and reveal("x") yield "x", querySelector(All)(".x")
+// yields ".x".
+func jsHooks(script string) []string {
+	literals := regexp.MustCompile(`(?:getElementById|reveal|querySelector(?:All)?)\("([^"]+)"\)`)
+	var hooks []string
+	for _, match := range literals.FindAllStringSubmatch(script, -1) {
+		if !slices.Contains(hooks, match[1]) {
+			hooks = append(hooks, match[1])
+		}
+	}
+	return hooks
+}
+
+// hasClassToken reports whether a class attribute on the page lists token as
+// one of its space-separated classes.
+func hasClassToken(body, token string) bool {
+	attributes := regexp.MustCompile(`class="([^"]*)"`)
+	for _, attr := range attributes.FindAllStringSubmatch(body, -1) {
+		if slices.Contains(strings.Fields(attr[1]), token) {
+			return true
+		}
+	}
+	return false
 }
 
 func TestPage_CSSPathLinked(t *testing.T) {
