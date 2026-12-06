@@ -209,16 +209,13 @@
   function probePasskeys(win, loc) {
     if (typeof win.PublicKeyCredential !== "undefined") return PASSKEYS_AVAILABLE;
     if (win.isSecureContext === true) return PASSKEYS_UNSUPPORTED_BROWSER;
-    // Without an explicit verdict from the browser (engines older than the
-    // property, which predate WebAuthn too) the address decides: plain http
-    // on anything but a loopback host is never a trustworthy origin.
-    if (
-      win.isSecureContext === false ||
-      (win.isSecureContext !== true && loc.protocol === "http:" && !isLocalHostname(loc.hostname))
-    ) {
-      return PASSKEYS_INSECURE_ORIGIN;
-    }
-    return PASSKEYS_UNSUPPORTED_BROWSER;
+    if (win.isSecureContext === false) return PASSKEYS_INSECURE_ORIGIN;
+    // Without a verdict from the browser (engines older than the property,
+    // which predate WebAuthn too) the address decides: plain http on
+    // anything but a loopback host is never a trustworthy origin.
+    return loc.protocol === "http:" && !isLocalHostname(loc.hostname)
+      ? PASSKEYS_INSECURE_ORIGIN
+      : PASSKEYS_UNSUPPORTED_BROWSER;
   }
 
   // isLocalHostname reports the hosts every browser treats as trustworthy
