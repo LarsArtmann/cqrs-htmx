@@ -111,7 +111,6 @@ what stays dark — lives in `setup/README.md` § Capability floor. Bridge
 authors: read that table BEFORE adopting; it is the support floor, not a
 detail.
 
-<<<<<<< Updated upstream
 One opt-in rides the same floor: `SyncPullPath` mounts the ADR-0056
 frontend-sync pull over the bundle's shared journal (session-gated, the
 `SyncPullFilter` predicate is required), so a store that cannot replay
@@ -121,8 +120,6 @@ stays on your root `App`. Details: setup README §
 [Frontend sync pull](../../setup/README.md#frontend-sync-pull) and
 `docs/guides/frontend-sync.md`.
 
-=======
->>>>>>> Stashed changes
 ### 6. Deliberately not wired: what you hand-wire beside the bundle
 
 The bundle mounts the session-security layer, the observability surface and

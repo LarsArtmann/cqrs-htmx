@@ -316,9 +316,11 @@ func eventMetaItems(evt event.Event, meta event.Metadata, nonce string) []displa
 	// "command type (command id)" instead of the bare causation ID.
 	if meta.Causation != nil && meta.Causation.CommandType != "" {
 		detail := meta.Causation.CommandType + " (" + meta.Causation.CommandID.String() + ")"
+
 		for i, item := range items {
 			if item.Term == "Causation ID" {
 				items[i] = defItemCopy("Causation ID", monoSpan(esc(detail)), detail, nonce)
+
 				break
 			}
 		}

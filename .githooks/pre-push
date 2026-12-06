@@ -64,7 +64,7 @@ tidy_rc=0
 if [ -f "$ROOT/go.work" ]; then
   bash "$ROOT/scripts/checks/check-go-mod-tidy.sh" || tidy_rc=$?
   if [ "$tidy_rc" -ne 0 ]; then
-    echo "pre-push: go-mod-tidy gate FAILED (rc=$tidy_rc) — run 'go mod tidy' in the named module(s), commit, re-push." >&2
+    echo "pre-push: go-mod-tidy gate FAILED (rc=$tidy_rc): fix with 'bash scripts/tools/tidy-sweep.sh --fix' (hermetic per module, testdata excluded) and commit the result together, then push again." >&2
     exit "$tidy_rc"
   fi
 fi

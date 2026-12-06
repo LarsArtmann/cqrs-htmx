@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Full-page render golden `testdata/page.golden.html` (2026-12-04).** Pins the entire rendered login HTML exactly as mounted (layout shell, favicon, stylesheet, light-theme body class, passkey form, OAuth2 buttons, registration section, nonce-stamped scripts) so markup drift that could break the JS contract (the `lp-*` IDs), the CSP nonce attributes, or compiled Tailwind class coverage fails loudly with the first differing line; deterministic (constant nonce, fixed theme), regenerate with `go test . -run TestPage_FullRenderGolden -update`.
 
+## [v4.19.1] - 2026-11-24
+
+### Changed
+
+- **go.mod-only chore (2026-11-24 family re-tag wave, commit `619ddb57`): the `go` directive written in minor form and dependency pins aligned.** `go 1.27.3` → `go 1.27`; the two direct internal pins bump one patch each (`cqrs-htmx/v4` v4.19.0 → v4.19.1, `usermgmt/v4` v4.21.0 → v4.21.1) and the 12 indirect internal pins (`identity-model/v4` and 11 `go-cqrs-lite` submodule pins, each +0.1 patch: catalog v4.15.1, command v4.14.2, commandlifecycle v4.3.2, event v4.15.3, id v4.7.6, kv v4.4.1, otel v4.5.4, projectionhost v4.7.2, schema v4.7.2, stack v4.5.2, storage v4.11.2); templ and external pins untouched; no code change in this module.
+
 ## [v4.19.0] - 2026-11-21
 
 ## [v4.18.0] - 2026-11-11

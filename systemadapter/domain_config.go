@@ -2,7 +2,7 @@
 // go-cqrs-lite's system.New() composition root and metaengine projection planner.
 //
 // This module lets consumers use system.New() as their infrastructure backbone
-// while still getting all 20 identity-model commands and 21 event types wired
+// while still getting all 27 identity-model commands and 33 event types wired
 // automatically: DomainConfig supplies the domain, a Recommended* preset
 // supplies the infrastructure shape, and system.New composes them.
 //

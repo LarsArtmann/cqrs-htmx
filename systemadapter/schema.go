@@ -15,7 +15,7 @@ import (
 // envelope-level evolution a declaration to add ops to.
 const envelopeSchemaVersion = 1
 
-// EventSchemas declares all 30 identity-model event types for
+// EventSchemas declares all 33 identity-model event types for
 // [system.DomainConfig.Schema] at their current envelope schema versions,
 // with zero upcast ops — the declaration, not the wiring, is the point:
 // every read path through system.New now runs the compiled (currently

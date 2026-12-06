@@ -59,6 +59,16 @@ const GOTOOLCHAIN = /^\d+\.\d+\.\d+$/.test(goFloor) ? `go${goFloor}` : undefined
 // foreign session's live battery, or a stray the etiquette stop declined to
 // touch). CI is untouched: no script call there, and `reuseExistingServer`
 // is already false so every server starts fresh or fails on its URL.
+//
+// Runner process ONLY (2026-12-06): Playwright loads this config once in the
+// RUNNER and then AGAIN in every WORKER process, after the runner has
+// already started the battery's own webServers. In a worker the ports are
+// held by our own servers and the script's self-detection (its `pgrep -f
+// 'playwright test'` finds the battery itself) always fires, so exit 3 plus
+// occupied ports made the guard throw in every worker: the local chromium
+// battery failed every test on its own servers (`26 failed, 128 did not run`).
+// Playwright sets TEST_WORKER_INDEX in workers and leaves it unset in the
+// runner, so the guard runs in the runner only.
 const KILL_STRAYS = path.resolve(__dirname, "..", "scripts", "tools", "e2e-kill-strays.sh");
 const BATTERY_PORTS = [18923, 18930, 18931, 18932, 18933, 18940, 18941];
 
@@ -73,7 +83,7 @@ function occupiedBatteryPorts(): string[] | null {
   }
 }
 
-if (!process.env.CI) {
+if (!process.env.CI && process.env.TEST_WORKER_INDEX === undefined) {
   const ritual =
     'the e2e/README.md ritual ("Sanctioned runs and the stale-server trap"): bash scripts/tools/e2e-kill-strays.sh';
   try {

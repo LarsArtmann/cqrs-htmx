@@ -1,5 +1,9 @@
 # Status — Harvest of the 2026-11-28 Reports, Archive Round-23, and the Upstream-Aliases Gate
 
+> **ANNOTATED 2026-12-06** — ~~every open item in this report is resolved~~ **ARCHIVED 2026-12-06 (round-25 (2026-12-06)).**
+> The next session in the same arc is [`TODO_LIST.md`](../../../TODO_LIST.md), which carries the routed remainders of its 77 closed items (39 done, 2 verified, 28 routed, 3 moot): the TODO rows and owner decision packet rows the markers name.
+> Nothing here is a live work item: it is kept as the session's evidence.
+
 **Date:** 2026-11-30 12:54 CET · **Branch:** `master` · **HEAD:** `f5f8fd48`
 (`git rev-parse --short HEAD`, run at report time; tree clean; origin/master...master reads `0 14`)
 
@@ -157,7 +161,7 @@ session; `[P2]` = soon; `[P3]` = backlog. Items already rowed in TODO_LIST name 
 | ~~f5~~ | ~~`[P1]` Read CI for `37908550`, `042c8156`, `cc4b343d`~~ done at `4e035a2d` | ~~Three green runs, or the reds named~~ |
 | f6 | `[P1]` Composite `nix run .#check-modules` at a quiet HEAD **→ routed to TODO_LIST P2 "Standing gate receipts on a quiet HEAD: `nix run .#check-modules` as one composite, `.#coverage-gate` per module with the ambient Go, and `.#check-erraudit-strict`" row** | One receipt |
 | f7 | `[P1]` `.#coverage-gate` per module and `.#check-erraudit-strict` **→ routed to TODO_LIST P2 "Standing gate receipts on a quiet HEAD: `nix run .#check-modules` as one composite, `.#coverage-gate` per module with the ambient Go, and `.#check-erraudit-strict`" row** | Two receipts |
-| f8 | `[P1]` Exercise `nix run .#bump-dep -- --dry-run <dep> <version>` once to see the owning command beside a live PID | One output |
+| ~~f8~~ | ~~`[P1]` Exercise `nix run .#bump-dep -- --dry-run <dep> <version>` once to see the owning command beside a live PID~~ done — exercised 2026-12-05: `bump-dep.sh --dry-run` ran green on a clean tree and the LIVE warning fired twice on the wrapper shell of the caller itself, a false positive whose fix is item f25 of the 2026-12-05 14-25 status report; the receipt is row a10 of that report (763f726e), the output files themselves are gone (its d4) | ~~One output~~ |
 | ~~f9~~ | ~~`[P1]` Truth-pass `references/realtime.md` and `references/usermgmt.md` with hermetic `go doc`~~ done at `beb5c7d6` | ~~Every API claim read back from the published tree~~ |
 | ~~f10~~ | ~~`[P1]` Truth-pass the module READMEs the same way~~ done at `beb5c7d6`, `5957a6de`, `8dfbf7cf` | ~~Same~~ |
 | ~~f11~~ | ~~`[P1]` Re-verify the httputil rows of `references/core-api.md` against v1.9.1~~ done at `beb5c7d6` | ~~Rows trued or marked~~ |
@@ -174,7 +178,7 @@ session; `[P2]` = soon; `[P3]` = backlog. Items already rowed in TODO_LIST name 
 | ~~f22~~ | ~~`[P2]` `EventSourcedSetup` and the SQL setups: confirm no field-layout mirror of `Service`~~ done at `beb5c7d6` | ~~Checked, pinned if something does~~ |
 | ~~f23~~ | ~~`[P2]` Audit the 101 fixed sleeps in 36 test files for the heartbeat shape~~ done at `beb5c7d6` | ~~A list with a verdict per site~~ |
 | ~~f24~~ | ~~`[P2]` TODO rows 104 + 105: the CSP-knob guide section and the skill recipe~~ done at `beb5c7d6` | ~~Two doc rows retired~~ |
-| f25 | `[P2]` TODO rows 53, 54, 84: the fast e2e slice script, the sync flake posture, the stale-port guard **→ routed to TODO_LIST P2 "Fast pre-push chromium e2e slice for render-touching family bumps" row (old row 53, still open: its verify clause names a standalone green run, and the release playbook already names the script, 850d8989); the sync catch-up ceiling knob and the config-level stale-server refusal landed at beb5c7d6, and the check-e2e-ports promote-or-drop idea stays owner-gated in the 2026-11-08 e2e-battery harvest row** | The e2e tooling tail closed |
+| ~~f25~~ | ~~`[P2]` TODO rows 53, 54, 84: the fast e2e slice script, the sync flake posture, the stale-port guard~~ done — the TODO rows it names were retired after the work landed: the fast-slice row on 2026-12-05 (scripts/tools/e2e-fast-slice.sh exists since 850d8989 and the release playbook and the dependency-train runbook name it), the sync catch-up ceiling sub-row on 2026-12-04 and the stale-port guard item (the config-level stale-server refusal landed at beb5c7d6); the owner-gated check-e2e-ports promote-or-drop idea stays open in the 2026-11-08 e2e-battery harvest row | ~~The e2e tooling tail closed~~ |
 | f26 | `[P2]` TODO rows 143 + 149: `nolint-audit` CI wiring, the templ formatter-to-generator chain **→ routed to TODO_LIST P2 "`nolint-audit` CI wiring" row and the "Close the formatter→derived-artifact chain for templ" row** | Two tooling rows retired |
 | ~~f27~~ | ~~`[P2]` Decide the nested-module tag subjects (path, or display names in `verify-tag.sh`)~~ done at `beb5c7d6` | ~~The remainder row closed~~ |
 | f28 | `[P2]` A run-measured receipt for `statsPartial` (the props-seam adoption row) **→ routed to TODO_LIST P3 "Props-seam adoption across adminui: DEFERRED after the spike (2026-11-27, ADR-0068 / plan §8 KP3; text trued 2026-11-28)" row** | The row verifiable as written |

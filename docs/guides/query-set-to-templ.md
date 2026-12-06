@@ -153,16 +153,19 @@ instead).
 
 Measured with `GOEXPERIMENT=jsonv2 go test ./ -run '^$' -bench 'ViewRender|QuerySet' -benchmem`
 on 2026-11-27, with trivial components and loaders so the numbers are the
-seam alone. Allocations are exact; the nanoseconds were taken on a loaded
-machine (load average ≈35) and are indicative only — re-measure on an idle
-one before quoting them.
+seam alone. The allocation counts were re-measured on 2026-12-06 with
+`-benchtime=2s -count=5` and benchstat and are identical on both days; the
+nanoseconds in the new column are the median of those five samples. They
+come from loaded machines on both days (load average ≈35, then 15 to 32)
+and are indicative only until someone measures on an idle machine.
 
-| Path                                            | allocs/op | vs. the branch it replaces                                                 |
-| ----------------------------------------------- | --------- | -------------------------------------------------------------------------- |
-| `Views` page / region                           | 5 / 5     | identical to `RenderPartialOrFull` (5 / 5); selection adds ≈100–150 ns     |
-| `Views` region + one out-of-band view           | 13        | +8 for the envelope and its already-tagged detection buffer                |
-| `QuerySet` load, 1 loader                       | 8         | the scheduler's floor: a goroutine, a WaitGroup, a cancel cause, one apply |
-| `QuerySet` load, 5 + 2 page-only, page / region | 20 / 18   | a region render of the same set skips the two page-only loaders            |
+| Path                                            | allocs/op | ns/op (2026-12-06 median) | vs. the branch it replaces                                                                      |
+| ----------------------------------------------- | --------- | ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `Views` page / region                           | 5 / 5     | 168.9 / 243.8             | identical to `RenderPartialOrFull` (5 / 5); selection adds ≈80 ns (100 to 150 ns on 2026-11-27) |
+| `Views` region + one out-of-band view           | 13        | 415.5                     | +8 for the envelope and its already-tagged detection buffer                                     |
+| `QuerySet` load, 1 loader                       | 8         | 630.8                     | the scheduler's floor: a goroutine, a WaitGroup, a cancel cause, one apply                      |
+| `QuerySet` load, 5 + 2 page-only, page / region | 20 / 18   | 6125 / 2824               | a region render of the same set skips the two page-only loaders                                 |
+| `QuerySet` handler, page / region               | 25 / 31   | 4333 / 4933               | the full handler path: routing, the loader set and the render                                   |
 
 ## Migrating a handler
 

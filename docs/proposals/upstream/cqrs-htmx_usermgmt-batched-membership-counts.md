@@ -2,7 +2,7 @@
 
 Target: LarsArtmann/cqrs-htmx, module `usermgmt/v4` (tenants API surface;
 D2-gated per docs/planning/2026-11-14_08-45_SUPERB-adminui-tenant-user-
-management-next-wave-pareto-plan.md §7 D2 and TODO_LIST.md:110 (h)(2);
+management-next-wave-pareto-plan.md §7 D2 and TODO_LIST.md:109 (h)(2);
 filing owner-gated).
 
 ## Evidence

@@ -123,8 +123,14 @@ then pass `--force`.)
 
 The config now enforces this itself (T16 step 97): on a local run (`!CI`)
 `playwright.config.ts` runs the kill script once at config load, before any
-webServer starts or is reused — free ports make it a no-op; exit 3 (a live
-battery refuses) or an unclearable port fails the run loudly instead of
+webServer starts or is reused (free ports make it a no-op); the runner
+process runs it, never the workers, which load the config again after
+the runner has started the battery's own webServers; in a worker the
+ports are held by our own servers, so the guard would throw. Exit 3 (the
+live-battery refusal) is fatal only when a battery port is still
+occupied after the refusal (or the port probe itself fails); clear
+ports mean the run continues with a notice (the self-detected battery
+case); an unclearable port still fails the run loudly instead of
 silently reusing. To clear a stray by hand, find the holder per port with
 `ss -tlnpH 'sport = :18923'` (substitute the port) and `kill <pid>`, or
 re-run the script with `--force` once the other session's battery is done.

@@ -166,7 +166,7 @@ mux.HandleFunc("GET /events", func(w http.ResponseWriter, r *http.Request) {
 
 http.ListenAndServe(":8080", cqrshtmx.Chain(
     cqrshtmx.RecommendedSecurityMiddleware(),
-    httputil.KeyedRateLimiterMiddleware(httputil.DefaultKeyedRateLimiterConfig()), // per-key limiter; the old RateLimiterMiddleware left httputil in v1.1.0
+    httputil.KeyedRateLimiterMiddleware(httputil.DefaultKeyedRateLimiterConfig()), // per-key limiter; the root RateLimiterMiddleware/DefaultRateLimiterConfig are deprecated aliases of KeyedRateLimiterMiddleware/DefaultKeyedRateLimiterConfig until cqrs-htmx v5
     cqrshtmx.RequestLoggingSlog(logger),
 )(mux))
 ```

@@ -4,40 +4,37 @@
 > Rewrite this file when the focus changes; never append history to it (that is what
 > [CHANGELOG.md](CHANGELOG.md) and `docs/status/` are for).
 
-**As of:** 2026-12-02 04:00 CET (every number below was re-measured by command that day) · **Owner:** Lars · **Module count:** 31 (`go.work`)
+**As of:** 2026-12-06 11:42 CET (every number below was re-measured by command that day) · **Owner:** Lars · **Module count:** 31 (`go.work`)
 
 ## The active thread
 
-**Everything queues behind the next root tag — `v4.20.0` — and the tag is one owner action.** The last train is from 2026-11-24 (root v4.19.1, identity-model v4.18.1, usermgmt v4.21.1, adminui / dashboardui / setup v4.18.1, loginpage v4.19.1, systemadapter v4.14.1, health v4.15.1, datastar v4.13.1, huma v4.1.1; legalparty-model has no tag yet). Since then `master` carries unpublished work in seven modules' `[Unreleased]` sections: root 18 entries (the props seam `QuerySet`/`Views`/`OnLoad`, client tracking's `TrackHandler`, the setup sync-pull mount), adminui 31, dashboardui 4 (one BREAKING: the `/-/` route prefix is gone), identity-model 2, usermgmt 5 (the `BotService`/`TenantService` composition), systemadapter 1, datastar 2.
+**The owner lands the working tree on origin and turns master green.** The whole-backlog plan (2026-12-03 to 2026-12-06) sits uncommitted in this tree: 60 entries by `git status --short | wc -l` (2026-12-06). Nothing commits itself: the host's auto-commit service has deferred every commit of every Go repository since 2026-12-05 14:08:35 (first cqrs-htmx `build-gate` deferral in the `projects-management-automation.service` journal, read 2026-12-06; packet row C406 carries the measured cause). CI on master is red: run 47532303757 on `763f726e` fails seven jobs (`module-architecture`, `build`, `lint (dashboardui)`, `test`, `checks`, `lint (setup)`, `lint (usermgmt)`), for three causes: ten committed conflict markers in two docs (resolved in the working tree), the untagged OAuth2 role mapper (packet row C403), and three dashboardui lint findings (fixed in the working tree 2026-12-06).
 
-A sub-module test or example may only assert PUBLISHED root behavior (gotcha 30), so three pieces are red by construction until the tag exists, in this order:
+Order for the owner: commit and push the working tree; repair or restart the commit service unit (C406); run the tag train (C403 with C101). Done when `git status --short` is empty on master, the CI run on the new tip is green in every job, and the service journal shows a commit instead of a deferral. Closing report of the plan: [docs/status/2026-12-06_10-40_whole-backlog-plan-executed-ten-reports-annotated-and-archived-todo-harvest-landed-ci-reds-fixed-in-the-tree-and-the-landing-waits-for-the-owner_status.md](docs/status/2026-12-06_10-40_whole-backlog-plan-executed-ten-reports-annotated-and-archived-todo-harvest-landed-ci-reds-fixed-in-the-tree-and-the-landing-waits-for-the-owner_status.md).
 
-1. **Client tracking, setup stage** — finished on `feat/client-tracking-setup`, lands after root v4.20.0 (TODO row 167 carries the exact sequence).
-2. **`examples/basic` on the props seam and its three browser specs** (TODO row 166).
-3. **adminui on the seam** (TODO row 165; deferred after the spike, unblocked by the same tag).
+Behind the landing, in order, by their bold titles in TODO_LIST.md: "Make the CI `checks` job report every step even when one is red", then "Pre-push hook: a hermetic build leg for the modules a push touches", then "Annotate the seven older live reports that have no reader map, then archive them".
 
-Then the train itself: `nix run .#train-preflight` (mandatory), identity-model → root → usermgmt → adminui → dashboardui → setup → systemadapter, then `.#push-and-watch` and `.#verify-remote-tags`.
-
-Until the tag nothing on `master` needs it: the ADR-0038 increments, the skill and FEATURES truth passes, the docs harvest and the archive round all proceed without it.
+Then the root tag train. Unpublished work sits in the modules' `[Unreleased]` sections (bullets counted 2026-12-06: root 57, adminui 10, dashboardui 4, identity-model 5, usermgmt 8, systemadapter 0, datastar 0). `nix run .#train-preflight` is mandatory, identity-model first, then root, then the consumers, then `nix run .#push-and-watch` and `nix run .#verify-remote-tags`. Three pieces are red by construction until the tag exists: "Client tracking, setup stage: land after the next root tag", "Convert `examples/basic` to the props seam and extend the browser gate", "Props-seam adoption across adminui: DEFERRED after the spike".
 
 ## Waiting on the owner
 
-- **Root `v4.20.0`** — the train above. Tags and pushes are owner actions in this repo.
-- **Commit policy for sessions on the daemon-shared tree (2026-11-28 14:00 report §g.1)** — the daemon commits heuristic snapshots; a session that lands named commits works on its own branch in a private worktree and fast-forwards `master` (the `feat/client-tracking-*` shape). Say whether that is the norm for every session.
-- **audit-all: drain or re-pin (2026-11-28 14:00 report §g.2)** — 696 unharvested historical items against a pin of 263 (re-measured 2026-12-02; most now sit in archived files, which the gate replays, so archiving drains nothing). Raising the pin needs an owner tick.
-- **ADR-0038 continuation (2026-11-28 09:00 report §g.3)** — four increments remain (the three OAuth2 delegates, `SessionService`, `UserService`, `MembershipService`). Running default: no dedicated wave; each lands when a change touches its aggregate.
-- **`Service.ChangeEmail`** ships as changed (refuses invalid and taken addresses, stores lower-cased) — running default, unanswered since the 2026-11-27 23:08 report.
-- **§g.1 (20-47 report)** — the NixOS system templ (0.3.1123, unpublished master build) is the hook-poison's last standing cause: repin it to a published release (one-line system-flake change, owner-side), or ask for a runbook patch note first.
-- **§g.3 (20-47 report)** — K2 multi-instance follow-up: a reference SQL/Redis `idempotency.Store` guide example, or the seam + docs suffice (§g.2 is answered — the anomaly was settled same-evening).
-- **Per-row M2M D1–D4 / adminui D1–D3** — the packets stay parked; each decision surfaces individually through the native decision tool per the owner's 2026-11-19 verdict.
-- **Fleet-cache hygiene (from the gotcha-10 poison find)** — a substituter served stale fixed-output content under new revs (`cache.home.lan/*` is the suspect class, unattributed): worth a fleet-side prune/provenance check.
-- **§g.2 (03-09 report)** — gate robustness vs fail-loud for shared-worktree transients: should one-retry tolerance become the norm for the local-only gates, or does strict fail-loud + the documented re-run-before-triage rule (now gotcha 68) stand?
-- **§g.3 (03-09 report) — migration-plan D1/D2, the W3/W4 gate.** The 11-08 owner decision sheet says "Defaults already ADOPTED — no tick needed" while the plan's §6 says W3/W4 "hinge only on the D1/D2 owner ticks" — those two statements contradict each other; pick one (adopt-the-defaults unblocks the read-tier cutover waves, or keep W3/W4 parked until an explicit tick). Recorded per the no-re-ask directive — not surfaced via the question tool.
+The [owner decision packet](docs/proposals/2026-12-04_owner-decision-packet.md) is the full list. Blocking this repo today:
 
-## Known standing reds (measured 2026-11-28)
+- Hand commit and push of the tree while the service defers (question g1 of the closing report), then repair or restart the commit service unit: C406.
+- The tag train: C403 with C101.
+- The scheduled Dependabot `go_modules` updaters that die on local `replace` paths: C404.
+- The Z.ai usage-limit policy for heavy agents: C405.
+- `audit-all` drain or re-pin: C130 (901 unharvested open items against the pin 263, receipt 2026-12-06 10:31).
+- Commit policy on the daemon-shared tree: C331.
 
-- **docs-gates 9 of 10 (re-measured 2026-12-02):** only `audit-all` is red, 696 unharvested items against the pin of 263; `cadence` is green again after archive round-24 (8 live reports against 15).
-- **CI at `4bec424f` (the 2026-12-01 push) is red on two jobs, both fixed in the tree on 2026-12-02 and waiting for the next push:** `lint (adminui)` (two struct literals that omitted their embedded struct) and `checks` (the docs-freshness scan, a templ-components v1.27.2 claim in `docs/agents-notes.md` against a v1.28.0 tree). The last green push is `930e5d73` (2026-11-29).
-- **Go floor:** `go.work`, `setup` and `integration_test` declare `go 1.27` since `f00dc607`; the 1.27.4 load error on the `GOTOOLCHAIN=local` flake apps is gone by construction.
-- **Green (2026-12-02):** `check-docs-links`, `check-skill-claims` (361 symbols), the readme quick-start compile against published `v4.19.1`, `check-todo-hygiene`, the status row and annotation gates, the corpus and tail ratchets, and the adminui lint with the ambient golangci 2.15.0 after the two-literal fix.
-- **Not re-measured since 2026-11-21:** erraudit TOTAL=354.
+Older standing questions, each with its packet row: ADR-0038 continuation (C333); `Service.ChangeEmail` ships as changed (C334); the NixOS system templ repin (C335); the K2 multi-instance `idempotency.Store` example (C336); the per-row M2M and adminui decision packets (C337); the `cache.home.lan` substituter prune and provenance probe (C140); strict fail-loud vs one-retry tolerance under shared-worktree transients (C339); the migration-plan W3/W4 gate contradiction (C307).
+
+## Known standing reds (measured 2026-12-06)
+
+- **CI red** on `763f726e` (run 47532303757, jobs measured 2026-12-06): the seven jobs named above; causes are the ten committed conflict markers (resolved in the tree), the untagged role mapper (C403) and the three dashboardui lint findings (fixed in the tree 2026-12-06).
+- **Commit service deferring** since 2026-12-05 14:08:35 (`build-gate: tree does not build, commit deferred`, journal read 2026-12-06).
+- **docs-gates:** `audit-all` red with 901 unharvested open items against the pin 263; the other nine gates green (freshness, annotate, routing, cadence, stub, citations, stamps, vocabulary, agents; receipt 2026-12-06 10:31).
+- **Live tail:** 15 reports in `docs/status/` against the budget of 3 (advisory, 2026-12-06).
+- **bench-spike** has no usable receipt: blocked by the untagged role mapper (the setup leg fails to build; receipt 2026-12-06 03:25).
+- **A sibling session's in-flight root edits** (`go.mod`, `go.sum`, `htmx/htmx.go`, new `htmx/parity_test.go`, 2026-12-06) share this tree and are not this plan's work.
+- **Green:** chromium battery 154 passed (receipt end 2026-12-06 02:28); root suite with `-race` rc=0 (2026-12-06 07:35); dashboardui lint 0 issues (2026-12-06 06:59); erraudit TOTAL=456 (2026-12-05, advisory); `check-todo-hygiene.sh` and `check-docs-links.sh` rc=0 (2026-12-06, run for this rewrite).
