@@ -6,7 +6,7 @@ require (
 	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-health v0.11.0
-	github.com/larsartmann/go-health-dashboard v0.13.3
+	github.com/larsartmann/go-health-dashboard v0.15.0
 	github.com/samber/do/v2 v2.1.0
 	github.com/stretchr/testify v1.12.1
 )
@@ -42,7 +42,6 @@ require (
 	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
 	github.com/larsartmann/templ-components/utils v1.28.0 // indirect
 	github.com/oklog/ulid/v2 v2.1.2 // indirect
-	github.com/pandatix/go-abnf v0.5.5 // indirect
 	github.com/samber/go-type-to-string v1.8.0 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
