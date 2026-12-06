@@ -226,3 +226,36 @@ func TestRequestFactsMatchGoHtmx(t *testing.T) {
 		})
 	}
 }
+
+// TestLoadScopeForMatchesGoHtmx pins the load-scope split against the
+// successor library: a boosted navigation is a page in both, although
+// RenderPartial stays true for it in both.
+func TestLoadScopeForMatchesGoHtmx(t *testing.T) {
+	for _, testCase := range parityRequests() {
+		t.Run(testCase.name, func(t *testing.T) {
+			local, ported := testCase.build(t), testCase.build(t)
+
+			localScope, portedScope := htmx.LoadScopeFor(local), gohtmx.LoadScopeFor(ported)
+
+			if localScope.String() != portedScope.String() {
+				t.Fatalf(
+					"LoadScopeFor: this package says %q, go-htmx says %q",
+					localScope,
+					portedScope,
+				)
+			}
+		})
+	}
+
+	boosted := func() *http.Request {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/items/42", nil)
+		req.Header.Set(htmx.HeaderRequest, "true")
+		req.Header.Set(htmx.HeaderBoosted, "true")
+
+		return req
+	}
+
+	if !htmx.RenderPartial(boosted()) || htmx.LoadScopeFor(boosted()) != htmx.ScopePage {
+		t.Fatalf("a boosted navigation must be RenderPartial=true and ScopePage")
+	}
+}

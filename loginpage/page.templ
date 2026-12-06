@@ -62,8 +62,14 @@ templ Page(p PageData) {
 									<p>Your browser does not support passkeys.</p>
 									<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Use a modern browser (Chrome, Firefox, Safari, or Edge) or try SSO if available.</p>
 								</div>
+								<div id="lp-insecure-origin" class="hidden mt-4">
+									<p class="font-medium text-gray-900 dark:text-gray-50">Passkeys are switched off on this page.</p>
+									<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Browsers allow passkeys only on a connection they trust: an https:// address or localhost. Your browser does not trust this page's address, <code id="lp-insecure-address"></code>. The browser is fine; the address is the problem.</p>
+									<p id="lp-localhost-hint" class="hidden mt-1 text-sm text-gray-500 dark:text-gray-400">On the machine that runs the server, open <a id="lp-localhost-link" href="http://localhost/" class="font-medium text-blue-600 hover:underline dark:text-blue-400"></a> instead. From another device, forward the port to that machine first (an SSH tunnel does this), then open the same address there.</p>
+									<p id="lp-https-hint" class="hidden mt-1 text-sm text-gray-500 dark:text-gray-400">Use an https:// address for this site; ask whoever runs it for one.</p>
+								</div>
 								if p.ShowReg {
-									<p class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
+									<p id="lp-register-prompt" class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
 										Don&#39;t have an account? <a href="#" id="lp-show-register" class="font-medium text-blue-600 hover:underline dark:text-blue-400">Create one</a>
 									</p>
 								}
