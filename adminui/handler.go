@@ -140,6 +140,8 @@ func buildNav(config Config, labels map[string]string) []navItem {
 // page builds the pageData shell for a page, marking the nav item whose Href
 // matches active. Pass active="/" for the dashboard. r is used to extract the
 // CSRF token (if a CSRF middleware is active); the token is empty otherwise.
+// Config.Layout rides along, so the Layout template can hand the page to the
+// consumer's shell.
 func (h *Handler) page(title, active string, user *identitymodel.User, r *http.Request) pageData {
 	nav := make([]navItem, len(h.nav))
 	for i, n := range h.nav {
@@ -151,6 +153,7 @@ func (h *Handler) page(title, active string, user *identitymodel.User, r *http.R
 		BasePath:  h.config.BasePath,
 		Accent:    h.config.AccentColor,
 		Brand:     h.config.Title,
+		Layout:    h.config.Layout,
 		Nav:       nav,
 		User:      user,
 		LogoutURL: h.config.LogoutURL,
