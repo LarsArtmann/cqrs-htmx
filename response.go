@@ -4,7 +4,6 @@ import (
 	"encoding/json/v2"
 	"net/http"
 	"net/url"
-	"path"
 	"strings"
 
 	"github.com/larsartmann/cqrs-htmx/v4/htmx"
@@ -76,9 +75,13 @@ func (resp *Response) Refresh() *Response {
 	return resp
 }
 
-// Location performs a client-side redirect without full page reload.
+// Location performs a client-side redirect without full page reload. The
+// target goes through the same same-origin guard as [Response.Redirect]; an
+// unsafe target sets no header.
 func (resp *Response) Location(url string) *Response {
-	resp.w.Header().Set(htmx.HeaderLocation, url)
+	if target, safe := sanitizeRedirectURL(url); safe {
+		resp.w.Header().Set(htmx.HeaderLocation, target)
+	}
 
 	return resp
 }
@@ -274,30 +277,48 @@ func (resp *Response) Apply() bool {
 	return false
 }
 
-// sanitizeRedirectURL validates that a redirect URL is safe (relative path only).
-// Returns the sanitized URL and whether it's safe to redirect.
-// Blocks absolute URLs, scheme/host references, and paths that escape above root.
+// sanitizeRedirectURL reports whether rawURL is a safe same-origin redirect
+// target and returns the target to redirect to.
+//
+// It returns (rawURL, true), the input unchanged with its query string and
+// fragment intact, when all of these hold: rawURL is non-empty and starts
+// with "/" but not with "//"; rawURL contains no backslash anywhere;
+// url.Parse succeeds; the parsed scheme, host and opaque parts are all empty;
+// and the parsed path does not escape the root (".." segments that go above
+// the root are rejected, in-path normalisations like "/a/../b" are allowed).
+// Otherwise it returns ("", false).
+//
+// Backslashes are rejected everywhere because WHATWG URL parsing treats "\"
+// as "/" in special schemes, so "/\evil.example" would lead the browser
+// off-site. The returned value is the input itself, so the query string
+// survives (GitHub issues #51 and #52).
 func sanitizeRedirectURL(rawURL string) (string, bool) {
+	if rawURL == "" || rawURL[0] != '/' {
+		return "", false
+	}
+
+	if strings.HasPrefix(rawURL, "//") {
+		return "", false
+	}
+
+	if strings.Contains(rawURL, `\`) {
+		return "", false
+	}
+
 	parsedURL, err := url.Parse(rawURL)
 	if err != nil {
 		return "", false
 	}
 
-	if parsedURL.Scheme != "" || parsedURL.Host != "" {
+	if parsedURL.Scheme != "" || parsedURL.Host != "" || parsedURL.Opaque != "" {
 		return "", false
 	}
-
-	if parsedURL.Opaque != "" {
-		return "", false
-	}
-
-	cleaned := path.Clean(parsedURL.Path)
 
 	if pathEscapesRoot(parsedURL.Path) {
 		return "", false
 	}
 
-	return cleaned, parsedURL.Path != ""
+	return rawURL, true
 }
 
 // pathEscapesRoot checks whether a URL path contains ".." segments that would
