@@ -21,10 +21,12 @@ func TestSafeRedirectPath(t *testing.T) {
 		{"protocol-relative with path", "//evil.com/a", "/"},
 		{"backslash bypass", `/\/evil.com`, "/"},
 		{"backslash only", `/\evil.com`, "/"},
-		{"backslash after segment", "/a/\\evil.com", "/a/\\evil.com"},
+		{"backslash after segment", "/a/\\evil.com", "/"},
 		{"scheme-bearing", "https://evil.com", "/"},
 		{"relative", "users", "/"},
 		{"dot-dot stays relative", "/a/../b", "/a/../b"},
+		{"tab inside the path", "/\t/evil.example", "/"},
+		{"query string kept", "/login?next=%2Fitems", "/login?next=%2Fitems"},
 	}
 
 	for _, tt := range tests {
