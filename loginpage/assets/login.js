@@ -187,17 +187,95 @@
     }
   }
 
-  function isWebAuthnSupported() {
-    return typeof window.PublicKeyCredential !== "undefined";
+  function reveal(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.remove("hidden");
   }
 
-  function showWebAuthnUnsupported() {
+  // ── Passkey availability ────────────────────────────────────────
+  // Passkeys work in exactly one case: the browser exposes
+  // PublicKeyCredential. Every browser withholds that API on an origin it
+  // does not trust, so "API missing" has two unrelated causes and the page
+  // must name the one it sees instead of blaming the browser:
+  //   insecure-origin      plain http on a host other than localhost (a LAN
+  //                        IP, a machine name): WebAuthn is a secure-context
+  //                        API, so this is an address problem
+  //   unsupported-browser  a trusted origin without the API: an engine too
+  //                        old for WebAuthn, or the API switched off by policy
+  var PASSKEYS_AVAILABLE = "available";
+  var PASSKEYS_INSECURE_ORIGIN = "insecure-origin";
+  var PASSKEYS_UNSUPPORTED_BROWSER = "unsupported-browser";
+
+  function probePasskeys(win, loc) {
+    if (typeof win.PublicKeyCredential !== "undefined") return PASSKEYS_AVAILABLE;
+    if (win.isSecureContext === true) return PASSKEYS_UNSUPPORTED_BROWSER;
+    // Without an explicit verdict from the browser (engines older than the
+    // property, which predate WebAuthn too) the address decides: plain http
+    // on anything but a loopback host is never a trustworthy origin.
+    if (
+      win.isSecureContext === false ||
+      (win.isSecureContext !== true && loc.protocol === "http:" && !isLocalHostname(loc.hostname))
+    ) {
+      return PASSKEYS_INSECURE_ORIGIN;
+    }
+    return PASSKEYS_UNSUPPORTED_BROWSER;
+  }
+
+  // isLocalHostname reports the hosts every browser treats as trustworthy
+  // without TLS.
+  function isLocalHostname(hostname) {
+    return (
+      hostname === "localhost" ||
+      hostname.endsWith(".localhost") ||
+      hostname === "127.0.0.1" ||
+      hostname === "[::1]"
+    );
+  }
+
+  // localhostURL is this page's address on localhost, the one host that
+  // enables passkeys over plain http. Empty when the page is not on plain
+  // http or already uses a loopback host, where the suggestion is no help.
+  function localhostURL(loc) {
+    if (loc.protocol !== "http:" || isLocalHostname(loc.hostname)) return "";
+    return (
+      "http://localhost" +
+      (loc.port ? ":" + loc.port : "") +
+      loc.pathname +
+      loc.search +
+      loc.hash
+    );
+  }
+
+  // showPasskeysUnavailable replaces the passkey forms (neither works
+  // without the API) with the notice for the cause the probe named. Text
+  // and the link target are set through textContent/href only, so the
+  // address can never become markup.
+  function showPasskeysUnavailable(state) {
+    // The notices live in the login section; a RegisterFirst page starts
+    // on the register section, whose form is just as unusable.
+    showSection("lp-login-section");
     var form = document.getElementById("lp-login-form");
     if (form) form.classList.add("hidden");
-    var regLink = document.getElementById("lp-show-register");
-    if (regLink) regLink.classList.add("hidden");
-    var fallback = document.getElementById("lp-no-webauthn");
-    if (fallback) fallback.classList.remove("hidden");
+    var prompt = document.getElementById("lp-register-prompt");
+    if (prompt) prompt.classList.add("hidden");
+    if (state === PASSKEYS_UNSUPPORTED_BROWSER) {
+      reveal("lp-no-webauthn");
+      return;
+    }
+    var address = document.getElementById("lp-insecure-address");
+    if (address) address.textContent = location.protocol + "//" + location.host;
+    var local = localhostURL(location);
+    if (local) {
+      var link = document.getElementById("lp-localhost-link");
+      if (link) {
+        link.href = local;
+        link.textContent = local;
+      }
+      reveal("lp-localhost-hint");
+    } else {
+      reveal("lp-https-hint");
+    }
+    reveal("lp-insecure-origin");
   }
 
   // ── Login flow ──────────────────────────────────────────────────
@@ -271,7 +349,8 @@
   // remain exported for tests.
   if (typeof document !== "undefined") {
     document.addEventListener("DOMContentLoaded", function () {
-      if (!isWebAuthnSupported()) showWebAuthnUnsupported();
+      var passkeys = probePasskeys(window, location);
+      if (passkeys !== PASSKEYS_AVAILABLE) showPasskeysUnavailable(passkeys);
 
       var loginForm = document.getElementById("lp-login-form");
       if (loginForm) {
@@ -333,6 +412,9 @@
       serializeAttestation: serializeAttestation,
       friendlyError: friendlyError,
       isWebAuthnError: isWebAuthnError,
+      probePasskeys: probePasskeys,
+      isLocalHostname: isLocalHostname,
+      localhostURL: localhostURL,
     };
   }
 })();
