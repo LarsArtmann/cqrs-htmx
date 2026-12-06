@@ -414,6 +414,9 @@ func (s LoadScope) String() string {
 //   - a targeted HTMX request is a fragment;
 //   - everything else is a page.
 //
+// The decision is [htmx.LoadScopeFor], the one the partial-or-full render
+// helpers use, so a page's view selection and its loaders always agree.
+//
 // It is exported so a consumer can reason about (and test) the cost model of
 // page-only loaders without going through the handler.
 //
@@ -423,11 +426,7 @@ func (s LoadScope) String() string {
 // none exists — in a QuerySet handler that refusal happens before any loader
 // runs, so an unroutable request never pays for reads.
 func LoadScopeFor(r *http.Request) LoadScope {
-	if htmx.IsBoosted(r) || htmx.IsHistoryRestore(r) {
-		return ScopePage
-	}
-
-	if htmx.RenderPartial(r) {
+	if htmx.LoadScopeFor(r) == htmx.ScopeFragment {
 		return ScopeFragment
 	}
 
