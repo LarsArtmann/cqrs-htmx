@@ -102,8 +102,9 @@ func TestLayoutHook_ReceivesMetaAndContent(t *testing.T) {
 		}
 	}
 
-	for _, unwanted := range []string{"<!DOCTYPE html", "admin-sidebar-scope"} {
-		if strings.Contains(body, unwanted) {
+	lowerBody := strings.ToLower(body)
+	for _, unwanted := range []string{"<!doctype html", "admin-sidebar-scope"} {
+		if strings.Contains(lowerBody, unwanted) {
 			t.Errorf("the panel's own document was rendered although Config.Layout is set: found %q", unwanted)
 		}
 	}
@@ -148,7 +149,7 @@ func TestLayoutHook_ZeroValueKeepsThePanelDocument(t *testing.T) {
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/", nil))
 
 	body := rec.Body.String()
-	if !strings.Contains(body, "<!DOCTYPE html") || !strings.Contains(body, "admin-sidebar-scope") {
+	if !strings.Contains(strings.ToLower(body), "<!doctype html") || !strings.Contains(body, "admin-sidebar-scope") {
 		t.Error("the panel's own document is missing although Config.Layout is not set")
 	}
 
