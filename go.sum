@@ -1,5 +1,7 @@
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
 github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
+github.com/a-h/templ v0.3.1100 h1:lQhjVs1IL+M6QWUvojaFBd21+kzwATppSyWkWB9oHoM=
+github.com/a-h/templ v0.3.1100/go.mod h1:j1WAOR7749mlo1AxFLQ7qbDFW5VwyoqszRTlKqEHN9M=
 github.com/bmatcuk/doublestar/v4 v4.6.1/go.mod h1:xBQ8jztBU6kakFMg+8WGxn0c6z1fTSPVIjEY1Wr7jzc=
 github.com/bmatcuk/doublestar/v4 v4.10.4 h1:oTKkRmRuOsKMqFe1AQazd9gGBFNEpOmgKp/xzB97dnA=
 github.com/bmatcuk/doublestar/v4 v4.10.4/go.mod h1:xBQ8jztBU6kakFMg+8WGxn0c6z1fTSPVIjEY1Wr7jzc=
@@ -62,8 +64,8 @@ github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 h1:YtlkO7+wTXNTzskWbqf2xKAZ
 github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2/go.mod h1:JFGAWfaNItRWzmUBog4Q3aZOhSGmtWHeP55pBlPE0g0=
 github.com/larsartmann/go-cqrs-lite/schema/v4 v4.7.2 h1:GOBGCV3koHln88nTIGk7YRqGe4R8S6gufvUZHB2DUJw=
 github.com/larsartmann/go-cqrs-lite/schema/v4 v4.7.2/go.mod h1:1qQm66png1LiJVG57qbQY5mFSWoaCOtjqpJ8cwxYim8=
-github.com/larsartmann/go-cqrs-lite/search/v4 v4.0.0-20261204191106-20ca839fa69e h1:ueGiDSEn6pZ7V3YJgDHrwJAzh6w5JgHtjKfF/xSrRIY=
-github.com/larsartmann/go-cqrs-lite/search/v4 v4.0.0-20261204191106-20ca839fa69e/go.mod h1:7MZZHaDzT6FIQUuG461naPG1HzhM9rBKjcnWXxo5kBE=
+github.com/larsartmann/go-cqrs-lite/search/v4 v4.0.0 h1:ExJbrOJ+PnIqTT+4Iws7JZ3LwyhhPt/D95iYbzvj1qM=
+github.com/larsartmann/go-cqrs-lite/search/v4 v4.0.0/go.mod h1:7MZZHaDzT6FIQUuG461naPG1HzhM9rBKjcnWXxo5kBE=
 github.com/larsartmann/go-cqrs-lite/snapshot/v4 v4.7.0 h1:0pvOQNTZ4ft6UsRA8X01+l+AqELTkW2vKpNa/ZugmTk=
 github.com/larsartmann/go-cqrs-lite/snapshot/v4 v4.7.0/go.mod h1:xPlRbFNmRk6ym58R2IGy4d8yLysx2G1t8udljtH310w=
 github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2 h1:h7624nwPbDVqIpCX2xkBd8FPen7hDraHFfVsMFhFdZs=

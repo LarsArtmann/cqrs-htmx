@@ -4,6 +4,7 @@ module github.com/larsartmann/cqrs-htmx/v4
 go 1.27
 
 require (
+	github.com/a-h/templ v0.3.1100
 	github.com/casbin/casbin/v3 v3.11.0
 	github.com/go-playground/form/v4 v4.5.1
 	github.com/larsartmann/go-codec v0.3.4
@@ -13,6 +14,7 @@ require (
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
 	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0
+	github.com/larsartmann/go-cqrs-lite/search/v4 v4.0.0
 	github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-etag/server v0.6.2
@@ -42,7 +44,6 @@ require (
 	github.com/larsartmann/go-cqrs-lite/dispatcher/v4 v4.5.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 // indirect
-	github.com/larsartmann/go-cqrs-lite/search/v4 v4.0.0-20261204191106-20ca839fa69e // indirect
 	github.com/larsartmann/go-cqrs-lite/snapshot/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
 	github.com/larsartmann/go-sse/sseparse v0.2.1 // indirect
