@@ -81,6 +81,11 @@ type pageData struct {
 	// Loc is the render's time location backing p.date/p.dateTime. Set from
 	// the render clock's location — never time.Local spelled literally.
 	Loc *time.Location
+	// Layout, when set, replaces the panel's own shell: the Layout template
+	// hands the page metadata and the content to this hook and its component
+	// becomes the response. Mirrors [Config.Layout]; nil (the zero value)
+	// renders the panel's own document.
+	Layout LayoutFunc
 }
 
 // tenantSwitchOption is one entry of the header tenant switcher: a LIVE
