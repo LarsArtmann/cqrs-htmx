@@ -568,17 +568,22 @@ matching belongs to go-cqrs-lite's `search/v4` index, never to a second
 `strings.Contains` loop next to it.
 
 ```go
-// 1. In: one decoder for the URL (GET) ...
-req, err := cqrshtmx.DecodeSearch(r)
-// ... and one for the urlencoded body (the QUERY and POST twins).
-req, err = cqrshtmx.DecodeSearchBody(r)
+// 1. In: the handler option. `search.Request` is a plain value, so it reaches
+//    the registered handler as cqrshtmx.SearchQuery (a query.Query).
+app.Query("SearchUsers", cqrshtmx.DecodeSearchQuery("SearchUsers"), ... )      // URL (GET)
+app.Query("SearchUsers", cqrshtmx.DecodeSearchBodyQuery("SearchUsers"), ...)   // urlencoded body (QUERY, POST)
 
-// 2. Search: the index does the matching. req.Query, req.Filters, req.Sort and
-//    req.Page go to it unchanged.
-result, err := usersIndex.Search(ctx, req)
+// 1b. The readers behind them, for a hand-wired decoder:
+//    req, err := cqrshtmx.DecodeSearch(r)
+//    req, err = cqrshtmx.DecodeSearchBody(r)
+
+// 2. Search: the index does the matching, inside the registered handler.
+func searchUsers(ctx context.Context, qry query.Query) (any, error) {
+    req := qry.(cqrshtmx.SearchQuery).Request // the only type this handler is registered for
+    return usersIndex.Search(ctx, req)         // req.Query, Filters, Sort, Page go to it unchanged
+}
 
 // 3. Out: one render option for both shapes.
-app.Query("SearchUsers", decoder,
     cqrshtmx.RenderSearch(cqrshtmx.SearchViews[User]{
         Results: usersResults,   // the region an htmx search swaps into its target
         Page:    usersPage,      // the whole page for a direct visit or a restore

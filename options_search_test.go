@@ -3,6 +3,7 @@ package cqrshtmx
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -192,6 +193,123 @@ func TestDecodeSearchBodyMatchesTheURLForm(t *testing.T) {
 	if fromBody.Query != fromURL.Query || fromBody.Sort != fromURL.Sort ||
 		fromBody.Page != fromURL.Page || len(fromBody.Filters) != 1 {
 		t.Errorf("body form = %+v, want the URL form %+v", fromBody, fromURL)
+	}
+}
+
+// TestDecodeSearchBodyAgreesWithTheURLOnDir pins the one value the parity
+// test above does not name: the direction, alone and against the sort key.
+func TestDecodeSearchBodyAgreesWithTheURLOnDir(t *testing.T) {
+	t.Parallel()
+
+	for _, parameters := range []string{
+		"sort=name&dir=desc",
+		"sort=name&dir=asc",
+		"sort=-name&dir=asc",
+		"sort=-name",
+		"q=ada&dir=DESC",
+	} {
+		t.Run(parameters, func(t *testing.T) {
+			t.Parallel()
+
+			fromURL, err := DecodeSearch(httptest.NewRequest(http.MethodGet, "/users?"+parameters, nil))
+			if err != nil {
+				t.Fatalf("DecodeSearch: %v", err)
+			}
+
+			request := httptest.NewRequest(MethodQuery, "/users", strings.NewReader(parameters))
+			request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+			fromBody, err := DecodeSearchBody(request)
+			if err != nil {
+				t.Fatalf("DecodeSearchBody: %v", err)
+			}
+
+			if fromBody.Sort != fromURL.Sort || fromBody.Query != fromURL.Query {
+				t.Errorf("body form = %+v, want the URL form %+v", fromBody, fromURL)
+			}
+		})
+	}
+}
+
+// searchQueryServer is one App with a search page on both decoders, wired as
+// a consumer wires it: a registered handler, the decoder, RenderSearch.
+func searchQueryServer(t *testing.T) http.Handler {
+	t.Helper()
+
+	const name = "SearchPeople"
+
+	dispatcher := query.NewDispatcher()
+
+	searchPeople := func(_ context.Context, qry query.Query) (any, error) {
+		got, ok := qry.(SearchQuery)
+		if !ok {
+			return nil, fmt.Errorf("unexpected query type %T", qry)
+		}
+
+		return searchResultForTest(got.Page.Page, "Ada", "Bob"), nil
+	}
+
+	if err := dispatcher.Register(name, searchPeople); err != nil {
+		t.Fatalf("register: %v", err)
+	}
+
+	app := MustNew(Config{Queries: dispatcher})
+
+	views := SearchViews[searchPageRow]{
+		Results: func(search.Result[searchPageRow]) TemplComponent { return searchTestComponent("rows") },
+		Page:    func(search.Result[searchPageRow]) TemplComponent { return searchTestComponent("page") },
+	}
+
+	page := func(read HandlerOption) http.Handler {
+		return app.Query(name, read, RenderSearch(views))
+	}
+
+	mux := http.NewServeMux()
+	mux.Handle("GET /people", page(DecodeSearchQuery(name)))
+	mux.Handle(MethodQuery+" /people", page(DecodeSearchBodyQuery(name)))
+	mux.Handle("POST /people", page(DecodeSearchBodyQuery(name)))
+
+	return mux
+}
+
+func TestDecodeSearchQueryHandsTheRequestToTheHandler(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name, method, target, body string
+	}{
+		{name: "URL", method: http.MethodGet, target: "/people?q=ada&page=2"},
+		{name: "QUERY body", method: MethodQuery, target: "/people", body: "q=ada&page=2"},
+		{name: "POST body", method: http.MethodPost, target: "/people", body: "q=ada&page=2"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			var body io.Reader
+			if test.body != "" {
+				body = strings.NewReader(test.body)
+			}
+
+			recorder := httptest.NewRecorder()
+			searchQueryServer(t).ServeHTTP(recorder, httptest.NewRequest(test.method, test.target, body))
+
+			if recorder.Code != http.StatusOK || recorder.Body.String() != "page" {
+				t.Errorf("response = %d %q, want 200 with the full page", recorder.Code, recorder.Body.String())
+			}
+		})
+	}
+}
+
+func TestDecodeSearchQueryAnswersARejectedTextAs400(t *testing.T) {
+	t.Parallel()
+
+	recorder := httptest.NewRecorder()
+	searchQueryServer(t).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/people?q=bell%07", nil))
+
+	if recorder.Code != http.StatusBadRequest {
+		t.Errorf("status = %d, want 400 for a rejected text", recorder.Code)
 	}
 }
 

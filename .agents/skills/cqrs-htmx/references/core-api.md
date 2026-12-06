@@ -129,6 +129,7 @@ cqrshtmx.Views[T](cqrshtmx.Page(fn), cqrshtmx.Region("#id", fn), cqrshtmx.OOB("i
 cqrshtmx.ETagResults()                                   // AFTER a renderer: strong FNV ETag over rendered bytes, 304 on If-None-Match
 cqrshtmx.DecodeSearch(r)                               // URL → search.Request: q, sort + dir, page; every other parameter is a facet
 cqrshtmx.DecodeSearchBody(r)                            // the QUERY/POST twin: the same parameters from a urlencoded body (64 KiB cap)
+cqrshtmx.DecodeSearchQuery(name) / cqrshtmx.DecodeSearchBodyQuery(name) // the handler options: URL / body → cqrshtmx.SearchQuery (a query.Query wrapping search.Request)
 cqrshtmx.EncodeSearch(req) / cqrshtmx.SearchURL(path, req) // a search.Request back into a URL query / a link
 cqrshtmx.RenderSearch(cqrshtmx.SearchViews[T]{...})     // results region + OOB count/pager for htmx, the page otherwise; fires search-results, pushes the URL, ETag on GET/HEAD
 cqrshtmx.Redirect(url)                                 // HTMX-aware (HX-Redirect for HTMX reqs)

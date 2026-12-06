@@ -44,15 +44,56 @@ type SearchTriggerDetail struct {
 // `dir` names the direction of `sort`: `desc` selects the descending form of
 // the sort key, `asc` the ascending one. A text that is too long or carries
 // control characters is a Rejection, which the App answers as 400.
+// [DecodeSearchQuery] is the handler option over it.
 //
-//	app.Query("ListUsers",
-//	    cqrshtmx.DecodeFormQuery(func(r *http.Request) (query.Query, error) {
-//	        req, err := cqrshtmx.DecodeSearch(r)
-//	        ...
-//	    }),
-//	)
+//	app.Query("SearchUsers", cqrshtmx.DecodeSearchQuery("SearchUsers"), ...)
 func DecodeSearch(r *http.Request) (search.Request, error) {
 	return decodeSearchValues(r.URL.Query(), decodePaginationValues(r.URL.Query()))
+}
+
+// SearchQuery is a [search.Request] as a [query.Query]: the request itself,
+// under the name it is dispatched as. [search.Request] is a plain value, so a
+// handler registered on the dispatcher needs this envelope to receive it.
+// The handler reads it back by type assertion:
+//
+//	req := qry.(cqrshtmx.SearchQuery).Request
+type SearchQuery struct {
+	search.Request
+
+	Name query.Type
+}
+
+// Type is the name the query is dispatched under.
+func (q SearchQuery) Type() query.Type { return q.Name }
+
+// DecodeSearchQuery is the decoder for an `App.Query` search page: the
+// request comes from the URL through [DecodeSearch], under name.
+//
+//	app.Query("SearchUsers", cqrshtmx.DecodeSearchQuery("SearchUsers"),
+//	    cqrshtmx.RenderSearch(cqrshtmx.SearchViews[User]{...}),
+//	)
+func DecodeSearchQuery(name string) HandlerOption {
+	return searchQueryDecoder(name, DecodeSearch)
+}
+
+// DecodeSearchBodyQuery is [DecodeSearchQuery] for the QUERY and POST rungs:
+// the request comes from the body through [DecodeSearchBody].
+func DecodeSearchBodyQuery(name string) HandlerOption {
+	return searchQueryDecoder(name, DecodeSearchBody)
+}
+
+// searchQueryDecoder installs a decoder that wraps one request reader.
+func searchQueryDecoder(name string, read func(*http.Request) (search.Request, error)) HandlerOption {
+	return func(config *handlerConfig) {
+		setQueryDecoder(config, func(r *http.Request) (query.Query, error) {
+			req, err := read(r)
+			if err != nil {
+				return nil, err
+			}
+
+			return SearchQuery{Request: req, Name: query.Type(name)}, nil
+		})
+	}
 }
 
 // DecodeSearchBody is the [DecodeSearch] twin for the QUERY and POST methods:
@@ -239,7 +280,7 @@ type SearchViews[T any] struct {
 // It composes [RenderPartialOrFull], the out-of-band envelopes and
 // [ETagResults]; it adds no second rendering path.
 //
-//	app.Query("SearchUsers", decoder,
+//	app.Query("SearchUsers", cqrshtmx.DecodeSearchQuery("SearchUsers"),
 //	    cqrshtmx.RenderSearch(cqrshtmx.SearchViews[User]{
 //	        Results: usersResults,
 //	        Page:    usersPage,
