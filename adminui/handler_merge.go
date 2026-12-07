@@ -56,7 +56,7 @@ func (h *Handler) userMerge(w http.ResponseWriter, r *http.Request, _ *identitym
 		return
 	}
 	if err := h.config.Service.MergeUsers(
-		r.Context(), survivorID, []identitymodel.UserID{loserID}, "merged via admin panel",
+		r.Context(), survivorID, []identitymodel.UserID{loserID}, mergeReason(r),
 	); err != nil {
 		h.writeActionError(w, r, "Merge users", err)
 		return
@@ -111,11 +111,25 @@ func (h *Handler) tenantMerge(w http.ResponseWriter, r *http.Request, _ *identit
 	}
 	survivorID := identitymodel.NewTenantID(survivorRaw)
 	if err := h.config.Service.MergeTenants(
-		r.Context(), survivorID, []identitymodel.TenantID{loserID}, "merged via admin panel",
+		r.Context(), survivorID, []identitymodel.TenantID{loserID}, mergeReason(r),
 	); err != nil {
 		h.writeActionError(w, r, "Merge tenants", err)
 		return
 	}
 	triggerToast(w, "ok", "Tenants merged")
 	redirect(w, r, h.config.BasePath+"/tenants/"+survivorID.Get())
+}
+
+// defaultMergeReason is journaled when the merge form's reason field is blank.
+const defaultMergeReason = "merged via admin panel"
+
+// mergeReason reads the reason the merge form submitted, trimmed, and falls
+// back to [defaultMergeReason] when it is blank: the reason is journaled on
+// the tombstone, so an operator's note must reach the event.
+func mergeReason(r *http.Request) string {
+	if reason := strings.TrimSpace(r.FormValue("reason")); reason != "" {
+		return reason
+	}
+
+	return defaultMergeReason
 }

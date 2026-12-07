@@ -481,3 +481,48 @@ func TestService_MergeUsers_MembershipUnionKeepsBothDirections(t *testing.T) {
 		t.Errorf("loser memberships = %d rows, want 0", len(rows))
 	}
 }
+
+// TestService_MergeUsers_JournalCarriesExactlyOneUserMerged pins issue #46's
+// journal assertion: end to end, one service-level merge leaves exactly one
+// UserMerged event and exactly one UserMergedInto tombstone in the journal.
+func TestService_MergeUsers_JournalCarriesExactlyOneUserMerged(t *testing.T) {
+	svc := setupTestService(t)
+	ctx := context.Background()
+
+	survivor := registerMergeTestUser(t, svc, 0, "journal.keep@example.com")
+	loser := registerMergeTestUser(t, svc, 1, "journal.lose@example.com")
+	if err := svc.MergeUsers(ctx, survivor, []UserID{loser}, "journal count"); err != nil {
+		t.Fatalf("MergeUsers: %v", err)
+	}
+	loserAgg, err := aggIDFromUser(loser)
+	if err != nil {
+		t.Fatalf("aggIDFromUser loser: %v", err)
+	}
+	journal, ok := svc.Journal().(event.Journal)
+	if !ok {
+		t.Fatalf("svc.Journal() %T does not expose a journal", svc.Journal())
+	}
+	all, err := journal.ReadAll(ctx)
+	if err != nil {
+		t.Fatalf("ReadAll: %v", err)
+	}
+
+	merged, tombstones := 0, 0
+	for _, evt := range all {
+		switch evt.Type() {
+		case eventUserMerged:
+			merged++
+		case eventUserMergedInto:
+			tombstones++
+			if got := evt.StreamID().Get(); got != loserAgg.Get() {
+				t.Errorf("UserMergedInto tombstone on stream %s, want the loser's stream %s", got, loserAgg.Get())
+			}
+		}
+	}
+	if merged != 1 {
+		t.Errorf("journal holds %d UserMerged events, want exactly 1", merged)
+	}
+	if tombstones != 1 {
+		t.Errorf("journal holds %d UserMergedInto events, want exactly 1", tombstones)
+	}
+}

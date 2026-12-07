@@ -18,6 +18,7 @@ Playwright-based browser tests for every client-facing cqrs-htmx surface: the of
 | `loginpage-webauthn.spec.ts`        | loginpage + usermgmt WebAuthn                             | e2e/server (:18923)             | CDP virtual authenticator — **Chromium-only**                         |
 | `loginpage-golden.spec.ts`          | loginpage render DOM                                      | e2e/server (:18923)             | regenerate with `WRITE_GOLDEN=1`                                      |
 | `loginpage-posture.spec.ts`         | /auth/me + logout session contract                        | e2e/server (:18923)             | 401 anonymous / 200 with session / revoked after logout               |
+| `loginpage-insecure-origin.spec.ts` | loginpage on an untrusted origin (plain-http LAN address) | e2e/server (:18923)             | request-routed untrusted host; localhost control in the same browser  |
 | `dashboard.spec.ts`                 | dashboardui static views                                  | e2e/server (:18923)             |                                                                       |
 | `dashboard-live.spec.ts`            | dashboardui live SSE views                                | e2e/server (:18923)             | journal replay, multi-tab, time-travel, `/api/debug/emit` driver      |
 | `bridges.spec.ts`                   | health dashboard + auditlog live viewer                   | e2e/server (:18923)             | `/api/debug/invoke` driver                                            |
