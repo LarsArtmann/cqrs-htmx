@@ -184,7 +184,8 @@ for k in "${!sec[@]}"; do
 done
 
 ident_re='^[A-Z][A-Za-z0-9_]*$'
-bt_re='`[^`]+`' # shellcheck disable=SC2016
+# shellcheck disable=SC2016
+bt_re='`[^`]+`'
 for k in "${!sec[@]}"; do
   line="${sec[k]}"
   ln="$((start + k + 2))"
