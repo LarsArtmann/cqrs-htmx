@@ -80,12 +80,12 @@ Self-review, answering the three questions the owner asked. Forgotten: nothing o
 
 ## e) What I should have done better
 
-1. Prepare the artifact, then let the cheapest model apply it. The first TODO lander ran on glm-5.4 with reasoning on, read the 163 KB file for two hours and died on the usage limit with nothing written; the same landing as a generated row file plus a guarded apply script took a flash agent ten minutes.
-2. Probe, do not trust the printed reset time. After each kill the window accepted a probe hours before the time in the error text (00:21 against 06:34, 05:17 against 12:00, 10:12 against 17:01); a one-word probe is the only truth.
-3. Annotate to zero and archive in one session. The four reports of the last wave were left with open items at 04:25 because their harvest rows did not exist yet; had the marker passes been ordered after a same-day harvest, round 26 would have run on 2026-12-06 at 04:00.
-4. A status call without a label is a context accident: one `agent_status` without a label printed 190 agents into my context. Always pass the label.
-5. Count with the command before the number goes into a brief. The landing brief said 13 added diff lines; a diff shows 15 (the two edited rows count twice), and the agent spent a paragraph on the mismatch.
-6. Measure the cause when the symptom is measured. The commit service's deferral was reported at 19:24 on 2026-12-05 with the read-only cache as the cause; the automount and the stale namespace were measured only at 07:00 the next day.
+1. ~~Prepare the artifact, then let the cheapest model apply it. The first TODO lander ran on glm-5.4 with reasoning on, read the 163 KB file for two hours and died on the usage limit with nothing written; the same landing as a generated row file plus a guarded apply script took a flash agent ten minutes.~~ done — lesson recorded 2026-12-06 (section e of this report)
+2. ~~Probe, do not trust the printed reset time. After each kill the window accepted a probe hours before the time in the error text (00:21 against 06:34, 05:17 against 12:00, 10:12 against 17:01); a one-word probe is the only truth.~~ done — lesson recorded 2026-12-06 (section e of this report)
+3. ~~Annotate to zero and archive in one session. The four reports of the last wave were left with open items at 04:25 because their harvest rows did not exist yet; had the marker passes been ordered after a same-day harvest, round 26 would have run on 2026-12-06 at 04:00.~~ done — lesson recorded 2026-12-06 (section e of this report)
+4. ~~A status call without a label is a context accident: one `agent_status` without a label printed 190 agents into my context. Always pass the label.~~ done — lesson recorded 2026-12-06 (section e of this report)
+5. ~~Count with the command before the number goes into a brief. The landing brief said 13 added diff lines; a diff shows 15 (the two edited rows count twice), and the agent spent a paragraph on the mismatch.~~ done — lesson recorded 2026-12-06 (section e of this report)
+6. ~~Measure the cause when the symptom is measured. The commit service's deferral was reported at 19:24 on 2026-12-05 with the read-only cache as the cause; the automount and the stale namespace were measured only at 07:00 the next day.~~ done — lesson recorded 2026-12-06 (section e of this report)
 
 ## f) Next, in order
 
