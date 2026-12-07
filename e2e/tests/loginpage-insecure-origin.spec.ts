@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
 
 /**
  * loginpage on an origin the browser does not trust (2026-12-06).
@@ -10,28 +10,36 @@ import { expect, test } from "@playwright/test";
  * LAN-addressed dev server). The notice must name the address instead and
  * point at the same page on localhost.
  *
- * The state is real, not simulated: Chromium resolves INSECURE_HOST to the
- * e2e server through its host-resolver rules, and a name that is neither
- * "localhost" nor an IP literal is an untrusted origin, exactly like
- * http://<LAN-IP>:<port>. The precondition is asserted, so the spec fails
- * loudly if the browser ever starts trusting that origin.
+ * The browser state is real, not simulated. Chromium decides whether an
+ * origin is trusted from the address alone: a plain-http host that is
+ * neither "localhost" nor an IP literal is untrusted whatever the network
+ * path. INSECURE_HOST needs no DNS and no launch options — the bytes are
+ * served from the e2e server through request routing, and the precondition
+ * is asserted, so the spec fails loudly if the browser ever starts trusting
+ * that origin.
  */
 
-// Resolved to loopback by the launch argument below; nothing else changes.
+// Not resolvable by design: every request for it is routed to the server.
 const INSECURE_HOST = "loginpage-insecure.test";
 
-// Scoped to this file: every other spec keeps the project's launch options.
-test.use({
-  launchOptions: { args: [`--host-resolver-rules=MAP ${INSECURE_HOST} 127.0.0.1`] },
-});
-
-function port(): string {
-  const base = new URL(test.info().project.use.baseURL ?? "http://localhost:18923");
-  return base.port || "80";
+function baseURL(): string {
+  return test.info().project.use.baseURL ?? "http://localhost:18923";
 }
 
-test("untrusted origin: passkey forms give way to the address notice", async ({ page }) => {
-  await page.goto(`http://${INSECURE_HOST}:${port()}/login`);
+// serveFrom makes origin answer with the e2e server's pages.
+async function serveFrom(context: BrowserContext): Promise<string> {
+  const base = baseURL();
+  const origin = `http://${INSECURE_HOST}:${new URL(base).port || "80"}`;
+  await context.route(`${origin}/**`, async (route) => {
+    const response = await route.fetch({ url: route.request().url().replace(origin, base) });
+    await route.fulfill({ response });
+  });
+  return origin;
+}
+
+test("untrusted origin: passkey forms give way to the address notice", async ({ page, context }) => {
+  const origin = await serveFrom(context);
+  await page.goto(`${origin}/login`);
 
   // The precondition this spec exists for.
   expect(await page.evaluate(() => window.isSecureContext)).toBe(false);
@@ -46,10 +54,8 @@ test("untrusted origin: passkey forms give way to the address notice", async ({ 
   await expect(page.locator("#lp-no-webauthn")).toBeHidden();
 
   await expect(page.locator("#lp-insecure-origin")).toBeVisible();
-  await expect(page.locator("#lp-insecure-address")).toHaveText(
-    `http://${INSECURE_HOST}:${port()}`,
-  );
-  const local = `http://localhost:${port()}/login`;
+  await expect(page.locator("#lp-insecure-address")).toHaveText(origin);
+  const local = `http://localhost:${new URL(baseURL()).port}/login`;
   await expect(page.locator("#lp-localhost-link")).toHaveText(local);
   await expect(page.locator("#lp-localhost-link")).toHaveAttribute("href", local);
   await expect(page.locator("#lp-https-hint")).toBeHidden();
