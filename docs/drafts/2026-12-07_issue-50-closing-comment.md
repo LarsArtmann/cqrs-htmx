@@ -4,7 +4,7 @@ Fixed on master. `adminui.Config.Layout` is a `LayoutFunc func(meta PageMeta, co
 
 ```
 go test ./adminui/ -count=1
-ok  	github.com/larsartmann/cqrs-htmx/adminui/v4	11.011s
+ok  	github.com/larsartmann/cqrs-htmx/adminui/v4	10.110s
 ```
 
 Unreleased until the next adminui tag.

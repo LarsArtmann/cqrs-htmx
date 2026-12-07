@@ -5,10 +5,11 @@ Tests: the `TestOAuth2RoleMapper_*` table in `usermgmt/service_oauth2_rolemapper
 End to end through the bundle: `TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles` (`setup/oauth2_rolemapper_admin_test.go`), with the mapper `GET /admin/` answers 200, without it 403.
 
 ```
-go test ./setup/ -run TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles -count=1
-ok  	github.com/larsartmann/cqrs-htmx/setup/v4	0.085s
-go test ./usermgmt/ -run 'TestOAuth2RoleMapper' -count=1
-ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	1.162s
+go test ./setup/ -run TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles -count=1 -v
+--- PASS: TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles (0.00s)
+ok  	github.com/larsartmann/cqrs-htmx/setup/v4	0.097s
+go test ./usermgmt/ -run TestOAuth2RoleMapper -count=1
+ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	0.389s
 ```
 
 Unreleased until the identity-merge train tags identity-model, usermgmt and setup.

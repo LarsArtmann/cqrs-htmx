@@ -4,9 +4,9 @@ Retention: `TestLegalParty_SurvivesBillingLinkClosure`.
 
 ```
 go test ./legalparty-model/... -count=1
-ok  	github.com/larsartmann/cqrs-htmx/legalparty-model/v4	0.007s
-ok  	github.com/larsartmann/cqrs-htmx/legalparty-model/v4/gleif	0.010s
-ok  	github.com/larsartmann/cqrs-htmx/legalparty-model/v4/opencorporates	0.009s
+ok  	github.com/larsartmann/cqrs-htmx/legalparty-model/v4	0.015s
+ok  	github.com/larsartmann/cqrs-htmx/legalparty-model/v4/gleif	0.013s
+ok  	github.com/larsartmann/cqrs-htmx/legalparty-model/v4/opencorporates	0.013s
 ```
 
 The module has no tag yet.

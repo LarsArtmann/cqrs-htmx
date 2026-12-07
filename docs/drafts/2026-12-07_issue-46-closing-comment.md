@@ -5,10 +5,10 @@ Panel: `GET /users/duplicates`, `POST /users/{id}/merge` with a survivor picker,
 Tests: `TestService_MergeUsers_Issue46NineRowsOneHuman`, `TestService_MergeUsers_ExternalAccountConflictNamesBothRows`, `TestService_MergeUsers_JournalCarriesExactlyOneUserMerged` (`usermgmt`); `TestUserMergeRoute_MergesAndRedirects`, `TestUserMergeRoute_JournalsTheSubmittedReason` (`adminui`).
 
 ```
-go test ./usermgmt/ -run 'TestService_MergeUsers' -count=1
-ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	1.162s
+go test ./usermgmt/ -run TestService_MergeUsers -count=1
+ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	0.516s
 go test ./adminui/ -count=1
-ok  	github.com/larsartmann/cqrs-htmx/adminui/v4	11.011s
+ok  	github.com/larsartmann/cqrs-htmx/adminui/v4	10.110s
 ```
 
 The eight extra rows on history.home.lan are an operator step in that panel once the deployment runs the new tags.
