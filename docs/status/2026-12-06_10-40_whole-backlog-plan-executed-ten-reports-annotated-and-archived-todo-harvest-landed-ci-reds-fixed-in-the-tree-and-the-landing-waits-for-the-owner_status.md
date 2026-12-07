@@ -47,18 +47,18 @@ Self-review, answering the three questions the owner asked. Forgotten: nothing o
 
 | # | What | Note |
 | --- | --- | --- |
-| c1 | Make the CI `checks` job report every step even when one is red | the job has 49 steps and no condition that survives an earlier failure; packet row C403 first |
-| c2 | Pre-push hook: a hermetic build leg for the modules a push touches | the 2026-12-05 push carried the undefined symbol to master |
-| c3 | Annotate the seven older live reports (556 bare items), then archive them | one reader map per report first; they carry only part of audit-all's December share (b1) |
-| c4 | Replace the numeric TODO locators by row titles | 132 in the packet, about 26 in two archived reports |
-| c5 | A gate that fails when a module tag has no CHANGELOG section | tag dashboardui/v4.18.1 had none until 2026-12-05 |
-| c6 | The daemon hardening proposal (a signal on every pause, an edit-proof commit run) | repo: pma; with C406 it is the second ask for the daemon |
-| c7 | A session-state probe script (resume check and sweep detector) | gotcha 76 as one command |
-| c8 | Record the two receipts rules where sessions read it | docs/status/README.md and the status-report skill |
-| c9 | Retire or realign the flake app `nix run .#e2e` | it pre-starts a server on a battery port and the guard refuses |
-| c10 | The aggregate sub-counts gate and the published `n/a` cell gate | two small gates under scripts/checks |
-| c11 | The Dependabot fixes: the bun updater for /e2e (a row) and the fetchable replace directives (packet row C404) | owner call for the second half |
-| c12 | The `[Unreleased]` pass for usermgmt, identity-model and usermgmt/oauth2 | the sibling session's files |
+| c1 | Make the CI `checks` job report every step even when one is red **→ routed to TODO_LIST P2 "Make the CI `checks` job report every step even when one is red" row** | the job has 49 steps and no condition that survives an earlier failure; packet row C403 first |
+| c2 | Pre-push hook: a hermetic build leg for the modules a push touches **→ routed to TODO_LIST P2 "Pre-push hook: a hermetic build leg for the modules a push touches" row** | the 2026-12-05 push carried the undefined symbol to master |
+| c3 | Annotate the seven older live reports (556 bare items), then archive them **→ routed to TODO_LIST P2 "Annotate the seven older live reports that have no reader map, then archive them" row** | one reader map per report first; they carry only part of audit-all's December share (b1) |
+| c4 | Replace the numeric TODO locators by row titles **→ routed to TODO_LIST P3 "Replace the numeric `TODO_LIST.md` locators by row titles, in the owner packet, in this list and in two archived reports" row** | 132 in the packet, about 26 in two archived reports |
+| c5 | A gate that fails when a module tag has no CHANGELOG section **→ routed to TODO_LIST P3 "A gate that fails when a module tag has no section in the module CHANGELOG" row** | tag dashboardui/v4.18.1 had none until 2026-12-05 |
+| c6 | The daemon hardening proposal (a signal on every pause, an edit-proof commit run) **→ routed to TODO_LIST P3 "Draft the daemon hardening proposal: a signal on every pause and an edit-proof commit run" row** | repo: pma; with C406 it is the second ask for the daemon |
+| c7 | A session-state probe script (resume check and sweep detector) **→ routed to TODO_LIST P3 "A session-state probe script: the resume check and the sweep detector in one command" row** | gotcha 76 as one command |
+| c8 | Record the two receipts rules where sessions read it **→ routed to TODO_LIST P3 "Record the two receipts rules where sessions read it: docs/status/README.md and the status-report skill's finish checklist" row** | docs/status/README.md and the status-report skill |
+| c9 | Retire or realign the flake app `nix run .#e2e` **→ routed to TODO_LIST P2 "Retire or realign the flake app `nix run .#e2e` with the config-level stale-port guard" row** | it pre-starts a server on a battery port and the guard refuses |
+| c10 | The aggregate sub-counts gate and the published `n/a` cell gate **→ routed to two TODO_LIST P3 rows: "Gate the aggregate sub-counts in `check-domain-counts.sh` (15 User, 3 Membership, 7 Tenant, 3 Bot, 5 Auth events) with a planted-drift case" and "A published `n/a` cell in the README dependency table should fail the table check"** | two small gates under scripts/checks |
+| c11 | The Dependabot fixes: the bun updater for /e2e (a row) and the fetchable replace directives (packet row C404) **→ routed to TODO_LIST P3 "Switch the /e2e Dependabot updater to `package-ecosystem: "bun"` and confirm the next scheduled `Update` runs" row (the bun half) and to the owner decision packet row C404 (the replace-directive half)** | owner call for the second half |
+| c12 | The `[Unreleased]` pass for usermgmt, identity-model and usermgmt/oauth2 **→ routed to TODO_LIST P2 "`[Unreleased]` wording and claims pass for usermgmt, identity-model and usermgmt/oauth2" row** | the sibling session's files |
 
 ## d) What is broken, and what I broke
 

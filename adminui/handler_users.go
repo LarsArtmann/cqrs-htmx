@@ -27,7 +27,7 @@ func (h *Handler) usersIndex(w http.ResponseWriter, r *http.Request, user *ident
 	d := h.usersIndexData(r.Context(), q, filter, parsePageQuery(r), sort)
 
 	p := h.page("Users", "/users", user, r)
-	if htmx.RenderPartial(r) {
+	if wantsFragment(r) {
 		renderPartial(w, r, usersTableContent(p, d, sort))
 		return
 	}
