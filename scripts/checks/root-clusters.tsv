@@ -42,6 +42,7 @@ options + rendering	options_openapi.go
 options + rendering	options_render.go
 options + rendering	options_types.go
 options + rendering	options_validate.go
+options + rendering	options_search.go
 readiness/projections	projection_readiness.go
 readiness/projections	projection_status_handler.go
 readiness/projections	readiness.go
