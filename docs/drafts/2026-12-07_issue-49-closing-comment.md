@@ -7,7 +7,7 @@ End to end through the bundle: `TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles
 ```
 go test ./setup/ -run TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles -count=1
 ok  	github.com/larsartmann/cqrs-htmx/setup/v4	0.085s
-go test ./usermgmt/ -run 'TestOAuth2RoleMapper|TestService_MergeUsers|TestService_MergeTenants' -count=1
+go test ./usermgmt/ -run 'TestOAuth2RoleMapper' -count=1
 ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	1.162s
 ```
 
