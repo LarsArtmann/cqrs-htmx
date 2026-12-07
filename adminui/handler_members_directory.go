@@ -9,7 +9,6 @@ import (
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
-	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 )
 
 // membersDirectoryData drives the global membership directory page
@@ -195,7 +194,7 @@ func (h *Handler) membersDirectory(w http.ResponseWriter, r *http.Request, user 
 		Page:     page, TotalPages: totalPages,
 	}
 	p := h.page("Membership directory", patternMembers, user, r)
-	if htmx.RenderPartial(r) {
+	if wantsFragment(r) {
 		renderPartial(w, r, membersDirectoryTableContent(p, d))
 		return
 	}
