@@ -51,6 +51,35 @@ HTTP-layer knobs (per-group rate limiters, cookie `Secure`/`SessionMaxAge`,
 handler `Timeout`, OAuth2 redirect URLs, import/export authorizer) live in
 `HandlerConfig` — see `go doc github.com/larsartmann/cqrs-htmx/usermgmt/v4.HandlerConfig`.
 
+### Letting the IdP decide roles (`OAuth2RoleMapper`)
+
+An OAuth2 login authenticates a user. `ServiceConfig.OAuth2RoleMapper` lets it authorize one: the hook derives the user's global (`*`) roles from the identity provider's claims. It is opt-in; nil keeps the fixed first-login roles (`viewer`, `user`).
+
+```go
+svc, err := usermgmt.NewService(usermgmt.ServiceConfig{
+	OAuth2:       provider,
+	OAuth2RoleMapper: func(_ context.Context, claims map[string]any) ([]usermgmt.Role, error) {
+		groups, _ := claims["groups"].([]any)
+		for _, group := range groups {
+			if group == "admins" {
+				return []usermgmt.Role{usermgmt.RoleAdmin, usermgmt.RoleUser}, nil
+			}
+		}
+
+		return []usermgmt.Role{usermgmt.RoleViewer, usermgmt.RoleUser}, nil
+	},
+})
+```
+
+The contract:
+
+- **Every login, not only the first.** The result replaces the roles an earlier mapping granted, so a user removed from the IdP's admin group loses `admin` on the next login. An empty result leaves a plain user. Tenant memberships are never touched.
+- **The claims are the IdP's statement.** They come from the verified ID token or the TLS-fetched UserInfo response; nothing the client submits reaches the hook. Map from the `email` claim only when `email_verified` is true: an IdP may echo an unverified address the user typed.
+- **An error fails closed.** The roles stay as they were and the login still succeeds.
+- **`setup` consumers** pass the same hook as `setup.Config.OAuth2RoleMapper`; `setup.Config.AdminAuthorizer` then sees a user whose roles reflect the IdP.
+
+Pinned by the `TestOAuth2RoleMapper_*` tests in `service_oauth2_rolemapper_test.go` (group grant, demotion on re-login, mapper error, no mapper).
+
 ## Event Signing & Encryption (Opt-in)
 
 Signing and encryption are **zero-dependency by default** — consumers who don't
