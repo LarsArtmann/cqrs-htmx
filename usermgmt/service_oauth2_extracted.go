@@ -78,6 +78,12 @@ type OAuth2Service struct {
 //
 // claims is nil when the provider supplied none. Nothing a client submits
 // ever reaches this function, so a mapper may trust the claims.
+//
+// Trust rule: the claims are the IdP's statement about the account, so map
+// roles from what the IdP asserts (groups, realm roles, custom claims). Map
+// from the e-mail claim only when email_verified is true: an IdP may echo an
+// unverified address the user typed (Pocket ID defaults email_verified to
+// false per user), and an unverified address identifies nobody.
 type OAuth2RoleMapper func(ctx context.Context, claims map[string]any) ([]Role, error)
 
 // dispatcher is the subset of *command.Dispatcher that sub-services need.

@@ -306,6 +306,27 @@ templ tenantDetailContent(p pageData, d tenantDetailData) {
 				}},
 			})
 		</div>
+		if len(d.MergeCandidates) > 1 {
+			// Merge action (issue #47): the lossless alternative to deleting a
+			// duplicate tenant. This tenant is the row that disappears; the
+			// picker lists every other live tenant as the survivor.
+			<form class="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4 dark:border-gray-700" hx-post={ d.BasePath + "/tenants/" + d.Tenant.ID.Get() + "/merge" }>
+				<span class="text-sm text-gray-600 dark:text-gray-400">{ p.label(labelMergeHeaderInto) }</span>
+				<select name="survivor" class="input" aria-label={ p.label(labelMergeAriaSurvivor) }>
+					for _, other := range d.MergeCandidates {
+						if !other.Current {
+							<option value={ other.ID }>{ other.DisplayName }</option>
+						}
+					}
+				</select>
+				<input type="text" name="reason" placeholder={ p.label(labelMergePhReason) } class="input" aria-label={ p.label(labelMergeAriaReason) }/>
+				@display.Button(display.ButtonProps{
+					Text:    p.label(labelMergeActionMerge),
+					Type:    display.ButtonHTMLSubmit,
+					Variant: display.ButtonDanger,
+				})
+			</form>
+		}
 	}
 }
 
