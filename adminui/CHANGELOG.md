@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **`Config.Layout`: the panel renders inside a consumer-owned page frame (2026-12-07, fixes #50).** Every admin page hard-called the panel's own document, so an application with its own shell could not host the panel without nesting two page shells. Set `Config.Layout` (a `LayoutFunc`) and every full-page render hands the page metadata and the ready-rendered content to that hook; its component is the response. `PageMeta` carries the navigation (`Nav`), the absolute asset URLs (`CSSURLs`, `ScriptURLs`), the signed-in user, the CSRF and nonce material, and two rendered payloads a shell renders as is: `Head` (CSRF meta, htmx-config, theme script, accent style, the cqrs-query extension) and `Foot` (toast host, confirm dialog, command palette, admin.js). A shell that renders both and links `CSSURLs` needs nothing else. Nil keeps the panel's own document; HTMX partial renders never reach the hook. Pinned by the `TestLayoutHook_*` tests and `TestPageDataMeta_NavIsACopy`; the exported-API golden carries the three new types.
+- **The tenant detail page offers a merge action (2026-12-07, closes the last UI gap of #47).** The danger zone lists every other live tenant as the survivor and posts `POST /tenants/{id}/merge`; the action hides when the tenant is the only one. Pinned by `TestTenantDetail_MergeActionMovesTheRoster`, which also proves the roster moves and the list keeps one row.
+
+### Fixed
+
+- **The merge forms' reason reaches the tombstone (2026-12-07, closes a gap of #46 and #47).** Both merge handlers journaled the fixed string "merged via admin panel" although the forms collect a reason. The submitted text is journaled now (trimmed); the fixed string remains only when the field is blank. Pinned by `TestUserMergeRoute_JournalsTheSubmittedReason`.
+- **A tenant-name collision names the tenant that holds the name (2026-12-07, closes a gap of #47).** With `UniqueTenantNames` on, the create form answered a collision with the generic Conflict fallback. It now reads "A live tenant named "Acme" already uses this name ..." and points at the duplicates report; an error that carries no name keeps the generic wording.
+- **A boosted navigation gets the page from the four list pages (2026-12-07).** Users, tenants, audit and the membership directory chose their fragment with `htmx.RenderPartial`, which is true for `hx-boost` too, so a consumer shell that wraps the panel in `hx-boost` (the `Config.Layout` case) received a bare table where the whole page belongs. They decide with `wantsFragment` now: a targeted HTMX request gets the fragment, a boosted navigation the page. Pinned by `TestListPages_BoostedNavigationGetsThePage`.
+
 ### Housekeeping
 
 - **The package's exported API surface is pinned by a golden test (2026-12-04).** `TestExportedAPISurface` writes one sorted line per exported type, const, var, function and method (templ-generated files included) to `adminui/testdata/exported_api_surface.golden`; any consumer-visible addition or signature change now shows up as a reviewable diff (regenerate with `go test . -run TestExportedAPISurface -update`).
