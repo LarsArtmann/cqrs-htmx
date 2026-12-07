@@ -3,9 +3,11 @@ package adminui
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
+	"github.com/larsartmann/go-cqrs-lite/event/v4"
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
 )
@@ -190,5 +192,68 @@ func TestTenantMergeAndRenameRoutes(t *testing.T) {
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/tenants/duplicates", nil))
 	if !strings.Contains(rec.Body.String(), "No duplicate tenants") {
 		t.Error("the report still shows the merged cluster")
+	}
+}
+
+// TestUserMergeRoute_JournalsTheSubmittedReason pins issue #46: the reason
+// field submitted with the merge form reaches the loser's tombstone event.
+func TestUserMergeRoute_JournalsTheSubmittedReason(t *testing.T) {
+	user := mustUser(t, "admin@example.com")
+	h, svc := newTestPanel(t, user)
+	ctx := t.Context()
+
+	survivor, err := svc.Register(ctx, usermgmt.RegisterRequest{
+		ID: mustMergeTestUserID(t, "01M46AAAAAAAAAAAAAAAAAAA03"), Email: "reason-keep@example.com",
+	})
+	if err != nil {
+		t.Fatalf("register survivor: %v", err)
+	}
+	loser, err := svc.Register(ctx, usermgmt.RegisterRequest{
+		ID: mustMergeTestUserID(t, "01M46BBBBBBBBBBBBBBBBBBB04"), Email: "reason-loser@example.com",
+	})
+	if err != nil {
+		t.Fatalf("register loser: %v", err)
+	}
+
+	form := url.Values{
+		"survivor": {survivor.User.ID.Get().String()},
+		"reason":   {"typo account"},
+	}
+	req := httptest.NewRequest(http.MethodPost,
+		"/admin/users/"+loser.User.ID.Get().String()+"/merge", strings.NewReader(form.Encode()))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusSeeOther {
+		t.Fatalf("merge status = %d, body %s", rec.Code, rec.Body.String())
+	}
+
+	journal, ok := svc.Journal().(event.Journal)
+	if !ok {
+		t.Fatalf("svc.Journal() %T does not expose a journal", svc.Journal())
+	}
+	all, err := journal.ReadAll(ctx)
+	if err != nil {
+		t.Fatalf("ReadAll: %v", err)
+	}
+	found := false
+	for _, evt := range all {
+		if evt.Type() != identitymodel.EventUserMergedInto {
+			continue
+		}
+		if evt.StreamID().Get() != loser.User.ID.Get().String() {
+			continue
+		}
+		found = true
+		payload, err := identitymodel.UnmarshalPayload[identitymodel.UserMergedIntoPayload](evt)
+		if err != nil {
+			t.Fatalf("decode UserMergedInto payload: %v", err)
+		}
+		if payload.Reason != "typo account" {
+			t.Errorf("tombstone reason = %q, want %q", payload.Reason, "typo account")
+		}
+	}
+	if !found {
+		t.Error("journal holds no UserMergedInto tombstone on the loser's stream")
 	}
 }
