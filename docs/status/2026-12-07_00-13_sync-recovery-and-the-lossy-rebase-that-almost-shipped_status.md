@@ -43,8 +43,8 @@ Self-review, answering the owner's three questions.
 
 | # | What | Why not |
 | --- | --- | --- |
-| c1 | Push of the 33 commits | The owner did not ask, and pushing is explicitly an owner action in this repository's rules |
-| c2 | The CI reds on `origin/master` | Out of this session's scope. Recorded for the owner: run 47711663989 at `7267ed07` fails `build` (Build usermgmt submodule), `test` (Test usermgmt submodule), `lint (usermgmt)`, `lint (dashboardui)`, `lint (setup)`, `checks` (Route posture manifest gate) and `module-architecture` (Module isolation check). The run before it, 47704417848 at `ad60c9dd`, fails 7 jobs with the same shape |
+| c1 | Push of the 33 commits | **Resolved after this report was written**, by the auto-commit daemon rather than by an owner decision: it committed this report and both baselines as `03ae2304` and pushed, so `origin/master` equals it. See the postscript |
+| c2 | The CI reds on `origin/master` | Out of the original scope, then triaged: the live run 47718977351 at the pushed `03ae2304` fails 9 of 22 jobs in two classes, six tag-gap and three real. See the postscript |
 | c3 | A test or lint run over the merged origin work | Only a workspace build ran |
 | c4 | Restoring or dropping the stale stash | Owner decision, see the questions |
 | c5 | Removing the two backup refs | Kept on purpose until the owner confirms the result |
@@ -139,3 +139,14 @@ Self-review, answering the owner's three questions.
 - Conflict resolution helpers (session-local, not committed): `/tmp/resolve-gosum-conflicts.py` (sorted unique union), `/tmp/resolve-side.py` (take one side), `/tmp/rebase-worktree.sh` (driver that stops on any non-`go.sum`, non-`CHANGELOG` conflict).
 - Backup refs: `refs/backup/pre-sync-orig-151b297a` = `151b297a`, `refs/backup/pre-sync-2026-12-06` = `e5e7b52c`.
 - Landed history: `9a46b4dd` (tidy commit) on top of `bac8a9dd` (last replayed commit) on top of `7267ed07` (`origin/master`).
+
+## Postscript: what happened to this report (2026-12-07 01:20 CET)
+
+The facts above were true when written and the tree moved under them. Recorded here rather than rewritten, so the report stays an honest snapshot.
+
+- **The landing no longer waits for the owner.** The auto-commit daemon committed the three remaining paths (this report plus `docs/CORPUS_BASELINE` 77312 and `docs/status/TAIL_BASELINE` 12) as `03ae2304` and pushed it: `git ls-remote origin refs/heads/master` answers `03ae2304`. Question 2 (push) was answered by the daemon, not by a decision.
+- **CI at `03ae2304` (run 47718977351) fails 9 of 22 jobs, in two classes.** Six are the unreleased-API tag gap and are owner-gated on the release train (TODO row 24): `build`, `test`, `lint (usermgmt)`, `lint (setup)`, `module-architecture`, and `checks` (the route-posture gate, red only on the `setup` manifest). Three were real defects fixable in the tree: `lint (.)` (2 `wsl_v5` findings in `htmx/scope_test.go`), `lint (adminui)` (2 `exhaustruct` findings plus 1 `S1016`), and `e2e` (the loginpage render golden and two sync specs). `lint (dashboardui)` is green in this run; the earlier red at `7267ed07` does not reproduce.
+- **The tag gap is proven, not assumed.** `cd usermgmt && GOWORK=off go build ./...` answers `service_oauth2_extracted.go:394:40: info.Claims undefined` because `usermgmt/go.mod` pins `identity-model/v4 v4.18.1`, the newest published tag, which predates the field. `cd setup && GOWORK=off go build ./...` answers `config.go:52:28: undefined: usermgmt.OAuth2RoleMapper` for the same reason against `usermgmt/v4 v4.21.1`. Workspace mode compiles both because it resolves the local modules, and the tests pass there (`go test ./usermgmt/... ./setup/...` = ok). Module isolation fails exactly those two modules and passes the other 17; the route-posture gate is green for `.`, `adminui`, `dashboardui` and `loginpage`.
+- **Fixed in this lane:** the two `exhaustruct` findings, by naming the embedded structs explicitly (`adminui/handler_audit.go`, `adminui/handler_members_directory.go`, commit `5b96bad8`). Receipt: `cd adminui && GOWORK=off golangci-lint run` = 0 issues, hermetic `go build` clean, `go test ./adminui/...` green on two consecutive runs after one transient red (gotcha 68).
+- **Left to the concurrent lane:** the `wsl_v5` fixes, the `S1016` conversion, `adminui/testdata/exported_api_surface.golden` and `e2e/tests/__snapshots__/loginpage-render.golden.html` were already modified in the shared tree by another session while this postscript was written; this session did not author, revert or commit them.
+- **Still owner-gated:** the stash question, the squash policy, the release train that would clear the six tag-gap jobs, and clearing the stale Git Town record. `git town undo` and `git town continue` remain unsafe.
