@@ -35,6 +35,10 @@ const tenantGoneMessage = "This tenant no longer exists. Refresh the list and tr
 // name a live tenant already holds.
 const codeTenantNameExists = "usermgmt.tenant.name_exists"
 
+// codeMergeExternalAccountConflict is the merge service's conflict code for a
+// loser's external account that another live user already holds.
+const codeMergeExternalAccountConflict = "usermgmt.merge_users.external_account_conflict"
+
 // actionErrorMessages maps known domain error codes to user-safe guidance.
 // Codes come from the usermgmt deciders; unknown codes fall back to a
 // family-level message. Raw err.Error() text is never rendered to users — it
@@ -116,13 +120,43 @@ func tenantNameExistsMessage(err error) string {
 	return actionErrorMessages[codeTenantNameExists]
 }
 
+// mergeExternalAccountConflictMessage names the two rows a merge conflict sits
+// between: the external account and the live user that already holds it, as the
+// merge service attached them to the error's context.
+func mergeExternalAccountConflictMessage(err error) string {
+	if contextual, ok := errors.AsType[errorfamily.Contextual](err); ok {
+		details := contextual.ErrorContext()
+		provider, subject, holder := details["provider"], details["subject"], details["holder_id"]
+		if provider != "" && subject != "" && holder != "" {
+			return "The external account " + provider + " (" + subject + ") is linked to another live user (" + holder +
+				"). Unlink it there first, then merge again."
+		}
+	}
+
+	return "An external account of this user is linked to another live user. Unlink it there first, then merge again."
+}
+
+// contextActionMessage returns the message for the error codes whose text
+// depends on the error's context (the rows involved), and whether the code is
+// one of them.
+func contextActionMessage(code string, err error) (string, bool) {
+	switch code {
+	case codeTenantNameExists:
+		return tenantNameExistsMessage(err), true
+	case codeMergeExternalAccountConflict:
+		return mergeExternalAccountConflictMessage(err), true
+	}
+
+	return "", false
+}
+
 // actionErrorMessage returns the user-safe message for a failed action —
 // used where the flow redirects back with a toast instead of rendering an
 // error page (member add/remove/role-update).
 func actionErrorMessage(err error) string {
 	code := errorfamily.Code(err)
-	if code == codeTenantNameExists {
-		return tenantNameExistsMessage(err)
+	if message, ok := contextActionMessage(code, err); ok {
+		return message
 	}
 
 	if message, ok := actionErrorMessages[code]; ok {
@@ -139,8 +173,8 @@ func (h *Handler) writeActionError(w http.ResponseWriter, r *http.Request, actio
 	family := errorfamily.Classify(err)
 	code := errorfamily.Code(err)
 	message, known := actionErrorMessages[code]
-	if code == codeTenantNameExists {
-		message, known = tenantNameExistsMessage(err), true
+	if special, ok := contextActionMessage(code, err); ok {
+		message, known = special, true
 	}
 
 	if !known {
