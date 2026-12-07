@@ -31,6 +31,10 @@ func errorFamilyFor(status int) errorpage.Family {
 // tenantGoneMessage is shared by the three tenant lifecycle codes.
 const tenantGoneMessage = "This tenant no longer exists. Refresh the list and try again."
 
+// codeTenantNameExists is the decider's conflict code for a create under a
+// name a live tenant already holds.
+const codeTenantNameExists = "usermgmt.tenant.name_exists"
+
 // actionErrorMessages maps known domain error codes to user-safe guidance.
 // Codes come from the usermgmt deciders; unknown codes fall back to a
 // family-level message. Raw err.Error() text is never rendered to users — it
@@ -40,7 +44,7 @@ const tenantGoneMessage = "This tenant no longer exists. Refresh the list and tr
 var actionErrorMessages = map[string]string{
 	"usermgmt.tenant.already_exists":         "A tenant with this ID already exists. Pick a different identifier.",
 	"usermgmt.tenant.name_required":          "A tenant name is required.",
-	"usermgmt.tenant.name_exists":            "A live tenant already uses this name (case and spacing ignored). Pick a different name, or merge the two from the duplicates report.",
+	codeTenantNameExists:            "A live tenant already uses this name (case and spacing ignored). Pick a different name, or merge the two from the duplicates report.",
 	"usermgmt.tenant_suspend.not_found":      tenantGoneMessage,
 	"usermgmt.tenant_reactivate.not_found":   tenantGoneMessage,
 	"usermgmt.tenant_delete.not_found":       tenantGoneMessage,
@@ -102,8 +106,6 @@ func actionErrorStatus(f errorfamily.Family) int {
 // names the tenant that already holds the name when the service attached it,
 // so the refusal reads as an answer instead of a dead end.
 func tenantNameExistsMessage(err error) string {
-	const guidance = "A live tenant already uses this name (case and spacing ignored). Pick a different name, or merge the two from the duplicates report."
-
 	if contextual, ok := errors.AsType[errorfamily.Contextual](err); ok {
 		if name := contextual.ErrorContext()["existing_tenant_name"]; name != "" {
 			return "A live tenant named \"" + name + "\" already uses this name (case and spacing ignored). " +
@@ -111,7 +113,7 @@ func tenantNameExistsMessage(err error) string {
 		}
 	}
 
-	return guidance
+	return actionErrorMessages[codeTenantNameExists]
 }
 
 // actionErrorMessage returns the user-safe message for a failed action —
@@ -119,7 +121,7 @@ func tenantNameExistsMessage(err error) string {
 // error page (member add/remove/role-update).
 func actionErrorMessage(err error) string {
 	code := errorfamily.Code(err)
-	if code == "usermgmt.tenant.name_exists" {
+	if code == codeTenantNameExists {
 		return tenantNameExistsMessage(err)
 	}
 
@@ -137,7 +139,7 @@ func (h *Handler) writeActionError(w http.ResponseWriter, r *http.Request, actio
 	family := errorfamily.Classify(err)
 	code := errorfamily.Code(err)
 	message, known := actionErrorMessages[code]
-	if code == "usermgmt.tenant.name_exists" {
+	if code == codeTenantNameExists {
 		message, known = tenantNameExistsMessage(err), true
 	}
 
