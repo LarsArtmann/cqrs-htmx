@@ -44,7 +44,7 @@ const codeTenantNameExists = "usermgmt.tenant.name_exists"
 var actionErrorMessages = map[string]string{
 	"usermgmt.tenant.already_exists":         "A tenant with this ID already exists. Pick a different identifier.",
 	"usermgmt.tenant.name_required":          "A tenant name is required.",
-	codeTenantNameExists:            "A live tenant already uses this name (case and spacing ignored). Pick a different name, or merge the two from the duplicates report.",
+	codeTenantNameExists:                     "A live tenant already uses this name (case and spacing ignored). Pick a different name, or merge the two from the duplicates report.",
 	"usermgmt.tenant_suspend.not_found":      tenantGoneMessage,
 	"usermgmt.tenant_reactivate.not_found":   tenantGoneMessage,
 	"usermgmt.tenant_delete.not_found":       tenantGoneMessage,
