@@ -2,4 +2,11 @@ Fixed on master, in the sibling module the issue preferred: `legalparty-model/v4
 
 Retention: `TestLegalParty_SurvivesBillingLinkClosure`.
 
+```
+go test ./legalparty-model/... -count=1
+ok  	github.com/larsartmann/cqrs-htmx/legalparty-model/v4	0.007s
+ok  	github.com/larsartmann/cqrs-htmx/legalparty-model/v4/gleif	0.010s
+ok  	github.com/larsartmann/cqrs-htmx/legalparty-model/v4/opencorporates	0.009s
+```
+
 The module has no tag yet.

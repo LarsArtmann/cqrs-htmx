@@ -2,4 +2,13 @@ Fixed on master. `ServiceConfig.OAuth2RoleMapper func(ctx, claims map[string]any
 
 Tests: the `TestOAuth2RoleMapper_*` table in `usermgmt/service_oauth2_rolemapper_test.go` (groups grant admin, demotion when the group disappears, mapper error, unknown role, no event on an unchanged mapping, tenant memberships untouched). Docs: `usermgmt/README.md`, the `OAuth2RoleMapper` row in `setup/README.md`.
 
+End to end through the bundle: `TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles` (`setup/oauth2_rolemapper_admin_test.go`), with the mapper `GET /admin/` answers 200, without it 403.
+
+```
+go test ./setup/ -run TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles -count=1
+ok  	github.com/larsartmann/cqrs-htmx/setup/v4	0.085s
+go test ./usermgmt/ -run 'TestOAuth2RoleMapper|TestService_MergeUsers|TestService_MergeTenants' -count=1
+ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	1.162s
+```
+
 Unreleased until the identity-merge train tags identity-model, usermgmt and setup.

@@ -4,4 +4,11 @@ Panel: the duplicates report, the rename form, the merge action on the tenant de
 
 Tests: `TestService_MergeTenants_Issue47Scenario`, `TestService_RenameTenant`, `TestService_UniqueTenantNames` (`usermgmt/service_tenant_merge_test.go`); `TestTenantDetail_MergeActionMovesTheRoster`, `TestTenantMergeAndRenameRoutes`, `TestActionErrorMessage_TenantNameExistsNamesTheTenant` (`adminui`).
 
+```
+go test ./usermgmt/ -run 'TestService_MergeTenants|TestService_RenameTenant|TestService_UniqueTenantNames' -count=1
+ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	1.162s
+go test ./adminui/ -count=1
+ok  	github.com/larsartmann/cqrs-htmx/adminui/v4	11.011s
+```
+
 Unreleased until the identity-merge train tags identity-model, usermgmt and adminui.
