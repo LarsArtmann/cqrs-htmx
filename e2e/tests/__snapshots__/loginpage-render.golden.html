@@ -9,7 +9,7 @@
 				}
 				document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 			})();
-		</script><link rel="stylesheet" href="/app.css"><link rel="icon" href="data:image/svg+xml,%3Csvg+xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27+viewBox%3D%270+0+100+100%27%3E%3Crect+width%3D%27100%27+height%3D%27100%27+rx%3D%2720%27+fill%3D%27%234f46e5%27%2F%3E%3Ctext+x%3D%2750%27+y%3D%2770%27+font-size%3D%2760%27+text-anchor%3D%27middle%27+fill%3D%27white%27+font-family%3D%27sans-serif%27+font-weight%3D%27bold%27%3Ec%3C%2Ftext%3E%3C%2Fsvg%3E"><meta name="csrf-token" content="<CSRF>"></head><body class="bg-white text-gray-900 antialiased min-h-dvh flex flex-col scroll-smooth motion-reduce:scroll-auto selection:bg-blue-100 dark:selection:bg-blue-900 selection:text-blue-900 dark:selection:text-blue-100 dark:bg-gray-950 dark:text-gray-100"><a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:bg-blue-600 dark:focus:bg-blue-500 focus:text-white focus:px-4 focus:py-2 focus:rounded-md focus:shadow-lg focus:outline-hidden focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900 focus:ring-blue-500 dark:focus:ring-blue-400">Skip to main content</a> <main id="main-content" tabindex="-1" class="flex-1"><div class="flex min-h-dvh flex-col items-center justify-center bg-gray-50 px-4 py-12 dark:bg-gray-900"><div class="w-full max-w-sm"><div class="mb-8 text-center"><h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50">cqrs-htmx e2e</h1><p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Sign in to your account</p></div><div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm sm:p-8 dark:border-gray-700 dark:bg-gray-800 dark:shadow-black/20"><div id="lp-error" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 hidden" role="alert" aria-live="polite"></div><section id="lp-login-section" class="lp-section"><form id="lp-login-form" class="space-y-4"><label for="lp-email" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Email <span class="text-red-500 dark:text-red-400 ms-0.5" aria-hidden="true">*</span></label><div class="relative"><input type="email" name="email" id="lp-email" value="" placeholder="you@example.com" enterkeyhint="next" inputmode="email" autocorrect="off" autocapitalize="off" spellcheck="false" class="block border-0 caret-blue-600 dark:bg-gray-800 dark:caret-blue-400 dark:focus:ring-blue-500 dark:placeholder:text-gray-500 dark:ring-gray-700 dark:text-white focus:ring-2 focus:ring-blue-600 focus:ring-inset placeholder:text-gray-400 px-3 py-1.5 ring-1 ring-gray-300 ring-inset rounded-md shadow-xs sm:leading-6 sm:text-sm text-gray-900 transition-colors w-full" required="" aria-required="true" autofocus="" autocomplete="email"></div><button id="lp-login-btn" type="submit" class="bg-accent-600 cursor-pointer dark:bg-accent-500 dark:focus-visible:outline-accent-500 dark:hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-600 focus-visible:outline-offset-2 font-semibold gap-2 hover:bg-accent-500 inline-flex items-center justify-center px-3 py-2 rounded-md text-sm text-white transition-colors w-full"><span class="hidden lp-spinner" aria-hidden="true"><svg class="animate-spin h-4 motion-reduce:animate-none shrink-0 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span> Sign in with passkey</button></form><div id="lp-no-webauthn" class="hidden mt-4 text-center"><p>Your browser does not support passkeys.</p><p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Use a modern browser (Chrome, Firefox, Safari, or Edge) or try SSO if available.</p></div><p class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">Don't have an account? <a href="#" id="lp-show-register" class="font-medium text-blue-600 hover:underline dark:text-blue-400">Create one</a></p></section>   <section id="lp-register-section" class="hidden lp-section"><form id="lp-register-form" class="space-y-4"><label for="lp-reg-email" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Email <span class="text-red-500 dark:text-red-400 ms-0.5" aria-hidden="true">*</span></label><div class="relative"><input type="email" name="email" id="lp-reg-email" value="" placeholder="you@example.com" enterkeyhint="next" inputmode="email" autocorrect="off" autocapitalize="off" spellcheck="false" class="block border-0 caret-blue-600 dark:bg-gray-800 dark:caret-blue-400 dark:focus:ring-blue-500 dark:placeholder:text-gray-500 dark:ring-gray-700 dark:text-white focus:ring-2 focus:ring-blue-600 focus:ring-inset placeholder:text-gray-400 px-3 py-1.5 ring-1 ring-gray-300 ring-inset rounded-md shadow-xs sm:leading-6 sm:text-sm text-gray-900 transition-colors w-full" required="" aria-required="true" autocomplete="email"></div><label for="lp-reg-name" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Display name </label><div class="relative"><input type="text" name="display_name" id="lp-reg-name" value="" placeholder="Your name" class="block border-0 caret-blue-600 dark:bg-gray-800 dark:caret-blue-400 dark:focus:ring-blue-500 dark:placeholder:text-gray-500 dark:ring-gray-700 dark:text-white focus:ring-2 focus:ring-blue-600 focus:ring-inset placeholder:text-gray-400 px-3 py-1.5 ring-1 ring-gray-300 ring-inset rounded-md shadow-xs sm:leading-6 sm:text-sm text-gray-900 transition-colors w-full" autocomplete="name"></div><button id="lp-register-btn" type="submit" class="bg-accent-600 cursor-pointer dark:bg-accent-500 dark:focus-visible:outline-accent-500 dark:hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-600 focus-visible:outline-offset-2 font-semibold gap-2 hover:bg-accent-500 inline-flex items-center justify-center px-3 py-2 rounded-md text-sm text-white transition-colors w-full"><span class="hidden lp-spinner" aria-hidden="true"><svg class="animate-spin h-4 motion-reduce:animate-none shrink-0 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span> Create account</button></form><p class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">Already have an account? <a href="#" id="lp-show-login" class="font-medium text-blue-600 hover:underline dark:text-blue-400">Sign in</a></p></section></div></div></div><input type="hidden" name="csrf_token" value="<CSRF>"><script id="loginpage-config" type="application/json" nonce="<NONCE>">{"redirect":"/post-login","endpoints":{"loginBegin":"/auth/webauthn/login/begin","loginFinish":"/auth/webauthn/login/finish","register":"/auth/register","registerBegin":"/auth/webauthn/register/begin","registerFinish":"/auth/webauthn/register/finish"},"credentialName":"Passkey"}</script><script nonce="<NONCE>">(function () {
+		</script><link rel="stylesheet" href="/app.css"><link rel="icon" href="data:image/svg+xml,%3Csvg+xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27+viewBox%3D%270+0+100+100%27%3E%3Crect+width%3D%27100%27+height%3D%27100%27+rx%3D%2720%27+fill%3D%27%234f46e5%27%2F%3E%3Ctext+x%3D%2750%27+y%3D%2770%27+font-size%3D%2760%27+text-anchor%3D%27middle%27+fill%3D%27white%27+font-family%3D%27sans-serif%27+font-weight%3D%27bold%27%3Ec%3C%2Ftext%3E%3C%2Fsvg%3E"><meta name="csrf-token" content="<CSRF>"></head><body class="bg-white text-gray-900 antialiased min-h-dvh flex flex-col scroll-smooth motion-reduce:scroll-auto selection:bg-blue-100 dark:selection:bg-blue-900 selection:text-blue-900 dark:selection:text-blue-100 dark:bg-gray-950 dark:text-gray-100"><a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:bg-blue-600 dark:focus:bg-blue-500 focus:text-white focus:px-4 focus:py-2 focus:rounded-md focus:shadow-lg focus:outline-hidden focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900 focus:ring-blue-500 dark:focus:ring-blue-400">Skip to main content</a> <main id="main-content" tabindex="-1" class="flex-1"><div class="flex min-h-dvh flex-col items-center justify-center bg-gray-50 px-4 py-12 dark:bg-gray-900"><div class="w-full max-w-sm"><div class="mb-8 text-center"><h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50">cqrs-htmx e2e</h1><p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Sign in to your account</p></div><div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm sm:p-8 dark:border-gray-700 dark:bg-gray-800 dark:shadow-black/20"><div id="lp-error" class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400 hidden" role="alert" aria-live="polite"></div><section id="lp-login-section" class="lp-section"><form id="lp-login-form" class="space-y-4"><label for="lp-email" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Email <span class="text-red-500 dark:text-red-400 ms-0.5" aria-hidden="true">*</span></label><div class="relative"><input type="email" name="email" id="lp-email" value="" placeholder="you@example.com" enterkeyhint="next" inputmode="email" autocorrect="off" autocapitalize="off" spellcheck="false" class="block border-0 caret-blue-600 dark:bg-gray-800 dark:caret-blue-400 dark:focus:ring-blue-500 dark:placeholder:text-gray-500 dark:ring-gray-700 dark:text-white focus:ring-2 focus:ring-blue-600 focus:ring-inset placeholder:text-gray-400 px-3 py-1.5 ring-1 ring-gray-300 ring-inset rounded-md shadow-xs sm:leading-6 sm:text-sm text-gray-900 transition-colors w-full" required="" aria-required="true" autofocus="" autocomplete="email"></div><button id="lp-login-btn" type="submit" class="bg-accent-600 cursor-pointer dark:bg-accent-500 dark:focus-visible:outline-accent-500 dark:hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-600 focus-visible:outline-offset-2 font-semibold gap-2 hover:bg-accent-500 inline-flex items-center justify-center px-3 py-2 rounded-md text-sm text-white transition-colors w-full"><span class="hidden lp-spinner" aria-hidden="true"><svg class="animate-spin h-4 motion-reduce:animate-none shrink-0 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span> Sign in with passkey</button></form><div id="lp-no-webauthn" class="hidden mt-4 text-center"><p>Your browser does not support passkeys.</p><p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Use a modern browser (Chrome, Firefox, Safari, or Edge) or try SSO if available.</p></div><div id="lp-insecure-origin" class="hidden mt-4"><p class="font-medium text-gray-900 dark:text-gray-50">Passkeys are switched off on this page.</p><p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Browsers allow passkeys only on a connection they trust: an https:// address or localhost. Your browser does not trust this page's address, <code id="lp-insecure-address"></code>. The browser is fine; the address is the problem.</p><p id="lp-localhost-hint" class="hidden mt-1 text-sm text-gray-500 dark:text-gray-400">On the machine that runs the server, open <a id="lp-localhost-link" href="http://localhost/" class="font-medium text-blue-600 hover:underline dark:text-blue-400"></a> instead. From another device, forward the port to that machine first (an SSH tunnel does this), then open the same address there.</p><p id="lp-https-hint" class="hidden mt-1 text-sm text-gray-500 dark:text-gray-400">Use an https:// address for this site; ask whoever runs it for one.</p></div><p id="lp-register-prompt" class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">Don't have an account? <a href="#" id="lp-show-register" class="font-medium text-blue-600 hover:underline dark:text-blue-400">Create one</a></p></section>   <section id="lp-register-section" class="hidden lp-section"><form id="lp-register-form" class="space-y-4"><label for="lp-reg-email" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Email <span class="text-red-500 dark:text-red-400 ms-0.5" aria-hidden="true">*</span></label><div class="relative"><input type="email" name="email" id="lp-reg-email" value="" placeholder="you@example.com" enterkeyhint="next" inputmode="email" autocorrect="off" autocapitalize="off" spellcheck="false" class="block border-0 caret-blue-600 dark:bg-gray-800 dark:caret-blue-400 dark:focus:ring-blue-500 dark:placeholder:text-gray-500 dark:ring-gray-700 dark:text-white focus:ring-2 focus:ring-blue-600 focus:ring-inset placeholder:text-gray-400 px-3 py-1.5 ring-1 ring-gray-300 ring-inset rounded-md shadow-xs sm:leading-6 sm:text-sm text-gray-900 transition-colors w-full" required="" aria-required="true" autocomplete="email"></div><label for="lp-reg-name" class="block text-sm font-medium leading-6 text-gray-900 dark:text-white">Display name </label><div class="relative"><input type="text" name="display_name" id="lp-reg-name" value="" placeholder="Your name" class="block border-0 caret-blue-600 dark:bg-gray-800 dark:caret-blue-400 dark:focus:ring-blue-500 dark:placeholder:text-gray-500 dark:ring-gray-700 dark:text-white focus:ring-2 focus:ring-blue-600 focus:ring-inset placeholder:text-gray-400 px-3 py-1.5 ring-1 ring-gray-300 ring-inset rounded-md shadow-xs sm:leading-6 sm:text-sm text-gray-900 transition-colors w-full" autocomplete="name"></div><button id="lp-register-btn" type="submit" class="bg-accent-600 cursor-pointer dark:bg-accent-500 dark:focus-visible:outline-accent-500 dark:hover:bg-accent-400 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-600 focus-visible:outline-offset-2 font-semibold gap-2 hover:bg-accent-500 inline-flex items-center justify-center px-3 py-2 rounded-md text-sm text-white transition-colors w-full"><span class="hidden lp-spinner" aria-hidden="true"><svg class="animate-spin h-4 motion-reduce:animate-none shrink-0 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg></span> Create account</button></form><p class="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">Already have an account? <a href="#" id="lp-show-login" class="font-medium text-blue-600 hover:underline dark:text-blue-400">Sign in</a></p></section></div></div></div><input type="hidden" name="csrf_token" value="<CSRF>"><script id="loginpage-config" type="application/json" nonce="<NONCE>">{"redirect":"/post-login","endpoints":{"loginBegin":"/auth/webauthn/login/begin","loginFinish":"/auth/webauthn/login/finish","register":"/auth/register","registerBegin":"/auth/webauthn/register/begin","registerFinish":"/auth/webauthn/register/finish"},"credentialName":"Passkey"}</script><script nonce="<NONCE>">(function () {
   "use strict";
 
   var config =
@@ -198,17 +198,92 @@
     }
   }
 
-  function isWebAuthnSupported() {
-    return typeof window.PublicKeyCredential !== "undefined";
+  function reveal(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.remove("hidden");
   }
 
-  function showWebAuthnUnsupported() {
+  // ── Passkey availability ────────────────────────────────────────
+  // Passkeys work in exactly one case: the browser exposes
+  // PublicKeyCredential. Every browser withholds that API on an origin it
+  // does not trust, so "API missing" has two unrelated causes and the page
+  // must name the one it sees instead of blaming the browser:
+  //   insecure-origin      plain http on a host other than localhost (a LAN
+  //                        IP, a machine name): WebAuthn is a secure-context
+  //                        API, so this is an address problem
+  //   unsupported-browser  a trusted origin without the API: an engine too
+  //                        old for WebAuthn, or the API switched off by policy
+  var PASSKEYS_AVAILABLE = "available";
+  var PASSKEYS_INSECURE_ORIGIN = "insecure-origin";
+  var PASSKEYS_UNSUPPORTED_BROWSER = "unsupported-browser";
+
+  function probePasskeys(win, loc) {
+    if (typeof win.PublicKeyCredential !== "undefined") return PASSKEYS_AVAILABLE;
+    if (win.isSecureContext === true) return PASSKEYS_UNSUPPORTED_BROWSER;
+    if (win.isSecureContext === false) return PASSKEYS_INSECURE_ORIGIN;
+    // Without a verdict from the browser (engines older than the property,
+    // which predate WebAuthn too) the address decides: plain http on
+    // anything but a loopback host is never a trustworthy origin.
+    return loc.protocol === "http:" && !isLocalHostname(loc.hostname)
+      ? PASSKEYS_INSECURE_ORIGIN
+      : PASSKEYS_UNSUPPORTED_BROWSER;
+  }
+
+  // isLocalHostname reports the hosts every browser treats as trustworthy
+  // without TLS.
+  function isLocalHostname(hostname) {
+    return (
+      hostname === "localhost" ||
+      hostname.endsWith(".localhost") ||
+      hostname === "127.0.0.1" ||
+      hostname === "[::1]"
+    );
+  }
+
+  // localhostURL is this page's address on localhost, the one host that
+  // enables passkeys over plain http. Empty when the page is not on plain
+  // http or already uses a loopback host, where the suggestion is no help.
+  function localhostURL(loc) {
+    if (loc.protocol !== "http:" || isLocalHostname(loc.hostname)) return "";
+    return (
+      "http://localhost" +
+      (loc.port ? ":" + loc.port : "") +
+      loc.pathname +
+      loc.search +
+      loc.hash
+    );
+  }
+
+  // showPasskeysUnavailable replaces the passkey forms (neither works
+  // without the API) with the notice for the cause the probe named. Text
+  // and the link target are set through textContent/href only, so the
+  // address can never become markup.
+  function showPasskeysUnavailable(state) {
+    // The notices live in the login section; a RegisterFirst page starts
+    // on the register section, whose form is just as unusable.
+    showSection("lp-login-section");
     var form = document.getElementById("lp-login-form");
     if (form) form.classList.add("hidden");
-    var regLink = document.getElementById("lp-show-register");
-    if (regLink) regLink.classList.add("hidden");
-    var fallback = document.getElementById("lp-no-webauthn");
-    if (fallback) fallback.classList.remove("hidden");
+    var prompt = document.getElementById("lp-register-prompt");
+    if (prompt) prompt.classList.add("hidden");
+    if (state === PASSKEYS_UNSUPPORTED_BROWSER) {
+      reveal("lp-no-webauthn");
+      return;
+    }
+    var address = document.getElementById("lp-insecure-address");
+    if (address) address.textContent = location.protocol + "//" + location.host;
+    var local = localhostURL(location);
+    if (local) {
+      var link = document.getElementById("lp-localhost-link");
+      if (link) {
+        link.href = local;
+        link.textContent = local;
+      }
+      reveal("lp-localhost-hint");
+    } else {
+      reveal("lp-https-hint");
+    }
+    reveal("lp-insecure-origin");
   }
 
   // ── Login flow ──────────────────────────────────────────────────
@@ -282,7 +357,8 @@
   // remain exported for tests.
   if (typeof document !== "undefined") {
     document.addEventListener("DOMContentLoaded", function () {
-      if (!isWebAuthnSupported()) showWebAuthnUnsupported();
+      var passkeys = probePasskeys(window, location);
+      if (passkeys !== PASSKEYS_AVAILABLE) showPasskeysUnavailable(passkeys);
 
       var loginForm = document.getElementById("lp-login-form");
       if (loginForm) {
@@ -344,6 +420,9 @@
       serializeAttestation: serializeAttestation,
       friendlyError: friendlyError,
       isWebAuthnError: isWebAuthnError,
+      probePasskeys: probePasskeys,
+      isLocalHostname: isLocalHostname,
+      localhostURL: localhostURL,
     };
   }
 })();

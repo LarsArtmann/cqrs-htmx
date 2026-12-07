@@ -16,7 +16,10 @@ const ModeSuperAdmin = iota
 const ModeTenantAdmin
 type Config
 type Handler
+type LayoutFunc
 type Mode
 type NavEntry
+type NavLink
+type PageMeta
 type Route
 type SSEHubStatsSource
