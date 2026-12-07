@@ -615,6 +615,52 @@ wiring registers (the admin panel's own read models register as
   lag, checkpoints, errors, DLQ depth. Keep both mounted; neither
   subsumes the other.
 
+## Rendering inside your own page (`Config.Layout`)
+
+By default the panel owns the document: it renders its own `<html>`, head,
+sidebar and scripts. An application that already owns the document (its own
+shell, header and stylesheets) hosts the panel inside it by setting
+`Config.Layout`. The zero value keeps the standalone document, so nothing
+changes for existing consumers.
+
+```go
+cfg := adminui.Config{
+	Service: svc,
+	Layout: func(meta adminui.PageMeta, content templ.Component) templ.Component {
+		return myShell(myPage{Title: meta.FullTitle, User: meta.User}, meta, content)
+	},
+}
+```
+
+The hook runs for every full-page render, and whatever it returns IS the HTTP
+response. It owns the entire document (`html`, `head`, `body`):
+
+- Render `meta.Head` inside `<head>` and `meta.Foot` as the last child of
+  `<body>`. `Head` carries what the panel needs to work (the CSRF meta tag,
+  the `htmx-config` meta, the theme script, the accent style and the
+  `cqrs-query` extension); `Foot` carries the toast host, the confirm dialog,
+  the command palette and `admin.js`.
+- Link every URL in `meta.CSSURLs` (the panel's compiled stylesheet), or the
+  panel renders unstyled.
+- `meta.ScriptURLs` names the htmx core script. Load it with a plain
+  `<script>` tag before `meta.Head`, and skip it when your shell already
+  serves htmx: never load htmx twice.
+- `meta.Nav` is the panel's sidebar navigation: the built-in items, your
+  `ExtraNav` entries and the `DashboardURL` cross-link. Render it, drop it or
+  replace it. Prefix `NavLink.Href` with `meta.BasePath` only when
+  `NavLink.Verbatim` is false.
+- `meta.CSRFToken` is the hidden input for your own POST forms, `meta.Nonce`
+  the per-request CSP nonce.
+- `meta.Title`, `meta.FullTitle`, `meta.Brand`, `meta.User`, `meta.LogoutURL`,
+  `meta.Lang`, `meta.Dir` and `meta.SSEURL` describe the page. Put `SSEURL`
+  in a `data-sse-url` attribute on `<body>` when you want live updates, as
+  the built-in shell does.
+
+HTMX partial renders (search, filter, pagination) never reach the hook, and a
+boosted navigation (`hx-boost`) gets the full page through it. Error responses
+keep the panel's built-in error shell. `dashboardui` ships the same seam under
+the same name (`Config.Layout`, see its [README](../dashboardui)).
+
 ## Project layout
 
 ```

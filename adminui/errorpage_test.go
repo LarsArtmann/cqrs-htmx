@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/larsartmann/go-error-family"
+	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 func TestPanel_StyledBadRequest(t *testing.T) {
