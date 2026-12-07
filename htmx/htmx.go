@@ -173,8 +173,9 @@ func IsHistoryRestore(r *http.Request) bool {
 }
 
 // RenderPartial returns true when the request is from HTMX and is not
-// a history restore. Use this to decide whether to render a partial
-// HTML fragment or a full page.
+// a history restore. It is also true for a boosted navigation, which
+// swaps the whole body and therefore needs the full page: decide what
+// to render with [LoadScopeFor], not with this function.
 func RenderPartial(r *http.Request) bool {
 	if h := FromContext(r.Context()); h != nil {
 		return h.RenderPartial()
