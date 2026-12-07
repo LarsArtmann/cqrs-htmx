@@ -693,3 +693,10 @@ Every route is super-admin, role-gated, and pinned in the route manifest.
 Merging is terminal: the confirm burden sits with the report's clarity
 (survivor options exclude the row itself; a row can never merge into
 itself).
+
+The tenant detail page (`GET /tenants/{id}`) carries the same merge action, so
+a duplicate can be consolidated from either end: as soon as one other tenant
+exists, the page renders a survivor picker (`name="survivor"`) over the other
+tenants and posts `POST /tenants/{id}/merge`. And creating a tenant under a
+name that already exists answers with a message that names the existing
+tenant instead of the bare `usermgmt.tenant.already_exists`.
