@@ -369,7 +369,7 @@ mux.Handle("POST /api/sum", cqrshtmx.QueryTyped[*sumQuery, int](
 **Partial-vs-full rendering (HTMX)** — eliminates `if HX-Request { partial } else { full }` boilerplate:
 
 ```go
-// Generic typed version for templ — auto-selects based on RenderPartial(r)
+// Generic typed version for templ — auto-selects by load scope (htmx.LoadScopeFor)
 app.Query("ListUsers", decoder,
     cqrshtmx.RenderPartialOrFull(
         func(users []*User) cqrshtmx.TemplComponent { return userListPartial(users) },
@@ -391,7 +391,7 @@ func(w http.ResponseWriter, r *http.Request) {
 cqrshtmx.RenderIf(func(r *http.Request) bool { return htmx.Target(r) == "#avatar" }, avatarRender, fullRender)
 ```
 
-All use `htmx.RenderPartial(r)` internally (history-restore requests render full page). HTML-specific helpers set `Content-Type: text/html`; generic `RenderIf`/`RenderPartialOrFullFunc` do not (see ADR-0037).
+`RenderPartialOrFull` and `RenderPartialOrFullFunc` decide by load scope, `htmx.LoadScopeFor(r)` (unreleased on master until the next root tag): a targeted HTMX request gets the fragment; a boosted navigation, a history restore and a plain browser request get the full page. `htmx.RenderPartial` stays "HTMX and not a history restore", which is true for a boosted navigation too, so never pick a view with it. HTML-specific helpers set `Content-Type: text/html`; generic `RenderIf`/`RenderPartialOrFullFunc` do not (see ADR-0037).
 
 **OOB swap wrapping:** `cqrshtmx.OOBHTML(id, html, swapStrategy...)` wraps HTML with `hx-swap-oob` attributes. `cqrshtmx.OOBTempl(id, component, swapStrategy...)` is the component form and emits byte-identical bytes (one shared envelope writer).
 
@@ -568,6 +568,7 @@ matching belongs to go-cqrs-lite's `search/v4` index, never to a second
 `strings.Contains` loop next to it.
 
 ```go
+//doc:api-tour
 // 1. In: the handler option. `search.Request` is a plain value, so it reaches
 //    the registered handler as cqrshtmx.SearchQuery (a query.Query).
 app.Query("SearchUsers", cqrshtmx.DecodeSearchQuery("SearchUsers"), ... )      // URL (GET)
@@ -715,6 +716,8 @@ panel.Mount(mux, "/admin/")
 ```
 
 `adminui.Config` fields that matter: `Mode` (`ModeSuperAdmin` = global; `ModeTenantAdmin` = scoped to one `TenantID`), `Authorizer` (default = role-based), `BasePath`. The panel reads `*usermgmt.User` from context -- your session middleware must put it there.
+
+**Embedding the panel in your own shell:** `adminui.Config.Layout` (unreleased on master until the next adminui tag) is a `LayoutFunc func(meta adminui.PageMeta, content templ.Component) templ.Component`. Set it and every full page is handed to your document instead of the panel's own shell. Render `meta.Head` inside your `<head>`, `meta.Foot` as the last child of `<body>`, link `meta.CSSURLs`, load the htmx core from `meta.ScriptURLs` with a plain script tag before `meta.Head` unless your shell already serves htmx (never load htmx twice), and build your navigation from `meta.Nav` (prefix `NavLink.Href` with `meta.BasePath` only when `Verbatim` is false). Nil keeps the standalone document; HTMX partial renders never reach the hook. The contract is documented on `adminui.LayoutFunc` (adminui/layoutfunc.go).
 
 > See `examples/admin-demo/` in the repo: a full runnable showcase (`go run .`, open `:18930`).
 
@@ -991,7 +994,7 @@ These are the highest-frequency mistakes. Read `references/gotchas.md` for the f
 - **`CSRFResponseHeaderMiddleware`** -- sets the CSRF token in a response header (`X-CSRF-Token`) so HTMX can pick it up via `hx-headers`. The middleware trio is: `CSRFMiddleware` (validates) + `CSRFResponseHeaderMiddleware` (exposes token) + `app.Middleware()` (sets context). If you use CSRF with HTMX, you need all three.
 - **`CSRFTestToken(mw)`** -- test helper that extracts a valid CSRF token through your middleware chain. nosurf uses token masking (the cookie value is NOT the valid header token); this helper handles the dance.
 - **`ContextEnrichmentMiddleware(nil)`** -- nil extractor = auto-generate ULID request IDs. This is the zero-config path; `app.Middleware()` wraps this.
-- **`IsHTMXRequest(r)` vs `RenderPartial(r)`** -- `IsHTMXRequest` checks `HX-Request: true` (any HTMX request). `RenderPartial` additionally excludes `HX-History-Restore-Request` (only "real" HTMX navigations that should render a partial).
+- **`IsHTMXRequest(r)` vs `RenderPartial(r)`** -- `IsHTMXRequest` checks `HX-Request: true` (any HTMX request). `RenderPartial` additionally excludes `HX-History-Restore-Request` (only "real" HTMX navigations that should render a partial). To pick a view, use `htmx.LoadScopeFor(r)` instead (unreleased until the next root tag): a boosted navigation is a page although `RenderPartial` is true for it.
 - **`NewSSEEventID("")`** -- empty string auto-generates a ULID. This is the conventional way to mint event IDs.
 - **`HealthHandler()`** -- returns `{"status":"ok"}` (200) or `{"status":"unhealthy","error":"..."}` (503).
 - **`SecurityHeaderSkip`** (`"-"`) -- set on `ContentTypeOptions`/`FrameOptions`/`ReferrerPolicy` to suppress that default header entirely (empty string = use the default). Now deprecated alias for `httputil.SecurityHeaderSkip`.

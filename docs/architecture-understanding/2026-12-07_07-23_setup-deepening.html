@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deepening candidates: setup/ &amp;middot; cqrs-htmx</title>
+    <style>
+      /* =========================================================================
+         BAUHAUS LIGHT — Editorial template
+         Design language: form follows function. Primary colors on warm paper.
+         Zero external dependencies: system fonts, no CDN, no build step.
+         Token architecture: see references/bauhaus-tokens.md
+         ========================================================================= */
+
+      :root {
+        /* --- Primitive palette (Bauhaus Light) --- */
+        --color-paper: #f4f4f0;
+        --color-paper-2: #ffffff;
+        --color-paper-3: #e8e8e2;
+        --color-ink: #111111;
+        --color-red: #e63946;
+        --color-blue: #1d3557;
+        --color-yellow: #f4d35e;
+        --color-hairline: rgba(17, 17, 17, 0.14);
+        --color-hairline-strong: rgba(17, 17, 17, 0.3);
+
+        /* --- Semantic layer (shared vocabulary with dark template) --- */
+        --surface: var(--color-paper);
+        --surface-raised: var(--color-paper-2);
+        --surface-sunken: var(--color-paper-3);
+        --text: var(--color-ink);
+        --text-muted: rgba(17, 17, 17, 0.72);
+        --text-faint: rgba(17, 17, 17, 0.5);
+        --border: var(--color-hairline);
+        --border-strong: var(--color-hairline-strong);
+        --accent: var(--color-red);
+        --problem: var(--color-red);
+        --solution: var(--color-blue);
+        --warning: var(--color-yellow);
+
+        /* --- Backward-compatible aliases (do not break consumer skills) --- */
+        --bg: var(--surface);
+        --bg-elevated: var(--surface-raised);
+        --bg-sunken: var(--surface-sunken);
+        --bg-card: var(--surface-raised);
+        --bg-code: var(--surface-sunken);
+        --ink: var(--text);
+        --ink-secondary: var(--text-muted);
+        --ink-muted: var(--text-faint);
+        --rose: var(--problem);
+        --rose-glow: color-mix(in srgb, var(--problem) 15%, transparent);
+        --emerald: var(--solution);
+        --emerald-glow: color-mix(in srgb, var(--solution) 15%, transparent);
+        --amber: var(--warning);
+        --amber-glow: color-mix(in srgb, var(--warning) 15%, transparent);
+        --amber-light: color-mix(in srgb, var(--warning) 22%, transparent);
+        --coral: var(--problem);
+        --coral-light: color-mix(in srgb, var(--problem) 12%, transparent);
+        --teal: var(--solution);
+        --teal-light: color-mix(in srgb, var(--solution) 12%, transparent);
+
+        /* --- Shape --- */
+        --radius: 0px;
+        --radius-sm: 0px;
+
+        /* --- Type stacks (system only — zero external fonts) --- */
+        --font-heading:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-body:
+          ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "Cascadia Code", "Source Code Pro", "JetBrains Mono",
+          Menlo, Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+      section[id],
+      [id] {
+        scroll-margin-top: 60px;
+      }
+
+      body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* --- Accessibility: keyboard focus --- */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      a:focus-visible {
+        outline-offset: -1px;
+      }
+
+      /* --- Full-bleed top bar --- */
+      .top-bar {
+        background: var(--text);
+        color: var(--surface);
+        padding: 0.6rem 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* --- Layout: optional sticky sidebar TOC --- */
+      .layout {
+        display: flex;
+        gap: 2.5rem;
+        padding: 2rem;
+      }
+      .sidebar {
+        width: 220px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+        height: calc(100vh - 2rem);
+        overflow-y: auto;
+        display: none;
+      }
+      .sidebar nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .sidebar .label {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--text);
+      }
+      .sidebar a {
+        font-size: 0.86rem;
+        color: var(--text);
+        text-decoration: none;
+        padding: 0.5rem 0.75rem;
+        border-left: 4px solid transparent;
+        font-weight: 600;
+        transition: all 0.15s ease;
+        line-height: 1.4;
+      }
+      .sidebar a:hover,
+      .sidebar a.active {
+        border-left-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 8%, transparent);
+        color: var(--accent);
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* --- Headings --- */
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--font-heading);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+      h1 {
+        font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+        line-height: 1.05;
+        margin: 0 0 0.6rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+        margin: 2.5rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 3px solid var(--text);
+        display: flex;
+        align-items: baseline;
+        gap: 0.7rem;
+      }
+      h2 .num {
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      h3 {
+        font-size: 1.15rem;
+        margin: 0 0 0.4rem;
+        font-weight: 700;
+      }
+      h4 {
+        font-size: 1rem;
+        margin: 0 0 0.3rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 1.5rem 0 2rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 3px solid var(--text);
+      }
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--accent);
+        margin-bottom: 0.9rem;
+      }
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        max-width: 70ch;
+        margin: 0 0 1rem;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.25rem 0.6rem;
+        background: var(--surface-sunken);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+      .tag.amber {
+        background: var(--warning);
+        border-color: var(--warning);
+        color: var(--text);
+      }
+      .tag.teal {
+        background: var(--solution);
+        border-color: var(--solution);
+        color: var(--surface);
+      }
+
+      /* Bauhaus signature: geometric shape cluster (optional) */
+      .hero-shapes {
+        position: relative;
+        height: 90px;
+        margin-bottom: 1.2rem;
+      }
+      .hero-shapes .circle {
+        position: absolute;
+        top: 0;
+        right: 180px;
+        width: 64px;
+        height: 64px;
+        background: var(--problem);
+        border-radius: 50%;
+      }
+      .hero-shapes .square {
+        position: absolute;
+        top: 26px;
+        right: 90px;
+        width: 56px;
+        height: 56px;
+        background: var(--solution);
+      }
+      .hero-shapes .tri {
+        position: absolute;
+        top: 8px;
+        right: 0;
+        width: 0;
+        height: 0;
+        border-left: 32px solid transparent;
+        border-right: 32px solid transparent;
+        border-bottom: 56px solid var(--warning);
+      }
+      .hero-shapes .bar {
+        position: absolute;
+        bottom: 0;
+        right: 230px;
+        width: 100px;
+        height: 14px;
+        background: var(--text);
+      }
+
+      /* --- Scorecard / stat cards --- */
+      .scorecard,
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0;
+        margin: 1.5rem 0 2rem;
+        border: 3px solid var(--text);
+      }
+      .score-card,
+      .stat-card {
+        padding: 1.3rem 1rem;
+        text-align: center;
+        border-right: 3px solid var(--text);
+        background: var(--surface-raised);
+      }
+      .score-card:last-child,
+      .stat-card:last-child {
+        border-right: none;
+      }
+
+      .score,
+      .stat-value {
+        font-family: var(--font-heading);
+        font-size: 2.6rem;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.04em;
+      }
+      .score-card .label,
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-top: 0.5rem;
+      }
+      /* Semantic state classes — no nth-child decoration, no !important */
+      .score-good,
+      .stat-good {
+        background: var(--solution);
+        color: var(--surface);
+      }
+      .score-warn,
+      .stat-warn {
+        background: var(--warning);
+        color: var(--text);
+      }
+      .score-bad,
+      .stat-bad {
+        background: var(--problem);
+        color: var(--surface);
+      }
+
+      /* --- General cards --- */
+      .card {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .card-problem {
+        border-left-color: var(--problem);
+      }
+      .card-solution {
+        border-left-color: var(--solution);
+      }
+      .card-warning {
+        border-left-color: var(--warning);
+      }
+
+      /* --- Issue cards --- */
+      .issue {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1rem;
+        border-left: 8px solid var(--border-strong);
+      }
+      .issue-critical {
+        border-left-color: var(--problem);
+      }
+      .issue-important {
+        border-left-color: var(--warning);
+      }
+      .issue-nice {
+        border-left-color: var(--solution);
+      }
+      .issue h3 {
+        margin-bottom: 0.3rem;
+      }
+      .issue .where {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--text-faint);
+        margin: 0.2rem 0 0.6rem;
+      }
+      .issue p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* --- Severity badges --- */
+      .severity {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.22rem 0.6rem;
+        margin-bottom: 0.6rem;
+        color: var(--surface);
+      }
+      .severity-critical {
+        background: var(--problem);
+      }
+      .severity-important {
+        background: var(--warning);
+        color: var(--text);
+      }
+      .severity-nice {
+        background: var(--solution);
+      }
+
+      /* --- Inline badges --- */
+      .badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.2rem 0.55rem;
+        border: 1px solid var(--text);
+        color: var(--text);
+      }
+      .badge-critical {
+        background: var(--problem);
+        color: var(--surface);
+      }
+      .badge-high {
+        background: var(--warning);
+      }
+      .badge-medium {
+        background: var(--surface-sunken);
+      }
+      .badge-low {
+        background: var(--surface-raised);
+        color: var(--text-muted);
+      }
+      .badge-fixed {
+        background: var(--solution);
+        color: var(--surface);
+      }
+
+      /* --- Callouts --- */
+      .callout {
+        margin: 0.8rem 0 0;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--border-strong);
+        border-left: 4px solid var(--border-strong);
+        background: var(--surface-sunken);
+        font-size: 0.92rem;
+      }
+      .callout strong {
+        display: inline-block;
+        margin-right: 0.4rem;
+      }
+      .callout-teal,
+      .callout-solution {
+        border-left-color: var(--solution);
+        background: color-mix(
+          in srgb,
+          var(--solution) 10%,
+          var(--surface-raised)
+        );
+      }
+      .callout-amber,
+      .callout-warning {
+        border-left-color: var(--warning);
+        background: color-mix(
+          in srgb,
+          var(--warning) 18%,
+          var(--surface-raised)
+        );
+      }
+
+      /* --- Strengths --- */
+      .strengths {
+        display: grid;
+        gap: 0.5rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .strength {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.9rem;
+        padding: 0.75rem 0;
+        border-bottom: 2px solid var(--border);
+      }
+      .strength .check {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        color: var(--solution);
+        font-size: 1.3rem;
+        line-height: 1.3;
+      }
+      .strength .text strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .strength .text span {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      /* --- Tables --- */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0 1.5rem;
+        font-size: 0.92rem;
+        border: 2px solid var(--text);
+      }
+      th {
+        text-align: left;
+        padding: 0.6rem 0.9rem;
+        background: var(--text);
+        color: var(--surface);
+        font-family: var(--font-mono);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-right: 1px solid var(--border-strong);
+      }
+      th:last-child {
+        border-right: none;
+      }
+      td {
+        padding: 0.6rem 0.9rem;
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+      td:last-child {
+        border-right: none;
+      }
+      tr:nth-child(even) td {
+        background: var(--surface-sunken);
+      }
+      table.compare td.yes {
+        color: var(--solution);
+        font-weight: 700;
+      }
+      table.compare td.no {
+        color: var(--problem);
+        font-weight: 700;
+      }
+
+      /* --- Code blocks + syntax highlighting --- */
+      pre {
+        background: var(--text);
+        color: var(--surface);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.65;
+        overflow-x: auto;
+        border: 2px solid var(--text);
+      }
+      code {
+        font-family: var(--font-mono);
+      }
+      p code,
+      li code,
+      td code {
+        font-size: 0.88em;
+        background: var(--surface-sunken);
+        padding: 0.1rem 0.35rem;
+      }
+      .tok-keyword {
+        color: var(--warning);
+      }
+      .tok-type {
+        color: var(--warning);
+      }
+      .tok-string {
+        color: #95e1d3;
+      }
+      .tok-comment {
+        color: rgba(244, 244, 240, 0.45);
+        font-style: italic;
+      }
+      .tok-func {
+        color: #6eb5ff;
+      }
+      .tok-number {
+        color: var(--warning);
+      }
+      .tok-generic {
+        color: var(--problem);
+      }
+      .tok-builtin {
+        color: #6eb5ff;
+      }
+      .tok-punct {
+        color: rgba(244, 244, 240, 0.7);
+      }
+      .tok-attr {
+        color: var(--warning);
+      }
+
+      /* --- Dependency tree / ASCII diagrams --- */
+      .dep-tree {
+        background: var(--surface-sunken);
+        border: 2px solid var(--text);
+        padding: 1rem 1.2rem;
+        margin: 1rem 0;
+        font-family: var(--font-mono);
+        font-size: 0.82rem;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .dep-tree .root {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .dep-tree .ok {
+        color: var(--solution);
+      }
+      .dep-tree .unwanted {
+        color: var(--problem);
+      }
+
+      /* --- Inline node-and-arrow diagrams --- */
+      .diagram {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        margin: 1rem 0;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+      }
+      .node {
+        display: inline-block;
+        padding: 0.4rem 0.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: var(--surface-sunken);
+        border: 1px solid var(--text);
+      }
+      .node-core {
+        background: var(--accent);
+        color: var(--surface);
+      }
+      .node-problem {
+        background: var(--problem);
+        color: var(--surface);
+      }
+      .node-good {
+        background: var(--solution);
+        color: var(--surface);
+      }
+      .arrow {
+        color: var(--text-faint);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Grids --- */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1rem 0;
+      }
+
+      /* --- Inline TOC --- */
+      .toc {
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+        padding: 1rem 1.3rem;
+        margin: 1rem 0 1.5rem;
+      }
+      .toc h3 {
+        margin-bottom: 0.5rem;
+      }
+      .toc ul {
+        list-style: none;
+        padding: 0;
+      }
+      .toc li {
+        margin: 0.25rem 0;
+      }
+      .toc a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+      .toc a:hover {
+        color: var(--accent);
+      }
+
+      /* --- Migration / numbered steps --- */
+      .migration-step {
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 1rem;
+        margin: 1rem 0;
+        padding: 1.1rem;
+        background: var(--surface-raised);
+        border: 2px solid var(--text);
+        border-left: 6px solid var(--accent);
+      }
+      .migration-num {
+        font-family: var(--font-mono);
+        font-weight: 900;
+        font-size: 1.8rem;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .migration-content h4 {
+        margin-bottom: 0.2rem;
+      }
+      .migration-content p {
+        margin-bottom: 0;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+      }
+
+      /* --- Before/After comparison --- */
+      .compare-header {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin: 1rem 0 0.5rem;
+      }
+      .compare-before,
+      .compare-after {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.4rem 0.7rem;
+        color: var(--surface);
+      }
+      .compare-before {
+        background: var(--problem);
+      }
+      .compare-after {
+        background: var(--solution);
+      }
+      .compare-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+      .compare-row pre {
+        margin: 0;
+      }
+
+      /* --- Footer --- */
+      .footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 3px solid var(--text);
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        font-family: var(--font-mono);
+      }
+
+      /* --- Responsive --- */
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: block;
+        }
+      }
+      @media (max-width: 768px) {
+        .layout {
+          flex-direction: column;
+          padding: 1rem;
+        }
+        .top-bar {
+          padding: 0.6rem 1rem;
+          flex-wrap: wrap;
+          gap: 0.3rem;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .compare-header,
+        .compare-row {
+          grid-template-columns: 1fr;
+        }
+        .scorecard,
+        .stat-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-right: none;
+        }
+        .score-card:nth-child(1),
+        .stat-card:nth-child(1),
+        .score-card:nth-child(2),
+        .stat-card:nth-child(2) {
+          border-bottom: 3px solid var(--text);
+        }
+        .migration-step {
+          grid-template-columns: 1fr;
+        }
+        .hero-shapes {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Full-bleed top bar (optional — remove for quieter reports) -->
+    <div class="top-bar">
+      <span>ARCHITECTURE DEEPENING</span>
+      <span>2026-12-07</span>
+      <span>CRUSH &middot; READ-ONLY SCAN</span>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar" data-nav>
+        <nav>
+          <div class="label">Candidates</div>
+          <a href="#recommendation">Recommendation</a>
+          <a href="#legend">Legend &amp; scope</a>
+          <a href="#candidate-route-table">01 Route table</a>
+          <a href="#candidate-service-seam">02 Service seam</a>
+          <a href="#candidate-first-admin">03 First admin</a>
+          <a href="#candidate-login-stylesheet">04 Login stylesheet</a>
+          <a href="#candidate-serve-path">05 Serve path</a>
+          <a href="#candidate-gate-seam">06 Gate seam</a>
+          <a href="#recorded">Recorded, not re-proposed</a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="hero">
+          <div class="hero-shapes">
+            <div class="bar"></div>
+            <div class="circle"></div>
+            <div class="square"></div>
+            <div class="tri"></div>
+          </div>
+          <div class="eyebrow">ARCHITECTURE DEEPENING &middot; 2026-12-07</div>
+          <h1>Deepening candidates: setup/</h1>
+          <p class="subtitle">
+            Scanned the 17 production files of <code>setup/</code> (3,485 lines)
+            and its 561-line README at commit <code>019c521d</code>, with the
+            three in-repo consumers, the ADRs and the recorded open items as
+            context. Six candidates. None designs an interface yet.
+          </p>
+          <div class="meta">
+            <span class="tag amber">Scope: setup/ at 019c521d</span>
+            <span class="tag">Config: 78 fields</span>
+            <span class="tag">Tests: 43 files, 8,388 lines</span>
+            <span class="tag teal">Verdict: deepen one, stop</span>
+          </div>
+        </header>
+
+        <section id="recommendation">
+          <h2><span class="num">00</span>Top recommendation</h2>
+          <div class="callout callout-teal">
+            <strong><a href="#candidate-route-table">01 &middot; Derive every mount from one route table</a></strong>
+            It is the only candidate that lands inside v4 without touching the
+            public interface, and every other candidate adds a mounted surface
+            or a config group through the files it collapses. Its absence is
+            already costing merge conflicts and a red gate.
+          </div>
+        </section>
+
+        <section id="legend">
+          <h2><span class="num">&#9670;</span>Legend &amp; scope</h2>
+          <div class="diagram">
+            <div class="node">box = one place a fact lives</div>
+            <div class="arrow">&rarr;</div>
+            <div class="node">arrow = the same fact, copied by hand</div>
+          </div>
+          <p>
+            Every count below comes from a command run at
+            <code>019c521d</code> (awk over <code>config.go</code>, git blame,
+            rg, wc). <strong>Config grew 30 &rarr; 78 fields</strong> since the
+            2026-08-16 composability report (by first-authored month: Aug 30,
+            Sep 21, Oct 7, Nov 19, Dec 1). Not looked at: test internals beyond
+            package and identifier reach, generated templ code, the hand-wiring
+            inside <code>e2e/server</code>.
+          </p>
+        </section>
+
+        <section id="candidate-route-table">
+          <h2><span class="num">01</span>Candidate &middot; Route table</h2>
+
+          <article class="card">
+            <h3>Derive every mount from one route table</h3>
+            <p>
+              <span class="badge badge-critical">Strong</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              setup/mount.go:51-150 &middot; setup/route_postures.go:19-189 &middot;
+              setup/machine.go:57-76 &middot; setup/sync_pull.go:41-100 &middot;
+              setup/config_paths.go:12-25, 33-77, 145-181, 200-271 &middot;
+              setup/config_validate.go:265-284
+            </div>
+
+            <div class="compare-header">
+              <div class="compare-before">Before &middot; one surface, many copies</div>
+              <div class="compare-after">After &middot; one row</div>
+            </div>
+            <div class="compare-row">
+              <div class="diagram">
+                <div class="node">attach &middot; 4 files</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">mount &middot; 3 files</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">posture row &middot; 2 files</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">6 path lists</div>
+              </div>
+              <div class="diagram">
+                <div class="node">route table</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">Mount</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">RoutePostures</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">path rules</div>
+              </div>
+            </div>
+
+            <p>
+              <strong>Problem.</strong> Each mounted surface is re-declared
+              in six to eight places, so one new endpoint means edits in five
+              production files and two lanes adding endpoints collide in the
+              same files.
+            </p>
+            <p>
+              <strong>Solution.</strong> One table of mounted surfaces per
+              bundle becomes the single place a route exists; Mount,
+              RoutePostures, the path rules and the route lists in the docs all
+              derive from it.
+            </p>
+            <ul>
+              <li>One endpoint, one row</li>
+              <li>Mount and manifest cannot drift</li>
+              <li>Path rules checked once</li>
+              <li>Gate becomes a column</li>
+              <li>Parked tracking branch rebases clean</li>
+              <li>Route docs list the table</li>
+            </ul>
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th>Measured</th>
+                  <th>Today</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>LivePath</code>, the simplest opt-in endpoint (one field, one public handler)</td>
+                  <td class="no">25 occurrences on 19 lines across 5 production files</td>
+                </tr>
+                <tr>
+                  <td>The same paths enumerated for normalize, shape, root, distinct, shell-reject and field-name tables</td>
+                  <td class="no">6 hand-kept lists</td>
+                </tr>
+                <tr>
+                  <td>Two lanes adding endpoints (sync pull 2026-11-30, client tracking branch)</td>
+                  <td class="no">Rebase conflicts in config_paths.go, mount.go, README.md, AGENTS.md</td>
+                </tr>
+                <tr>
+                  <td>The sibling panel already does this</td>
+                  <td class="yes">adminui/routes.go:88-117: one routeSpec table drives mux and manifest</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="callout callout-amber">
+              <strong>Feeds and follows</strong>
+              The manifest pins live inline in
+              <code>setup/route_postures_test.go:27-108</code>; the
+              <code>setup</code> leg of the route-posture gate is red on master
+              right now (CI run 47718977351, cause not read). Candidate 06
+              lands as this table's gate column; TODO_LIST.md:165 adds three
+              script knobs through it.
+            </div>
+          </article>
+        </section>
+
+        <section id="candidate-service-seam">
+          <h2><span class="num">02</span>Candidate &middot; Service seam</h2>
+
+          <article class="card">
+            <h3>Collapse the service-source triple into one seam</h3>
+            <p>
+              <span class="badge badge-critical">Strong</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              setup/setup.go:216-248 &middot; setup/config_validate.go:62-95, 121-149, 316-342
+              &middot; setup/config.go:54-93, 125-166, 684-698 &middot;
+              setup/diagnostics.go:76-82 &middot; setup/README.md:282-323
+            </div>
+
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th>Fact</th>
+                  <th>Today</th>
+                  <th>After</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Lists naming the flattened service-construction fields</td>
+                  <td class="no">Four hand-kept lists: 14, 12, 10 and 9 names</td>
+                  <td class="yes">One</td>
+                </tr>
+                <tr>
+                  <td>Config.CommandMiddleware with Service or ServiceConfig set</td>
+                  <td class="no">Accepted, never read, no test</td>
+                  <td class="yes">Cannot happen</td>
+                </tr>
+                <tr>
+                  <td>Config.ProjectionHostOptions, Config.UserViewCache</td>
+                  <td class="no">Same</td>
+                  <td class="yes">Same fix</td>
+                </tr>
+                <tr>
+                  <td>Read models on the flattened path</td>
+                  <td class="no">SQLite only; Postgres needs the escape hatch</td>
+                  <td class="yes">Whatever the service takes</td>
+                </tr>
+                <tr>
+                  <td>A new usermgmt knob</td>
+                  <td class="no">Field, copy, conflict list, doc, README row</td>
+                  <td class="yes">Nothing in setup</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p>
+              <strong>Problem.</strong> Config mirrors usermgmt.ServiceConfig
+              in four hand-kept lists that already disagree, so three flattened
+              fields are accepted and then ignored.
+            </p>
+            <p>
+              <strong>Solution.</strong> One seam decides where the
+              <code>usermgmt.Service</code> comes from; the mirror and its
+              precedence prose disappear, and nothing can be both accepted and
+              ignored.
+            </p>
+            <ul>
+              <li>Silent drops become impossible</li>
+              <li>One list, one place</li>
+              <li>Flattened path gains Postgres</li>
+              <li>Precedence prose disappears</li>
+              <li>Tests hit one seam</li>
+            </ul>
+            <div class="callout callout-amber">
+              <strong>Found while scanning (not fixed)</strong>
+              <code>resolveServiceConfig</code> copies 14 fields
+              (setup.go:228-244); <code>serviceConstructionConflicts</code>
+              names 12 (config_validate.go:319-335). The three reads of
+              CommandMiddleware, ProjectionHostOptions and UserViewCache sit
+              only on the flattened branch (setup.go:232, 241, 243). They were
+              added 2026-09-18, 2026-11-03 and 2026-11-04, after the conflict
+              list of 2026-08-29, and no test names them. README:298-299
+              promises "nothing is silently ignored".
+            </div>
+            <div class="callout callout-amber">
+              <strong>ADR 0062 &middot; one breaking window</strong>
+              Removing flattened fields breaks Config, so the full collapse
+              waits for v5 or rides a deprecation. Recorded open since
+              2026-08-16 (composability round 2, P1; ROADMAP.md line 361).
+              New since then: the mirror grew 10 &rarr; 14 and the drift became
+              a silent drop.
+            </div>
+          </article>
+        </section>
+
+        <section id="candidate-first-admin">
+          <h2><span class="num">03</span>Candidate &middot; First admin</h2>
+
+          <article class="card">
+            <h3>Own the first admin grant</h3>
+            <p>
+              <span class="badge badge-critical">Strong</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              setup/diagnostics.go:9-71 &middot; setup/setup.go:128-130 &middot;
+              examples/setup-demo/main.go:104, 239-262
+            </div>
+
+            <div class="compare-header">
+              <div class="compare-before">Before &middot; warning plus snippet</div>
+              <div class="compare-after">After &middot; behind the interface</div>
+            </div>
+            <div class="compare-row">
+              <div class="diagram">
+                <div class="node">New</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">panel mounted</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">403 for everyone</div>
+              </div>
+              <div class="diagram">
+                <div class="node">New</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">first grant included</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">panel reachable</div>
+              </div>
+            </div>
+
+            <p>
+              <strong>Problem.</strong> New mounts an admin panel nobody can
+              open; the first grant is consumer code that three audited
+              consumers got wrong.
+            </p>
+            <p>
+              <strong>Solution.</strong> The first-admin grant becomes
+              behaviour of the bundle behind an opt-in, so a fresh install
+              boots with a reachable panel instead of a warning.
+            </p>
+            <ul>
+              <li>First run reaches the panel</li>
+              <li>Grant uses the durable path</li>
+              <li>Demo loses its seed code</li>
+              <li>New consumers cannot err</li>
+              <li>Boot warning becomes rare</li>
+            </ul>
+            <p>
+              <strong>Measured.</strong> <code>warnOnUnreachableAdminPanel</code>
+              prints a copy-paste <code>GrantRoles</code> snippet
+              (diagnostics.go:9-14, 64-70) and its own comment counts three
+              consumption audits that shipped an unreachable panel
+              (diagnostics.go:22-25). The flagship demo seeds by hand after
+              New (24 lines, <code>log.Fatalf</code> on failure), so New warns
+              on every demo boot; the e2e battery's log shows it (CI run
+              47718977351). No bootstrap exists in setup or usermgmt
+              production code.
+            </p>
+          </article>
+        </section>
+
+        <section id="candidate-login-stylesheet">
+          <h2><span class="num">04</span>Candidate &middot; Login stylesheet</h2>
+
+          <article class="card">
+            <h3>Ship the login page stylesheet</h3>
+            <p>
+              <span class="badge badge-high">Worth exploring</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              setup/config.go:622-628 &middot; setup/README.md:127-165 &middot;
+              examples/setup-demo/main.go:41-46, 110-117 &middot;
+              loginpage/README.md:207-217 &middot; flake.nix:945, 1018, 1121
+            </div>
+
+            <div class="compare-header">
+              <div class="compare-before">Before &middot; consumer compiles</div>
+              <div class="compare-after">After &middot; bundle serves</div>
+            </div>
+            <div class="compare-row">
+              <div class="diagram">
+                <div class="node">New</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">unstyled login page</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">consumer runs Tailwind</div>
+              </div>
+              <div class="diagram">
+                <div class="node">New</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">styled login page</div>
+              </div>
+            </div>
+
+            <p>
+              <strong>Problem.</strong> The one call stops at an unstyled
+              login page: admin and dashboard ship embedded stylesheets, the
+              login page makes the consumer compile one.
+            </p>
+            <p>
+              <strong>Solution.</strong> The login stylesheet becomes part of
+              what New serves, with the consumer-compiled path as the opt-out.
+            </p>
+            <ul>
+              <li>One call becomes true</li>
+              <li>No Tailwind toolchain to start</li>
+              <li>README styling section shrinks</li>
+              <li>Demo drops its build app</li>
+            </ul>
+            <p>
+              <strong>Measured.</strong> README:135-137: skip this and the page
+              renders "structurally correct but unstyled HTML". The siblings
+              embed 107 KB (<code>adminui/assets/admin-tw.css</code>) and 88 KB
+              (<code>dashboardui/assets/dashboard-tw.css</code>); the demo's
+              hand-compiled sheet is 86 KB. flake.nix has build apps for the
+              admin bundle, the dashboard bundle and the demo sheet, none for
+              a login bundle.
+            </p>
+            <div class="callout callout-amber">
+              <strong>Trade to weigh</strong>
+              The recorded 2026-10-04 decision (TODO_LIST.md:196) chose the
+              consumer-compiled path as the unblock, not as a rejection. An
+              embedded default costs bundle bytes, a regen step on every
+              templ-components bump, and the class-set gate the two siblings
+              already carry.
+            </div>
+          </article>
+        </section>
+
+        <section id="candidate-serve-path">
+          <h2><span class="num">05</span>Candidate &middot; Serve path</h2>
+
+          <article class="card">
+            <h3>Choose the serve path where it is configured</h3>
+            <p>
+              <span class="badge badge-high">Worth exploring</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              setup/run.go:47-106 &middot; setup/run_appkit.go:13-152 &middot;
+              setup/config.go:385-450 &middot; setup/README.md:78-125
+            </div>
+
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th>Fact</th>
+                  <th>Today</th>
+                  <th>After</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Serve paths reading one Config</td>
+                  <td class="no">3: Run, RunHandler, RunWithAppkit</td>
+                  <td class="yes">One seam, checked once</td>
+                </tr>
+                <tr>
+                  <td>Fields Run and RunHandler ignore: Metrics, Version, AppkitServerTiming, three hook slices</td>
+                  <td class="no">6, silently</td>
+                  <td class="yes">0</td>
+                </tr>
+                <tr>
+                  <td>Path the README calls recommended</td>
+                  <td class="no">Run (README:81), the one without a drain flip</td>
+                  <td class="yes">The production path</td>
+                </tr>
+                <tr>
+                  <td>Why New cannot check</td>
+                  <td class="no">The path is chosen after New</td>
+                  <td class="yes">Chosen and checked together</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p>
+              <strong>Problem.</strong> Three serve paths read one Config, six
+              fields are silently ignored on two of them, and the README
+              recommends the path without the drain flip.
+            </p>
+            <p>
+              <strong>Solution.</strong> The serve path becomes a value chosen
+              and validated in one place, so a Metrics config can never ride a
+              server that ignores it.
+            </p>
+            <ul>
+              <li>No silently ignored fields</li>
+              <li>One drain story</li>
+              <li>README recommends one path</li>
+              <li>Health shadowing told once</li>
+            </ul>
+            <div class="callout callout-amber">
+              <strong>ADR 0052 &middot; appkit stays opt-in</strong>
+              The default flip is deferred to v5, and ADR 0052 (c) records why
+              New cannot validate today: "Mount() cannot know which run path a
+              consumer will call". The narrow form (honour or reject the six
+              fields off the appkit path) stays inside that decision; one
+              serve path reopens it.
+            </div>
+          </article>
+        </section>
+
+        <section id="candidate-gate-seam">
+          <h2><span class="num">06</span>Candidate &middot; Gate seam</h2>
+
+          <article class="card">
+            <h3>Make the session gate a seam</h3>
+            <p>
+              <span class="badge badge-high">Worth exploring</span>
+              <span class="badge">in-process</span>
+            </p>
+            <div class="where">
+              setup/session_gate.go:9-44 &middot; setup/bundle.go:138-140 &middot;
+              setup/config_validate.go:230-237, 265-284 &middot;
+              setup/config.go:684-698 &middot; setup/doc.go:150-154
+            </div>
+
+            <div class="compare-header">
+              <div class="compare-before">Before &middot; gate hard-wired</div>
+              <div class="compare-after">After &middot; two adapters</div>
+            </div>
+            <div class="compare-row">
+              <div class="diagram">
+                <div class="node">shell bundle</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">7 gated surfaces</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">rejected at New</div>
+              </div>
+              <div class="diagram">
+                <div class="node">gate seam</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">two adapters</div>
+                <div class="arrow">&rarr;</div>
+                <div class="node">7 surfaces mount</div>
+              </div>
+            </div>
+
+            <p>
+              <strong>Problem.</strong> Seven session-gated surfaces are
+              refused in shell mode because the gate is hard-wired to
+              usermgmt; three files promise an injectable gate in a future
+              release.
+            </p>
+            <p>
+              <strong>Solution.</strong> The gate becomes a seam with two
+              adapters, the usermgmt session gate and a consumer-supplied one,
+              so the shell mounts the same surfaces.
+            </p>
+            <ul>
+              <li>Two adapters make it real</li>
+              <li>Shell mounts feeds again</li>
+              <li>Promise becomes code</li>
+              <li>Rides the route table</li>
+            </ul>
+            <p>
+              <strong>Measured.</strong> The rejection lists SSEPath,
+              DataStarPath, the four machine endpoints and SyncPullPath
+              (config_validate.go:270-278) and its own message carries the
+              promise (config_validate.go:234, again config.go:698 and
+              doc.go:154). A second adapter is already named in ADR 0054:
+              webphone, the identity-external consumer that authenticates
+              against a PBX directory.
+            </p>
+            <div class="callout callout-amber">
+              <strong>ADR 0054 &middot; recorded, not yet built</strong>
+              TODO_LIST.md:210 says ship the injectable gate or delete the
+              promise. ROADMAP.md line 49 keeps the larger form, the
+              setup/core split, GO-conditional on the consumer's flip trigger
+              (packet row C314).
+            </div>
+          </article>
+        </section>
+
+        <section id="recorded">
+          <h2><span class="num">07</span>Recorded, not re-proposed</h2>
+          <p>
+            Already decided or already in flight; listed so the next step does
+            not re-derive them.
+          </p>
+          <table class="compare">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Recorded at</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Bundle.App, bundle-wide enrichment, SyncPushPath, OpenAPI mount</td>
+                <td>Owner packet row C401 (docs/proposals/2026-12-04_owner-decision-packet.md:121)</td>
+                <td class="no">NO for v4; revisit on a second ask</td>
+              </tr>
+              <tr>
+                <td>Client tracking, setup stage</td>
+                <td>TODO_LIST.md:181; branch feat/client-tracking-setup (15 setup files, +1,603 lines)</td>
+                <td>Parked behind root v4.20.0</td>
+              </tr>
+              <tr>
+                <td>htmx self-hosting knobs (three more path fields)</td>
+                <td>TODO_LIST.md:165</td>
+                <td>Open; cheaper after candidate 01</td>
+              </tr>
+              <tr>
+                <td>setup.Config CSPBuilder passthrough</td>
+                <td>TODO_LIST.md:202</td>
+                <td>Open</td>
+              </tr>
+              <tr>
+                <td>setup/core split</td>
+                <td>ROADMAP.md line 49; packet row C314</td>
+                <td>GO-conditional</td>
+              </tr>
+              <tr>
+                <td>Compile gate over module-README fences</td>
+                <td>TODO_LIST.md:213</td>
+                <td>Open</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <footer class="footer">
+          <p>
+            Generated 2026-12-07 &middot; Reviewed against 019c521d &middot;
+            All counts from commands at that commit
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Progressive-enhancement scrollspy. Nav still works without JS via anchor links. -->
+    <script>
+      (function () {
+        if (!("IntersectionObserver" in window)) return;
+        var nav = document.querySelector("[data-nav]");
+        if (!nav) return;
+        var links = nav.querySelectorAll('a[href^="#"]');
+        var ids = Array.from(links).map(function (l) {
+          return l.getAttribute("href").slice(1);
+        });
+        var sections = ids
+          .map(function (id) {
+            return document.getElementById(id);
+          })
+          .filter(Boolean);
+        if (!sections.length) return;
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                links.forEach(function (link) {
+                  link.classList.toggle(
+                    "active",
+                    link.getAttribute("href") === "#" + entry.target.id,
+                  );
+                });
+              }
+            });
+          },
+          { rootMargin: "-80px 0px -60% 0px", threshold: 0 },
+        );
+        sections.forEach(function (s) {
+          observer.observe(s);
+        });
+      })();
+    </script>
+  </body>
+</html>
