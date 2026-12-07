@@ -86,8 +86,13 @@ func TestActionErrorMessage_TenantNameExistsNamesTheTenant(t *testing.T) {
 		t.Errorf("actionErrorMessage = %q, want it to name Acme", got)
 	}
 
-	withoutName := errorfamily.NewConflict("usermgmt.tenant.name_exists", "a live tenant already uses this name")
-	if got, want := actionErrorMessage(withoutName), actionErrorMessages["usermgmt.tenant.name_exists"]; got != want {
+	withoutName := errorfamily.NewConflict(
+		"usermgmt.tenant.name_exists",
+		"a live tenant already uses this name",
+	)
+	if got, want := actionErrorMessage(
+		withoutName,
+	), actionErrorMessages["usermgmt.tenant.name_exists"]; got != want {
 		t.Errorf("actionErrorMessage = %q, want the table's guidance %q", got, want)
 	}
 }
@@ -118,12 +123,23 @@ func TestActionErrorMessage_ExternalAccountConflictNamesBothRows(t *testing.T) {
 	anonymous := actionErrorMessage(withoutRows)
 	for _, want := range []string{"linked to another live user", "Unlink it there first"} {
 		if !strings.Contains(anonymous, want) {
-			t.Errorf("actionErrorMessage without context = %q, want it to contain %q", anonymous, want)
+			t.Errorf(
+				"actionErrorMessage without context = %q, want it to contain %q",
+				anonymous,
+				want,
+			)
 		}
 	}
 
-	if fallback := actionErrorFallback(errorfamily.Conflict); named == fallback || anonymous == fallback {
-		t.Errorf("actionErrorMessage used the generic conflict fallback %q; want code-specific guidance (named %q, without context %q)",
-			fallback, named, anonymous)
+	if fallback := actionErrorFallback(
+		errorfamily.Conflict,
+	); named == fallback ||
+		anonymous == fallback {
+		t.Errorf(
+			"actionErrorMessage used the generic conflict fallback %q; want code-specific guidance (named %q, without context %q)",
+			fallback,
+			named,
+			anonymous,
+		)
 	}
 }
