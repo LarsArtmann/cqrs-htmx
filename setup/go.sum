@@ -162,8 +162,8 @@ github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1 h1:6uFGmHlnjwlh/SS4odBjShdV
 github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1/go.mod h1:3DxmfqQPe13Ke81xQOWDEVU1tdcq+lqpWpjfXPS1bKY=
 github.com/larsartmann/cqrs-htmx/v4 v4.19.1 h1:u4YY6f5ac80z2AcHUEM5gSd8chiHGiBGJO9/LFPuc+4=
 github.com/larsartmann/cqrs-htmx/v4 v4.19.1/go.mod h1:RAUelVslR9FSQxi5KMmS/Di4TPC2D/2iAbaleA0eYSQ=
-github.com/larsartmann/go-appkit v0.13.1 h1:kmKucyICV5L6GAU2ZcprarfS4qRGnNmp1J7mwDMXscU=
-github.com/larsartmann/go-appkit v0.13.1/go.mod h1:I3p2Fn1OmjFaG9Eepeu9MmUfzByS7vlBNj7u0GAJQxw=
+github.com/larsartmann/go-appkit v0.14.0 h1:jYKtnO+3KgvqWHDJvs1dIEfoEckQ2lPOuTCb/2gsBqw=
+github.com/larsartmann/go-appkit v0.14.0/go.mod h1:7sam6hOwC8K4Yq2uE93SrJU2l2UC6tzYyDPq8r6+SzE=
 github.com/larsartmann/go-atomic-write v0.7.0 h1:SSnclXDZybKrooR3WRwTSlCSajdnh1ZRpIOqIOPv3DA=
 github.com/larsartmann/go-atomic-write v0.7.0/go.mod h1:rIkglf/MmsaEMMWykVE6wFwvDHtfcYm5t2qb4m9C+VU=
 github.com/larsartmann/go-branded-id v0.8.0 h1:ih8Va3I2PNEU/+OES8GWU+P0BLhcKqeculL1jJaBqwY=
@@ -258,6 +258,8 @@ github.com/larsartmann/go-sse/ssetest v0.5.0 h1:6QQ9rURjqScKfkV8BmpNdoMSW5pxsNVs
 github.com/larsartmann/go-sse/ssetest v0.5.0/go.mod h1:mTBSF8nBmmw3Eb7DOKWqgmp0B1unUOFcjt6WGdUJT0o=
 github.com/larsartmann/httputil v1.9.1 h1:xK1Shj1c5RO+ZnNIQPy38BfiVW1YX9MPo1HlpTL2wHQ=
 github.com/larsartmann/httputil v1.9.1/go.mod h1:ElMauQaCLA+4BXwSyFYazwTUl0Ezu33NogMBF9YEJWQ=
+github.com/larsartmann/httputil/endpoints v0.1.0 h1:XKTjCdid8QJlAHVCfMHyH6mIcggVl7+i8MP9lm3kiAc=
+github.com/larsartmann/httputil/endpoints v0.1.0/go.mod h1:GV4lslKhjJ86qyqVZkQngPtrXR9x53S66tNvGfxda5U=
 github.com/larsartmann/httputil/server_timing v1.0.3 h1:V1ypfid9TvWznr/qH3p+1uH8034goI3lSwyqIrl6KCY=
 github.com/larsartmann/httputil/server_timing v1.0.3/go.mod h1:cUEEFxKMtKtSXsNDr0dRtWrso+Ch/U/gLN3QeR5Gf0g=
 github.com/larsartmann/templ-components v1.28.0 h1:/OlDn7Q8clY9eYPTkfA/wxgS6NLRfZoWQM4GgUWwGXU=

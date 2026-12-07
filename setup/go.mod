@@ -13,7 +13,7 @@ require (
 	github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1
 	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1
 	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
-	github.com/larsartmann/go-appkit v0.13.1
+	github.com/larsartmann/go-appkit v0.14.0
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-cqrs-lite/event/v4/eventtest v0.4.0
@@ -94,6 +94,7 @@ require (
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
 	github.com/larsartmann/go-retry v0.9.0 // indirect
 	github.com/larsartmann/go-sqlitestore v0.1.2 // indirect
+	github.com/larsartmann/httputil/endpoints v0.1.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/templ-components v1.28.0 // indirect
 	github.com/larsartmann/templ-components/errorpage v1.28.0 // indirect

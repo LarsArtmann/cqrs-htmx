@@ -43,7 +43,7 @@ require (
 	github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1 // indirect
 	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1 // indirect
 	github.com/larsartmann/cqrs-htmx/v4 v4.19.1 // indirect
-	github.com/larsartmann/go-appkit v0.13.1 // indirect
+	github.com/larsartmann/go-appkit v0.14.0 // indirect
 	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
@@ -83,6 +83,7 @@ require (
 	github.com/larsartmann/go-sqlitestore v0.1.2 // indirect
 	github.com/larsartmann/go-sse v0.7.0 // indirect
 	github.com/larsartmann/httputil v1.9.1 // indirect
+	github.com/larsartmann/httputil/endpoints v0.1.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/templ-components v1.28.0 // indirect
 	github.com/larsartmann/templ-components/errorpage v1.28.0 // indirect
