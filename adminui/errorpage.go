@@ -1,6 +1,7 @@
 package adminui
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -39,6 +40,7 @@ const tenantGoneMessage = "This tenant no longer exists. Refresh the list and tr
 var actionErrorMessages = map[string]string{
 	"usermgmt.tenant.already_exists":         "A tenant with this ID already exists. Pick a different identifier.",
 	"usermgmt.tenant.name_required":          "A tenant name is required.",
+	"usermgmt.tenant.name_exists":            "A live tenant already uses this name (case and spacing ignored). Pick a different name, or merge the two from the duplicates report.",
 	"usermgmt.tenant_suspend.not_found":      tenantGoneMessage,
 	"usermgmt.tenant_reactivate.not_found":   tenantGoneMessage,
 	"usermgmt.tenant_delete.not_found":       tenantGoneMessage,
@@ -96,13 +98,35 @@ func actionErrorStatus(f errorfamily.Family) int {
 	}
 }
 
+// tenantNameExistsMessage is the create form's answer to a name collision: it
+// names the tenant that already holds the name when the service attached it,
+// so the refusal reads as an answer instead of a dead end.
+func tenantNameExistsMessage(err error) string {
+	const guidance = "A live tenant already uses this name (case and spacing ignored). Pick a different name, or merge the two from the duplicates report."
+
+	if contextual, ok := errors.AsType[errorfamily.Contextual](err); ok {
+		if name := contextual.ErrorContext()["existing_tenant_name"]; name != "" {
+			return "A live tenant named \"" + name + "\" already uses this name (case and spacing ignored). " +
+				"Pick a different name, or merge the two from the duplicates report."
+		}
+	}
+
+	return guidance
+}
+
 // actionErrorMessage returns the user-safe message for a failed action —
 // used where the flow redirects back with a toast instead of rendering an
 // error page (member add/remove/role-update).
 func actionErrorMessage(err error) string {
-	if message, ok := actionErrorMessages[errorfamily.Code(err)]; ok {
+	code := errorfamily.Code(err)
+	if code == "usermgmt.tenant.name_exists" {
+		return tenantNameExistsMessage(err)
+	}
+
+	if message, ok := actionErrorMessages[code]; ok {
 		return message
 	}
+
 	return actionErrorFallback(errorfamily.Classify(err))
 }
 
@@ -113,6 +137,10 @@ func (h *Handler) writeActionError(w http.ResponseWriter, r *http.Request, actio
 	family := errorfamily.Classify(err)
 	code := errorfamily.Code(err)
 	message, known := actionErrorMessages[code]
+	if code == "usermgmt.tenant.name_exists" {
+		message, known = tenantNameExistsMessage(err), true
+	}
+
 	if !known {
 		message = actionErrorFallback(family)
 	}

@@ -536,6 +536,11 @@ type tenantDetailData struct {
 	// options) the combobox degrades to a plain input.
 	SuggestURL string
 
+	// MergeCandidates lists the live tenants the detail page's merge action can
+	// name as the survivor. The viewed tenant is included and marked Current;
+	// the action hides when there is no other tenant to merge into.
+	MergeCandidates []tenantSwitchOption
+
 	// AddMemberError is the inline guidance shown when the last add attempt
 	// named no known account. AddMemberEmail preserves what was typed so the
 	// admin can correct it instead of retyping from scratch.
