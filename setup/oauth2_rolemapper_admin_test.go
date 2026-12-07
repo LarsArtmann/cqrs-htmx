@@ -50,11 +50,11 @@ func (idpRoleMapperOAuth2Stub) FinishLogin(context.Context, string, string, stri
 
 // idpRoleMapperByGroups maps the IdP's "groups" claim onto usermgmt roles: a
 // member of "admins" holds the admin role.
-func idpRoleMapperByGroups(_ context.Context, claims map[string]any) ([]usermgmt.Role, error) {
+func idpRoleMapperByGroups(_ context.Context, claims map[string]any) ([]identitymodel.Role, error) {
 	groups, _ := claims["groups"].([]any)
 	for _, group := range groups {
 		if group == "admins" {
-			return []usermgmt.Role{usermgmt.RoleAdmin}, nil
+			return []identitymodel.Role{identitymodel.RoleAdmin}, nil
 		}
 	}
 
@@ -115,10 +115,12 @@ func getThroughBundle(t *testing.T, client *http.Client, target string) bundleAn
 	if err != nil {
 		t.Fatalf("GET %s: %v", target, err)
 	}
+
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		t.Fatalf("GET %s: read body: %v", target, err)
 	}
+
 	if err := resp.Body.Close(); err != nil {
 		t.Errorf("GET %s: close body: %v", target, err)
 	}
@@ -139,6 +141,7 @@ func oauthStateFromRedirect(t *testing.T, redirect string) string {
 	if err != nil {
 		t.Fatalf("parse the provider redirect %q: %v", redirect, err)
 	}
+
 	state := parsed.Query().Get("state")
 	if state == "" {
 		t.Fatalf("the provider redirect carries no state token: %q", redirect)
@@ -176,16 +179,18 @@ func signInThroughBundle(t *testing.T, client *http.Client, serverURL string) {
 }
 
 // signedInUserID reads the signed-in user's ID out of the /auth/me JSON.
-func signedInUserID(t *testing.T, meBody string) usermgmt.UserID {
+func signedInUserID(t *testing.T, meBody string) identitymodel.UserID {
 	t.Helper()
 
 	var me struct {
 		ID string `json:"id"`
 	}
+
 	if err := json.Unmarshal([]byte(meBody), &me); err != nil {
 		t.Fatalf("decode the /auth/me body: %v", err)
 	}
-	userID, err := usermgmt.ParseUserID(me.ID)
+
+	userID, err := identitymodel.ParseUserID(me.ID)
 	if err != nil {
 		t.Fatalf("the /auth/me body carries the user ID %q: %v", me.ID, err)
 	}
@@ -208,6 +213,7 @@ func newIdpRoleMapperBundle(t *testing.T, mapper usermgmt.OAuth2RoleMapper) (*Bu
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
+
 	t.Cleanup(func() {
 		if err := bundle.Close(); err != nil {
 			t.Errorf("Bundle.Close: %v", err)
@@ -236,13 +242,13 @@ func TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
 		mapper     usermgmt.OAuth2RoleMapper
-		wantRoles  []usermgmt.Role
+		wantRoles  []identitymodel.Role
 		wantStatus int
 	}{
 		{
 			name:       "IdP group admins becomes an admin the default authorizer admits",
 			mapper:     idpRoleMapperByGroups,
-			wantRoles:  []usermgmt.Role{usermgmt.RoleAdmin},
+			wantRoles:  []identitymodel.Role{identitymodel.RoleAdmin},
 			wantStatus: http.StatusOK,
 		},
 		{
@@ -265,12 +271,14 @@ func TestOAuth2RoleMapper_AdminAuthorizerSeesIdpRoles(t *testing.T) {
 			}
 
 			userID := signedInUserID(t, me.body)
+
 			roles, err := bundle.Service.Authz().RolesForUser(
-				userID, usermgmt.NewTenantID(identitymodel.WildcardDomain),
+				userID, identitymodel.NewTenantID(identitymodel.WildcardDomain),
 			)
 			if err != nil {
 				t.Fatalf("RolesForUser after the OAuth2 login: %v", err)
 			}
+
 			slices.Sort(roles)
 
 			if !slices.Equal(roles, tc.wantRoles) {
