@@ -5,6 +5,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/larsartmann/go-error-family"
 )
 
 func TestPanel_StyledBadRequest(t *testing.T) {
@@ -68,5 +70,24 @@ func TestPanel_UnauthenticatedStyled(t *testing.T) {
 	}
 	if !strings.Contains(rec.Body.String(), "Sign in required") {
 		t.Error("styled 401 should contain the title")
+	}
+}
+
+// TestActionErrorMessage_TenantNameExistsNamesTheTenant (issue #47): a name
+// collision reads as an answer, and an error that carries no name keeps the
+// table's guidance instead of the family fallback.
+func TestActionErrorMessage_TenantNameExistsNamesTheTenant(t *testing.T) {
+	t.Parallel()
+
+	withName := errorfamily.NewConflict("usermgmt.tenant.name_exists", "a live tenant already uses this name").
+		WithContext("existing_tenant_id", "01MTENANT0000000000000000A").
+		WithContext("existing_tenant_name", "Acme")
+	if got := actionErrorMessage(withName); !strings.Contains(got, `"Acme"`) {
+		t.Errorf("actionErrorMessage = %q, want it to name Acme", got)
+	}
+
+	withoutName := errorfamily.NewConflict("usermgmt.tenant.name_exists", "a live tenant already uses this name")
+	if got, want := actionErrorMessage(withoutName), actionErrorMessages["usermgmt.tenant.name_exists"]; got != want {
+		t.Errorf("actionErrorMessage = %q, want the table's guidance %q", got, want)
 	}
 }
