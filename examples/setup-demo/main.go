@@ -22,14 +22,13 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/larsartmann/httputil"
-
 	ds "github.com/larsartmann/cqrs-htmx/datastar/v4"
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/setup/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
 	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
 	"github.com/larsartmann/go-sse"
+	"github.com/larsartmann/httputil"
 )
 
 const (

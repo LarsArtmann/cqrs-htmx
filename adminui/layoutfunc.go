@@ -151,13 +151,7 @@ func assetURLs(basePath string) (css []string, scripts []string) {
 func (p pageData) meta() PageMeta {
 	nav := make([]NavLink, 0, len(p.Nav))
 	for _, item := range p.Nav {
-		nav = append(nav, NavLink{
-			Href:     item.Href,
-			Label:    item.Label,
-			Icon:     item.Icon,
-			Active:   item.Active,
-			Verbatim: item.Verbatim,
-		})
+		nav = append(nav, NavLink(item))
 	}
 
 	css, scripts := assetURLs(p.BasePath)

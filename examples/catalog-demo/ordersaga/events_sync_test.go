@@ -6,9 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/larsartmann/go-cqrs-lite/systemscenario/v4"
-
 	"github.com/larsartmann/cqrs-htmx/examples/catalog-demo/ordersaga"
+	"github.com/larsartmann/go-cqrs-lite/systemscenario/v4"
 )
 
 // eventUniverse mirrors the `--events-file` JSON shape the gfl CLI's drift

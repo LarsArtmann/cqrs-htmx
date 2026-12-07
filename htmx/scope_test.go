@@ -64,6 +64,7 @@ func TestLoadScopeFor(t *testing.T) {
 // that value, not from the headers.
 func TestLoadScopeForReadsTheParsedContext(t *testing.T) {
 	boosted := httptest.NewRequest(http.MethodGet, "/items/42", nil)
+
 	boosted = boosted.WithContext(htmx.WithRequest(
 		boosted.Context(),
 		&htmx.Request{IsHTMX: true, IsBoosted: true},
@@ -73,6 +74,7 @@ func TestLoadScopeForReadsTheParsedContext(t *testing.T) {
 	}
 
 	targeted := httptest.NewRequest(http.MethodGet, "/items/42", nil)
+
 	targeted = targeted.WithContext(htmx.WithRequest(
 		targeted.Context(),
 		&htmx.Request{IsHTMX: true, Target: "#items"},
