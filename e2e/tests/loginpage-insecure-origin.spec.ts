@@ -17,10 +17,17 @@ import { expect, test, type BrowserContext } from "@playwright/test";
  * served from the e2e server through request routing, and the precondition
  * is asserted, so the spec fails loudly if the browser ever starts trusting
  * that origin.
+ *
+ * Visibility is asserted through the `hidden` class, the contract the
+ * embedded script toggles: the e2e server serves the page without its
+ * stylesheet, so Tailwind's `display: none` never applies here.
  */
 
 // Not resolvable by design: every request for it is routed to the server.
 const INSECURE_HOST = "loginpage-insecure.test";
+
+// A class attribute that lists Tailwind's `hidden`.
+const hidden = /\bhidden\b/;
 
 function baseURL(): string {
   return test.info().project.use.baseURL ?? "http://localhost:18923";
@@ -45,20 +52,21 @@ test("untrusted origin: passkey forms give way to the address notice", async ({ 
   expect(await page.evaluate(() => window.isSecureContext)).toBe(false);
   expect(await page.evaluate(() => typeof window.PublicKeyCredential)).toBe("undefined");
 
-  await expect(page.locator("#lp-login-form")).toBeHidden();
-  await expect(page.locator("#lp-register-section")).toBeHidden();
+  await expect(page.locator("#lp-login-form")).toHaveClass(hidden);
+  await expect(page.locator("#lp-register-section")).toHaveClass(hidden);
   // Not "Don't have an account?" without its link.
-  await expect(page.locator("#lp-register-prompt")).toBeHidden();
+  await expect(page.locator("#lp-register-prompt")).toHaveClass(hidden);
   // This browser supports passkeys (the control below proves it); the page
   // must not blame it.
-  await expect(page.locator("#lp-no-webauthn")).toBeHidden();
+  await expect(page.locator("#lp-no-webauthn")).toHaveClass(hidden);
 
-  await expect(page.locator("#lp-insecure-origin")).toBeVisible();
+  await expect(page.locator("#lp-insecure-origin")).not.toHaveClass(hidden);
   await expect(page.locator("#lp-insecure-address")).toHaveText(origin);
-  const local = `http://localhost:${new URL(baseURL()).port}/login`;
+  const local = `http://localhost:${new URL(baseURL()).port || "80"}/login`;
   await expect(page.locator("#lp-localhost-link")).toHaveText(local);
   await expect(page.locator("#lp-localhost-link")).toHaveAttribute("href", local);
-  await expect(page.locator("#lp-https-hint")).toBeHidden();
+  await expect(page.locator("#lp-localhost-hint")).not.toHaveClass(hidden);
+  await expect(page.locator("#lp-https-hint")).toHaveClass(hidden);
 });
 
 test("control: the same page on localhost keeps the passkey form", async ({ page }) => {
@@ -67,8 +75,8 @@ test("control: the same page on localhost keeps the passkey form", async ({ page
   expect(await page.evaluate(() => window.isSecureContext)).toBe(true);
   expect(await page.evaluate(() => typeof window.PublicKeyCredential)).toBe("function");
 
-  await expect(page.locator("#lp-login-form")).toBeVisible();
-  await expect(page.locator("#lp-register-prompt")).toBeVisible();
-  await expect(page.locator("#lp-insecure-origin")).toBeHidden();
-  await expect(page.locator("#lp-no-webauthn")).toBeHidden();
+  await expect(page.locator("#lp-login-form")).not.toHaveClass(hidden);
+  await expect(page.locator("#lp-register-prompt")).not.toHaveClass(hidden);
+  await expect(page.locator("#lp-insecure-origin")).toHaveClass(hidden);
+  await expect(page.locator("#lp-no-webauthn")).toHaveClass(hidden);
 });
