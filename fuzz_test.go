@@ -79,11 +79,29 @@ func FuzzSanitizeRedirectURL(f *testing.F) {
 	f.Add("/a/../b/c")
 	f.Add("//evil.com")
 	f.Add("data:text/html,<script>alert(1)</script>")
+	f.Add(`/\\evil.example`)
+	f.Add("/\\t/evil.com")
+	f.Add("///evil.example")
+	f.Add(" //evil.example")
+	f.Add("/login?next=%2Fitems&page=2")
+	f.Add("/items#top")
 
-	f.Fuzz(func(_ *testing.T, rawURL string) {
-		url, ok := sanitizeRedirectURL(rawURL)
-		_ = url
-		_ = ok
+	f.Fuzz(func(t *testing.T, rawURL string) {
+		got, ok := sanitizeRedirectURL(rawURL)
+		if !ok {
+			if got != "" {
+				t.Fatalf("sanitizeRedirectURL(%q) refused the target but returned %q, want an empty string", rawURL, got)
+			}
+
+			return
+		}
+
+		if got != rawURL {
+			t.Fatalf("sanitizeRedirectURL(%q) = %q, want the input unchanged", rawURL, got)
+		}
+		if !strings.HasPrefix(got, "/") || strings.HasPrefix(got, "//") || strings.Contains(got, `\\`) {
+			t.Fatalf("sanitizeRedirectURL(%q) accepted a target that leaves the origin or is malformed: %q", rawURL, got)
+		}
 	})
 }
 
