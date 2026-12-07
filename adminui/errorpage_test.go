@@ -91,3 +91,39 @@ func TestActionErrorMessage_TenantNameExistsNamesTheTenant(t *testing.T) {
 		t.Errorf("actionErrorMessage = %q, want the table's guidance %q", got, want)
 	}
 }
+
+// TestActionErrorMessage_ExternalAccountConflictNamesBothRows (issue #46): a
+// merge refused because the loser's external account is held by another live
+// user names the account and that holder, the way the merge service attaches
+// them; an error that carries no context keeps the code's own guidance instead
+// of the family fallback.
+func TestActionErrorMessage_ExternalAccountConflictNamesBothRows(t *testing.T) {
+	t.Parallel()
+
+	withRows := errorfamily.NewConflict("usermgmt.merge_users.external_account_conflict",
+		"external account is linked to another live user; unlink it there first").
+		WithContextAny("provider", "github").
+		WithContextAny("subject", "s-1").
+		WithContextAny("loser_id", "01LOSER000000000000000000A").
+		WithContextAny("holder_id", "01HOLDER")
+	named := actionErrorMessage(withRows)
+	for _, want := range []string{"github", "s-1", "01HOLDER"} {
+		if !strings.Contains(named, want) {
+			t.Errorf("actionErrorMessage = %q, want it to name %q", named, want)
+		}
+	}
+
+	withoutRows := errorfamily.NewConflict("usermgmt.merge_users.external_account_conflict",
+		"external account is linked to another live user; unlink it there first")
+	anonymous := actionErrorMessage(withoutRows)
+	for _, want := range []string{"linked to another live user", "Unlink it there first"} {
+		if !strings.Contains(anonymous, want) {
+			t.Errorf("actionErrorMessage without context = %q, want it to contain %q", anonymous, want)
+		}
+	}
+
+	if fallback := actionErrorFallback(errorfamily.Conflict); named == fallback || anonymous == fallback {
+		t.Errorf("actionErrorMessage used the generic conflict fallback %q; want code-specific guidance (named %q, without context %q)",
+			fallback, named, anonymous)
+	}
+}
