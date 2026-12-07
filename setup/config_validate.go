@@ -312,7 +312,13 @@ func (c Config) validateDisableAuth() error {
 }
 
 // serviceConstructionConflicts lists the flattened service-construction fields
-// that are set. Only meaningful when Service or ServiceConfig is also set.
+// that are set. Only meaningful when Service or ServiceConfig is also set, or
+// in the identity-external shell, which builds no service at all.
+//
+// This table must name every field resolveServiceConfig copies on the
+// flattened path: a missing entry is a field the bundle drops silently beside
+// an explicit service source. config_contract_spec_test.go holds it complete
+// by deriving the set from usermgmt.ServiceConfig.
 func (c Config) serviceConstructionConflicts() []string {
 	var conflicts []string
 
@@ -323,6 +329,7 @@ func (c Config) serviceConstructionConflicts() []string {
 		{"EventStore", c.EventStore != nil},
 		{"EventBus", c.EventBus != nil},
 		{"ReadModelDB", c.ReadModelDB != nil},
+		{"UserViewCache", c.UserViewCache != nil},
 		{"TOTP", c.TOTP != nil},
 		{"WebAuthn", c.WebAuthn != nil},
 		{"OAuth2", c.OAuth2 != nil},
@@ -331,6 +338,8 @@ func (c Config) serviceConstructionConflicts() []string {
 		{"Logger", c.Logger != nil},
 		{"AsyncStartup", c.AsyncStartup},
 		{"OnProjectionFailed", c.OnProjectionFailed != nil},
+		{"ProjectionHostOptions", len(c.ProjectionHostOptions) > 0},
+		{"CommandMiddleware", len(c.CommandMiddleware) > 0},
 		{"Observability", c.Observability != nil},
 	} {
 		if set.set {

@@ -295,8 +295,11 @@ defer func() { _ = svc.Close() }()     // you own its lifecycle
 
 The bundle sources its shared stores from the service (`svc.Journal()`,
 `svc.EventBus()`), so panels observe the exact infrastructure your service
-publishes to. Service-construction fields (`EventStore`, `TOTP`, ... `AsyncStartup`)
-are rejected as conflicts in this mode — nothing is silently ignored.
+publishes to. All fifteen service-construction fields (`EventStore`,
+`EventBus`, `ReadModelDB`, `UserViewCache`, `TOTP`, `WebAuthn`, `OAuth2`,
+`OAuth2RoleMapper`, `SessionTTL`, `Logger`, `AsyncStartup`, `OnProjectionFailed`,
+`ProjectionHostOptions`, `CommandMiddleware`, `Observability`) are rejected as
+conflicts in this mode — nothing is silently ignored.
 
 ### ServiceConfig override (escape hatch)
 
@@ -316,11 +319,11 @@ defer func() { _ = bundle.Close() }() // closes the service it built
 ```
 
 Precedence is `Service` > `ServiceConfig` > flattened fields. `Service` and
-`ServiceConfig` are mutually exclusive, and either conflicts with the flattened
-service-construction fields (`EventStore`, `TOTP`, ... `AsyncStartup`) — set
-those inside `ServiceConfig` instead. The bundle applies exactly one default on
-top of your override: a nil `AuditLog` gets the in-memory audit log, matching
-the flattened path.
+`ServiceConfig` are mutually exclusive, and either conflicts with the same
+fifteen flattened service-construction fields (listed under "Bringing your own
+service") — set those inside `ServiceConfig` instead. The bundle applies
+exactly one default on top of your override: a nil `AuditLog` gets the in-memory
+audit log, matching the flattened path.
 
 ### Shared SSE endpoint
 
@@ -528,6 +531,36 @@ AFTER `bundle.SessionMiddleware()`, which enriches but never blocks.
 - `docs/guides/setup-vs-hand-wiring.md` — the decision tree: when setup is the wrong answer
 - `examples/setup-demo/` — runnable demo of the whole bundle
 - `docs/guides/async-projection-startup.md` — the readiness model behind `/health`
+
+## Tests
+
+The module has two kinds of tests, and they do not compete:
+
+- **Plain `go test`** (`setup/*_test.go`): the original suite. It stays as it is.
+- **The BDD suite** (Ginkgo): `setup/setup_suite_test.go` bootstraps it,
+  `setup/helpers_test.go` holds its black-box helpers, and one `*_spec_test.go`
+  per subject holds the specs. New behavior lands here.
+
+| Spec file                    | Subject                                                                                                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config_contract_spec_test.go` | The Config contract: beside an adopted `Service`, a `ServiceConfig` override or the identity-external shell, every service-construction field is refused and named; on the flattened path each one is accepted; and the tables behind those examples stay complete when a field is added. |
+| `consumer_journey_spec_test.go` | Consumer journeys: the first five minutes with no configuration, and one journey per knob that had no test before (`CommandMiddleware`, `LoginCSSPath`, `SyncClientPath`, `ProjectionHostOptions`, `OAuth2RoleMapper`, `UserViewCache`). |
+
+```bash
+# the whole module, both kinds
+GOEXPERIMENT=jsonv2 go test ./setup/ -count=1 -race
+
+# the BDD suite alone, with every spec name printed
+GOEXPERIMENT=jsonv2 go test ./setup/ -count=1 -race -run TestSetupSuite -args -ginkgo.v
+```
+
+The suite holds itself to four rules: specs are black-box (`package setup_test`),
+every subject is built fresh for the spec that uses it (a `BeforeEach` when
+several specs share the construction), same-shape cases are `DescribeTable`s,
+and waiting is `Eventually`, never a sleep. `ginkgolinter` runs on the module
+with `forbid-focus-container` and `forbid-spec-pollution`, so a committed
+`FDescribe` or `FIt` cannot silence it. The recipe for every suite in the repo
+is `docs/guides/testing-bdd.md`.
 
 ## Benchmarks
 

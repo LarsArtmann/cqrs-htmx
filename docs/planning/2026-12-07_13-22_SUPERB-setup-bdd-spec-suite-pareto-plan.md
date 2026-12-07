@@ -258,20 +258,32 @@ stash of someone else's files.
 
 ## 11. Execution ledger
 
-Filled during execution. One line per coarse task; deviations name the task id.
+One line per coarse task. Every number below was taken by command on 2026-12-07.
 
 | Coarse | State | Receipt |
 | ------ | ----- | ------- |
-| C1     |       |         |
-| C2     |       |         |
-| C3     |       |         |
-| C4     |       |         |
-| C5     |       |         |
-| C6     |       |         |
-| C7     |       |         |
-| C8     |       |         |
-| C9     |       |         |
-| C10    |       |         |
-| C11    |       |         |
-| C12    |       |         |
-| C13    |       |         |
+| C1     | done  | Plan committed as the first commit of the branch and rebased onto master together with the wave; corpus 77855 to 78134 with its ledger line |
+| C2     | done  | Worktree `/home/lars/.cache/ch-bdd/wt` on `bdd/setup-spec-suite`; ginkgo v2.34.0 and gomega v1.44.0 are direct requires (`setup/go.mod:32-33`); baseline green: 215 tests, `ok` in 15.8 s under `-race` |
+| C3     | done  | `setup/setup_suite_test.go` (`TestSetupSuite`) and `setup/helpers_test.go`; `go vet` clean |
+| C4     | done  | RED receipt before the fix: 80 specs, 68 passed, 12 failed. Nine of the twelve were the defect (three fields, each beside an adopted `Service`, a `ServiceConfig` override and the shell); three were authoring errors corrected in place: a sorted list compared with a declaration-ordered one, a 404 assumption, and a journal assumption |
+| C5     | done  | Three entries added to `serviceConstructionConflicts` (`setup/config_validate.go`); the three doc lists in `setup/config.go` and two README paragraphs trued; focused run green; no in-repo consumer sets the three fields beside a source (K2 clear) |
+| C6     | done  | Mirror spec, no-stray spec, classification spec (78 fields in 13 categories) and the 15-entry acceptance table green. Sabotage proof: with the `CommandMiddleware` entry dropped, 3 of 4 focused specs fail; the file was restored byte-identical |
+| C7     | done  | Eight specs: the first five minutes (three), `CommandMiddleware` (two), `LoginCSSPath` (three) |
+| C8     | done  | Four specs: `SyncClientPath` (three; the opt-out asserts on what is NOT served, because the login page at `/` answers 200), `ProjectionHostOptions` (one) |
+| C9     | done  | Seven specs: `OAuth2RoleMapper` (four, plus the nil-mapper control) and `UserViewCache` (two) |
+| C10    | done  | `golangci-lint run ./...` in `setup`: 0 issues, after `golangci-lint fmt`, two one-line fixes and the `gochecknoglobals` exclusion scoped to the suite's own files. Sabotage proof: a planted `FDescribe` is refused ("Focus container found"); the file was restored byte-identical |
+| C11    | done  | Budget row 25 to 27 (`setup` prints 27 of 27 OK; the root's 22 of 19 OVER is older and not this wave's); README footprint regenerated, byte-identical to the renderer (five rows moved); two CHANGELOG entries; the `setup/README.md` "Tests" section; `docs/guides/testing-bdd.md` (139 lines, 2637 links checked); one AGENTS.md bullet; three TODO rows; corpus 78134 to 78287, re-measured on the rebased tree |
+| C12    | done  | Full `go test ./setup/ -count=1 -race` green (13.4 s); coverage 94.7 percent against the threshold of 80 (93.0 before); tidy sweep "setup tidied"; conflict markers clean over 2,289 files. Hermetic `GOWORK=off` build of `setup` is red by construction at HEAD (the untagged `usermgmt.OAuth2RoleMapper`, owned by the tag train), K4 as foreseen |
+| C13    | done  | This plan lands together with the wave it sequenced: the branch is rebased onto master, fast-forwarded into it and pushed in one step, so this row is true the moment the file is readable on master. The commit message carries the full narrative; the worktree and the branch are removed right after the push |
+
+### Deviations from the fine list
+
+- F36 is three `It`s under one `Describe`, not one spec.
+- F43 and F44 lost two assertions: "the defaults mount when no path is set" is already `TestMount_SyncPull_ServesBothSyncScripts`, and "the defaults are not mounted beside custom paths" follows from the field holding one value.
+- F46, the control for `ProjectionHostOptions`, was dropped: without the option the recorder is connected to nothing, so the control proves nothing.
+- F52 was re-based on the persistence config the README documents (a SQLite journal and a SQLite read model). The first draft used an in-memory journal with `ReadModelDB` alone, and the user did not survive the restart: hydration runs only with a `CheckpointStore`, and an in-memory journal replays nothing. That is the documented behavior, not a defect, and the journey now asserts the row is in the database the moment the registration returns, then the 409 after a restart.
+- F54 was dropped as ceremony: it would have asserted that a field without a read model does nothing.
+- F35 and F58 ran as in-place sabotage proofs, each restored byte-identical and followed by a clean run.
+- Twelve of the 78 fine tasks were executed by subagents in manager mode, one file each, every edit reviewed from the diff by the manager.
+- Context true-up at landing: the context table was measured at `2ad1cbf6`. While the wave ran, master gained `setup/oauth2_rolemapper_admin_test.go` (the nine-issue pass: an internal test that the IdP-mapped roles reach the default admin authorizer). So five of the six fields in the last context row, not six, were unnamed on the tree the suite landed on. The four `OAuth2RoleMapper` journeys and the nil-mapper control stay: through the public surface they pin the claims the mapper sees and that the admin role follows the provider at the next login, which that test does not assert; its nil-mapper case and this suite's control pin the same behavior.
+- Landing (C13): master moved while the wave ran, so the branch was rebased before it landed. The four files both sides touched (`README.md`, `AGENTS.md`, `TODO_LIST.md`, `docs/status/README.md`) keep both sides, the other sessions' text byte-identical and this wave's after it, and `docs/CORPUS_BASELINE` was re-measured on the rebased tree at each commit: 77855 to 78134 to 78287.

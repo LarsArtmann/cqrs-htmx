@@ -29,6 +29,7 @@ linters:
     - exhaustruct
     - forcetypeassert
     - funlen
+    - ginkgolinter
     - gochecknoglobals
     - gochecknoinits
     - gochecksumtype
@@ -98,6 +99,9 @@ linters:
         - github\.com/larsartmann/go-sse\.Event$
         - net/http\.Cookie$
         - net/http\.ServerConfig$
+    ginkgolinter:
+      forbid-focus-container: true
+      forbid-spec-pollution: true
     gocritic:
       disabled-checks:
         - ifElseChain
@@ -155,6 +159,17 @@ linters:
         text: 'Error return value of `.*(Body\.Close|Rollback)`'
         linters:
           - errcheck
+      # Ginkgo spec trees are package-level `var _ = Describe(...)` by design.
+      # Scoped to the suite's own files: an older test file carries its own
+      # directive, which a module-wide exemption would turn into a dead one.
+      - path: (_spec|_suite|helpers)_test\.go$
+        linters:
+          - gochecknoglobals
+      # Ginkgo's dot imports are the documented idiom for Describe/It/Expect.
+      - path: _test\.go
+        text: dot-imports
+        linters:
+          - revive
     paths:
       - \.gen\.go$
       - _mock\.go$

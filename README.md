@@ -360,17 +360,17 @@ Dependency direction is strict: identity-model is the pure domain source of trut
 
 ### Dependency footprint
 
-Generated 2026-12-04 by `scripts/checks/dep-footprint.sh` — **never hand-edit these numbers**; regenerate and paste whenever any go.mod changes (a release-checklist step). `direct` = non-indirect requires in the module's go.mod; `closure` = the module graph build list (`GOWORK=off go list -m all` line count); `go` = the module's go directive. The script measures all 32 module directories in the repo (examples and test scaffolding included); this table shows the published modules.
+Generated 2026-12-08 by `scripts/checks/dep-footprint.sh` — **never hand-edit these numbers**; regenerate and paste whenever any go.mod changes (a release-checklist step). `direct` = non-indirect requires in the module's go.mod; `closure` = the module graph build list (`GOWORK=off go list -m all` line count); `go` = the module's go directive. The script measures all 32 module directories in the repo (examples and test scaffolding included); this table shows the published modules.
 
 | Module                       | direct | closure | go floor |
 | ---------------------------- | ------ | ------- | -------- |
-| adminui                      | 12     | 234     | 1.27     |
+| adminui                      | 13     | 234     | 1.27     |
 | auditlog                     | 4      | 86      | 1.27     |
 | dashboardui                  | 25     | 229     | 1.27     |
 | datastar                     | 7      | 56      | 1.27     |
 | e2e/server                   | 22     | 309     | 1.27     |
 | examples/admin-demo          | 12     | 236     | 1.27     |
-| examples/async-startup-demo  | 1      | 272     | 1.27     |
+| examples/async-startup-demo  | 1      | 273     | 1.27     |
 | examples/basic               | 8      | 77      | 1.27     |
 | examples/catalog-demo        | 10     | 235     | 1.27     |
 | examples/dashboard-demo      | 12     | 200     | 1.27     |
@@ -379,18 +379,18 @@ Generated 2026-12-04 by `scripts/checks/dep-footprint.sh` — **never hand-edit 
 | examples/middleware-showcase | 3      | 67      | 1.27     |
 | examples/observability-demo  | 11     | 156     | 1.27     |
 | examples/samber-do-demo      | 15     | 286     | 1.27     |
-| examples/setup-demo          | 7      | 272     | 1.27     |
+| examples/setup-demo          | 7      | 273     | 1.27     |
 | examples/sync-demo           | 6      | 67      | 1.27     |
 | examples/system-demo         | 6      | 246     | 1.27     |
 | gfl-usermgmt                 | 7      | 244     | 1.27     |
-| .                            | 19     | 78      | 1.27     |
+| .                            | 22     | 91      | 1.27     |
 | health                       | 6      | 103     | 1.27     |
 | huma                         | 6      | 120     | 1.27     |
 | identity-model               | 8      | 54      | 1.27     |
-| integration_test             | 37     | 336     | 1.27     |
+| integration_test             | 37     | 337     | 1.27     |
 | legalparty-model             | 10     | 76      | 1.27     |
 | loginpage                    | 7      | 234     | 1.27     |
-| setup                        | 25     | 275     | 1.27     |
+| setup                        | 27     | 284     | 1.27     |
 | systemadapter                | 22     | 249     | 1.27     |
 | usermgmt                     | 30     | 232     | 1.27     |
 | usermgmt/oauth2              | 4      | 6       | 1.27     |
