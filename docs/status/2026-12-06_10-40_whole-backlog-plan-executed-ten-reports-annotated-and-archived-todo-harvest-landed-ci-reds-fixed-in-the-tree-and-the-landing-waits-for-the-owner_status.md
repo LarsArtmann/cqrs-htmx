@@ -91,21 +91,21 @@ Self-review, answering the three questions the owner asked. Forgotten: nothing o
 
 | # | Item | Who or model | Verify with |
 | --- | --- | --- | --- |
-| f1 | Commit the working tree (the conflict resolution, the plan's work, the archive rounds) and push; decide whether the sibling session's root edits (d6) ride along or wait | owner | `git status --short` shows only what stays; `check-conflict-markers.sh` on the tip |
-| f2 | Repair or restart the commit service unit (packet row C406) | owner | the journal shows a commit, not a deferral |
-| f3 | Decide packet row C403: the recorded tag train now, or the three-module pre-train first | owner | CI on master green in build, test, lint (setup) and lint (usermgmt) |
-| f4 | Decide packet rows C404, C405, C331 and C101 | owner | the rows are answered in the packet |
-| f5 | Final marker pass on the four reports (spec files under `/tmp/cqrs-plan/pm/`), then archive round 26 (successor TODO_LIST.md) | flash agents, then the manager's single archive command | `annotate bare-rows` and `prose-items` print 0 for each; the archive tool's rc 0; TAIL_BASELINE 15 to 11 |
-| f6 | The closing gates: the docs-gates battery after the archive, `nix run .#check-modules`, the cheap-gate sweep, the tidy gate last | manager | receipts `receipt-docs-gates-post.out`, `receipt-check-modules-final.out`, `final/sweep2.log`; every red named per leg |
-| f7 | Rewrite `CURRENT_FOCUS.md` (As of 2026-12-06, one active thread, no row numbers) | flash agent | every number in the file was produced by a command; `check-docs-links.sh` rc 0 |
-| f8 | Annotate this report | flash agent | `check-status-rows.py` rc 0; zero bare rows |
-| f9 | Decide audit-all: drain or re-pin (packet row C130, ROADMAP open question 39) | owner | the pin and the figure agree |
-| f10 | Annotate the seven older live reports (c3) | a later session, reader maps first | 556 bare items to zero, then archive |
-| f11 | After the tag train: the bench-spike receipt and the quiet-machine receipts (b3, b4) | a later session | three receipts in a session report |
-| f12 | The landed rows in their order (c1, c2, c5, c7, c8, c9, c10, c12) | later sessions | each row's own Verify clause |
-| f13 | Decide the root dependency budget after `f89de52a` (20 requires against 19) | owner | `bash scripts/checks/check-dep-budgets.sh` rc 0 |
-| f14 | After the commit: the go-health-dashboard sweep (`scripts/tools/bump-dep.sh 'larsartmann/go-health-dashboard$' v0.15.0 --commit --lint`), then `nix run .#check-release-train -- --refresh-cache --strict-lag 0` | owner or the next session | train lag 0; the pre-push hook's train leg green |
-| f15 | The 31 new branching-flow findings (d12): fix them, or refresh the baseline with triage verdicts | a later session | `nix run .#check-branching-flow` rc 0 |
+| ~~f1~~ | ~~Commit the working tree (the conflict resolution, the plan's work, the archive rounds) and push; decide whether the sibling session's root edits (d6) ride along or wait~~ done — 2026-12-06: the daemon committed the tree in `4ba3a908` and it was pushed (origin/master `03ae2304` since 23:54, CI run 47718977351); the hand-commit policy question is packet row C408 | ~~owner~~ | ~~`git status --short` shows only what stays; `check-conflict-markers.sh` on the tip~~ |
+| f2 | Repair or restart the commit service unit (packet row C406) **→ routed to the owner decision packet row C406** | owner | the journal shows a commit, not a deferral |
+| f3 | Decide packet row C403: the recorded tag train now, or the three-module pre-train first **→ routed to the owner decision packet row C403** | owner | CI on master green in build, test, lint (setup) and lint (usermgmt) |
+| f4 | Decide packet rows C404, C405, C331 and C101 **→ routed to the owner decision packet rows C404, C405, C331 and C101** | owner | the rows are answered in the packet |
+| ~~f5~~ | ~~Final marker pass on the four reports (spec files under `/tmp/cqrs-plan/pm/`), then archive round 26 (successor TODO_LIST.md)~~ done — 2026-12-06 13:36 (archive round 26: four reports moved, TAIL_BASELINE 15 to 11) | ~~flash agents, then the manager's single archive command~~ | ~~`annotate bare-rows` and `prose-items` print 0 for each; the archive tool's rc 0; TAIL_BASELINE 15 to 11~~ |
+| ~~f6~~ | ~~The closing gates: the docs-gates battery after the archive, `nix run .#check-modules`, the cheap-gate sweep, the tidy gate last~~ done — 2026-12-06: the receipts receipt-docs-gates-post.out, receipt-docs-gates-final.out, receipt-check-modules-final.out, receipt-check-modules-head.out, receipt-tidy-final.out and the sweep under final/ in the manager ledger directory ~/.cache/cqrs-plan/pm/ name every red (b5) | ~~manager~~ | ~~receipts `receipt-docs-gates-post.out`, `receipt-check-modules-final.out`, `final/sweep2.log`; every red named per leg~~ |
+| ~~f7~~ | ~~Rewrite `CURRENT_FOCUS.md` (As of 2026-12-06, one active thread, no row numbers)~~ done — 2026-12-06 11:45 (CURRENT_FOCUS.md: As of 2026-12-06) and trued again at 21:23 for the committed tree | ~~flash agent~~ | ~~every number in the file was produced by a command; `check-docs-links.sh` rc 0~~ |
+| ~~f8~~ | ~~Annotate this report~~ done — 2026-12-06 (this marker pass) | ~~flash agent~~ | ~~`check-status-rows.py` rc 0; zero bare rows~~ |
+| f9 | Decide audit-all: drain or re-pin (packet row C130, ROADMAP open question 39) **→ routed to the owner decision packet row C130** | owner | the pin and the figure agree |
+| f10 | Annotate the seven older live reports (c3) **→ routed to TODO_LIST P2 "Annotate the seven older live reports that have no reader map, then archive them" row** | a later session, reader maps first | 556 bare items to zero, then archive |
+| f11 | After the tag train: the bench-spike receipt and the quiet-machine receipts (b3, b4) **→ routed to TODO_LIST P2 "Standing gate receipts on a quiet HEAD: `nix run .#check-modules` as one composite, `.#coverage-gate` per module with the ambient Go, and `.#check-erraudit-strict`" row** | a later session | three receipts in a session report |
+| f12 | The landed rows in their order (c1, c2, c5, c7, c8, c9, c10, c12) **→ routed to the TODO rows named in section c of this report** | later sessions | each row's own Verify clause |
+| f13 | Decide the root dependency budget after `f89de52a` (20 requires against 19) **→ routed to the owner decision packet row C407** | owner | `bash scripts/checks/check-dep-budgets.sh` rc 0 |
+| ~~f14~~ | ~~After the commit: the go-health-dashboard sweep (`scripts/tools/bump-dep.sh 'larsartmann/go-health-dashboard$' v0.15.0 --commit --lint`), then `nix run .#check-release-train -- --refresh-cache --strict-lag 0`~~ done — 2026-12-06: the sweep landed in `a9ee9953` at 18:59:44 and the strict release-train gate is green again (0 train lag, measured 21:18) | ~~owner or the next session~~ | ~~train lag 0; the pre-push hook's train leg green~~ |
+| f15 | The 31 new branching-flow findings (d12): fix them, or refresh the baseline with triage verdicts **→ routed to TODO_LIST P3 "Fix or adjudicate the 31 new branching-flow findings against the baseline of 2026-11-28" row** | a later session | `nix run .#check-branching-flow` rc 0 |
 
 ## g) Questions I can not answer myself
 
