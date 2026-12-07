@@ -8,6 +8,7 @@ import (
 
 	"github.com/a-h/templ"
 	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
+	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 )
 
 // setHTMLNoStoreHeaders sets Content-Type and Cache-Control for HTML responses
@@ -76,4 +77,13 @@ func redirect(w http.ResponseWriter, r *http.Request, path string) {
 // safeRedirectPath delegates to the shared cqrshtmx.SafeRedirectPath.
 func safeRedirectPath(path string) string {
 	return cqrshtmx.SafeRedirectPath(path)
+}
+
+// wantsFragment reports whether a request wants a bare fragment instead of a
+// page: a targeted HTMX request does, a boosted navigation does not (hx-boost
+// swaps the whole body and needs the page, although htmx.RenderPartial is
+// true for it). The list pages decide with it, so a consumer shell that
+// wraps the panel in hx-boost keeps its frame (see [Config.Layout]).
+func wantsFragment(r *http.Request) bool {
+	return htmx.RenderPartial(r) && !htmx.IsBoosted(r)
 }
