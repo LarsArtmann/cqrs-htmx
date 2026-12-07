@@ -16,7 +16,6 @@ import (
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
-	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
