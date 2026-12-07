@@ -134,9 +134,7 @@ func assertRefusedMergeLeftEveryoneLive(t *testing.T, svc *Service, seed mergeCo
 // assertRefusedMergeLeftFoldsUntouched checks the fold, the authoritative
 // projection of the streams: the survivor adopted neither the loser nor the
 // account, and the loser still holds its link, unmerged.
-func assertRefusedMergeLeftFoldsUntouched(
-	t *testing.T, svc *Service, ctx context.Context, seed mergeConflictSeed,
-) {
+func assertRefusedMergeLeftFoldsUntouched(t *testing.T, svc *Service, ctx context.Context, seed mergeConflictSeed) {
 	t.Helper()
 	loserID, holderID := seed.loser.Get().String(), seed.holder.Get().String()
 	survivorAgg, err := aggIDFromUser(seed.survivor)
