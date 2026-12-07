@@ -397,6 +397,7 @@ GOEXPERIMENT=jsonv2 go test ./adminui/ -run XXX -bench BenchmarkUsersPageRender 
 | `Locale`            | BCP-47 language tag for `<html lang>` and date shapes.                                                                                                                                                                                              | `"en"`               |
 | `Dir`               | Writing direction for `<html dir>`; only `"ltr"` / `"rtl"`.                                                                                                                                                                                         | `"ltr"`              |
 | `CSPBuilder`        | Custom Content-Security-Policy served by `Handler.Middleware`.                                                                                                                                                                                      | recommended default  |
+| `Layout`            | Renders every full page inside a consumer-owned document instead of the panel's shell. See "Rendering inside your own page". Nil keeps the standalone document.                                                                                     |
 
 ## What you get
 
