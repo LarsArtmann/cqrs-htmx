@@ -60,7 +60,7 @@ func TestOAuth2RoleMapper_GroupsGrantAdmin(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
 	}
-	defer svc.Close()
+	defer svc.Close() //nolint:errcheck // test cleanup
 
 	_, roles := loginAndRoles(t, context.Background(), svc)
 	want := []Role{RoleAdmin}
@@ -77,7 +77,7 @@ func TestOAuth2RoleMapper_WithoutMapperKeepsFirstLoginRoles(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
 	}
-	defer svc.Close()
+	defer svc.Close() //nolint:errcheck // test cleanup
 
 	_, roles := loginAndRoles(t, context.Background(), svc)
 	if len(roles) != 0 {
@@ -90,7 +90,7 @@ func TestOAuth2RoleMapper_DemotesWhenGroupDisappears(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
 	}
-	defer svc.Close()
+	defer svc.Close() //nolint:errcheck // test cleanup
 	ctx := context.Background()
 
 	_, roles := loginAndRoles(t, ctx, svc)
@@ -141,7 +141,7 @@ func TestOAuth2RoleMapper_UnknownRoleLeavesRolesUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
 	}
-	defer svc.Close()
+	defer svc.Close() //nolint:errcheck // test cleanup
 
 	_, roles := loginAndRoles(t, context.Background(), svc)
 	if len(roles) != 0 {
@@ -154,7 +154,7 @@ func TestOAuth2RoleMapper_UnchangedMappingWritesNoEvent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
 	}
-	defer svc.Close()
+	defer svc.Close() //nolint:errcheck // test cleanup
 	ctx := context.Background()
 
 	userID, _ := loginAndRoles(t, ctx, svc)
@@ -175,7 +175,7 @@ func TestOAuth2RoleMapper_NeverTouchesTenantMemberships(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
 	}
-	defer svc.Close()
+	defer svc.Close() //nolint:errcheck // test cleanup
 	ctx := context.Background()
 
 	userID, _ := loginAndRoles(t, ctx, svc)
@@ -204,7 +204,7 @@ func TestOAuth2RoleMapper_MapperReceivesProviderClaims(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewService: %v", err)
 	}
-	defer svc.Close()
+	defer svc.Close() //nolint:errcheck // test cleanup
 
 	if _, err := runTestOAuth2Login(context.Background(), svc, "idp"); err != nil {
 		t.Fatalf("login: %v", err)
