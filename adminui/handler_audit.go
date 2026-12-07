@@ -14,7 +14,6 @@ import (
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
-	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
@@ -148,7 +147,7 @@ func (h *Handler) auditIndex(w http.ResponseWriter, r *http.Request, user *ident
 	}
 
 	p := h.page("Audit log", "/audit", user, r)
-	if htmx.RenderPartial(r) {
+	if wantsFragment(r) {
 		renderPartial(w, r, auditPanelContent(p, d))
 		return
 	}
