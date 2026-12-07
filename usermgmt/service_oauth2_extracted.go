@@ -135,15 +135,17 @@ func NewOAuth2Service(
 		maxUsers:       maxUsers,
 		registrationMu: registrationMu,
 		emailMu:        new(emailStripeLocks),
-		roleMapper:     nil,
-		memberships:    nil,
-		readModel:      readModel,
-		dispatcher:     dispatcher,
-		sessions:       sessions,
-		sessionTTL:     sessionTTL,
-		logger:         logger,
-		classifyError:  classifyError,
-		audit:          authAuditor{logger: logger, store: store, bus: bus},
+
+		roleMapper:  nil,
+		memberships: nil,
+
+		readModel:     readModel,
+		dispatcher:    dispatcher,
+		sessions:      sessions,
+		sessionTTL:    sessionTTL,
+		logger:        logger,
+		classifyError: classifyError,
+		audit:         authAuditor{logger: logger, store: store, bus: bus},
 	}
 }
 
