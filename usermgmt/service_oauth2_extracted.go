@@ -135,6 +135,8 @@ func NewOAuth2Service(
 		maxUsers:       maxUsers,
 		registrationMu: registrationMu,
 		emailMu:        new(emailStripeLocks),
+		roleMapper:     nil,
+		memberships:    nil,
 		readModel:      readModel,
 		dispatcher:     dispatcher,
 		sessions:       sessions,
