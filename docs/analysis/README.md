@@ -21,15 +21,12 @@ bash scripts/selftests/test-check-branching-flow.sh   # offline fixture self-tes
 
 Semantics (verified empirically 2026-10-05 vs branching-flow 0.2.0):
 
-- `rc 0` — no new findings. **Removed** findings do not fail; removals are
-  the ratchet improving.
-- **A line shift counts as NEW since tool 0.6.7** (measured 2026-12-07): the
-  differ keys a finding by `rule:file:line:column`, so an insertion above a
-  frozen finding reports it as added AND removed (one shifted finding reads
-  `+1 added, -1 removed`). Expect a red gate after edits above frozen
-  findings and re-pin with a drift-sync ledger row. To tell churn from a true
-  finding, diff `rule|file|message` keys against the baseline (the
-  message-keyed semantic diff the ledger rows cite).
+- `rc 0` — no new findings. Removed findings do not fail; removals are the
+  ratchet improving. **Since tool 0.6.7 a line shift counts as NEW**
+  (measured 2026-12-07: the differ keys a finding by `rule:file:line:column`,
+  so an insertion above a frozen finding reads `+1 added, -1 removed`) —
+  re-pin with a drift-sync ledger row, and diff `rule|file|message` keys
+  against the baseline to tell churn from a true finding.
 - `rc 1` — new findings since the baseline. Fix them, or — if adjudicated as
   deliberate — refresh the baseline in the same commit.
 - anything else — tool failure (most commonly the experimental `panic` linter
