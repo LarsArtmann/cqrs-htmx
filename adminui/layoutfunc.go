@@ -116,7 +116,8 @@ type PageMeta struct {
 	Foot templ.Component
 }
 
-// NavLink is one sidebar navigation entry exposed to a [LayoutFunc].
+// NavLink is one sidebar navigation entry: the type the panel's own sidebar
+// renders from AND the type a [LayoutFunc] receives in [PageMeta.Nav].
 type NavLink struct {
 	// Href is the link target. Panel entries are relative to BasePath
 	// ("/users", "/tenants"); consumer [Config.ExtraNav] entries and the
@@ -126,15 +127,18 @@ type NavLink struct {
 	// Label is the display text.
 	Label string
 
-	// Icon is an icon key of the panel's icon set (the same keys the panel's
-	// own sidebar resolves, for example "users", "tenants", "members").
+	// Icon is an icon key of the panel's icon set, resolved by the panel's
+	// svgIcon component (for example "dashboard", "users", "tenants",
+	// "members", "audit").
 	Icon string
 
 	// Active marks the entry matching the current page.
 	Active bool
 
 	// Verbatim reports that Href is rendered as-is: do NOT prefix it with
-	// BasePath.
+	// BasePath. Built-in entries are false and get the prefix; consumer
+	// [Config.ExtraNav] entries and the [Config.DashboardURL] cross-link are
+	// true.
 	Verbatim bool
 }
 
@@ -149,10 +153,8 @@ func assetURLs(basePath string) (css []string, scripts []string) {
 // receives. The nav list is a fresh slice, so a shell cannot mutate the
 // panel's own navigation.
 func (p pageData) meta() PageMeta {
-	nav := make([]NavLink, 0, len(p.Nav))
-	for _, item := range p.Nav {
-		nav = append(nav, NavLink(item))
-	}
+	nav := make([]NavLink, len(p.Nav))
+	copy(nav, p.Nav)
 
 	css, scripts := assetURLs(p.BasePath)
 

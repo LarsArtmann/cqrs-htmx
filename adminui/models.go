@@ -16,20 +16,10 @@ import (
 	"github.com/larsartmann/templ-components/icons"
 )
 
-// NavLink is a single sidebar entry. Icon is a key resolved by the svgIcon
-// templ component (e.g. "dashboard", "users", "tenants", "members", "audit").
-// Verbatim marks consumer ExtraNav entries: their Href is rendered as-is,
-// without the BasePath prefix built-in entries get.
-type NavLink struct {
-	Href     string
-	Label    string
-	Icon     string
-	Active   bool
-	Verbatim bool
-}
-
 // pageData carries everything the Layout needs to render a full page. The page
-// body itself is supplied as templ children (see the *Page components).
+// body itself is supplied as templ children (see the *Page components). Nav
+// holds the panel's sidebar entries ([NavLink], the type a [LayoutFunc]
+// receives); Active is set per page by Handler.page.
 type pageData struct {
 	Title     string
 	BasePath  string
