@@ -16,11 +16,11 @@ import (
 	"github.com/larsartmann/templ-components/icons"
 )
 
-// navItem is a single sidebar entry. Icon is a key resolved by the svgIcon
+// NavLink is a single sidebar entry. Icon is a key resolved by the svgIcon
 // templ component (e.g. "dashboard", "users", "tenants", "members", "audit").
 // Verbatim marks consumer ExtraNav entries: their Href is rendered as-is,
 // without the BasePath prefix built-in entries get.
-type navItem struct {
+type NavLink struct {
 	Href     string
 	Label    string
 	Icon     string
@@ -36,7 +36,7 @@ type pageData struct {
 	Accent    string
 	Brand     string
 	User      *identitymodel.User
-	Nav       []navItem
+	Nav       []NavLink
 	LogoutURL string
 	// CSRFToken is the rendered hidden input for CSRF protection (empty when no
 	// CSRF middleware is active). Render it inside every POST form via

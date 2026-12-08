@@ -24,7 +24,7 @@ import (
 // users that fail [Config.Authorizer], receive 401/403.
 type Handler struct {
 	config       Config
-	nav          []navItem
+	nav          []NavLink
 	adminCSS     http.Handler
 	adminJS      http.Handler
 	adminFavicon http.Handler
@@ -100,16 +100,16 @@ func New(config Config) (*Handler, error) {
 // the consumer's ExtraNav entries (verbatim hrefs), then the optional
 // dashboardui cross-link. ExtraNav precedes the cross-link so consumer
 // ordering is stable regardless of DashboardURL.
-func buildNav(config Config, labels map[string]string) []navItem {
-	var nav []navItem
+func buildNav(config Config, labels map[string]string) []NavLink {
+	var nav []NavLink
 	if config.Mode == ModeTenantAdmin {
-		nav = []navItem{
+		nav = []NavLink{
 			{Href: "/", Label: label(labels, labelNavDashboard), Icon: iconDashboard},
 			{Href: "/members", Label: label(labels, labelNavMembers), Icon: iconMembers},
 			{Href: "/audit", Label: label(labels, labelNavAudit), Icon: iconAudit},
 		}
 	} else {
-		nav = []navItem{
+		nav = []NavLink{
 			{Href: "/", Label: label(labels, labelNavDashboard), Icon: iconDashboard},
 			{Href: patternUsers, Label: label(labels, labelNavUsers), Icon: iconUsers},
 			{Href: "/tenants", Label: label(labels, labelNavTenants), Icon: iconTenants},
@@ -122,12 +122,12 @@ func buildNav(config Config, labels map[string]string) []navItem {
 		if iconKey == "" {
 			iconKey = string(icons.Link)
 		}
-		nav = append(nav, navItem{Href: entry.Href, Label: entry.Label, Icon: iconKey, Verbatim: true})
+		nav = append(nav, NavLink{Href: entry.Href, Label: entry.Label, Icon: iconKey, Verbatim: true})
 	}
 	if config.DashboardURL != "" {
 		// CircleStack (the database glyph), not Chart: the built-in Dashboard
 		// entry already uses Chart, and two sidebar items must not share an icon.
-		nav = append(nav, navItem{
+		nav = append(nav, NavLink{
 			Href:     config.DashboardURL,
 			Label:    label(labels, labelNavEventStore),
 			Icon:     string(icons.CircleStack),
@@ -143,7 +143,7 @@ func buildNav(config Config, labels map[string]string) []navItem {
 // Config.Layout rides along, so the Layout template can hand the page to the
 // consumer's shell.
 func (h *Handler) page(title, active string, user *identitymodel.User, r *http.Request) pageData {
-	nav := make([]navItem, len(h.nav))
+	nav := make([]NavLink, len(h.nav))
 	for i, n := range h.nav {
 		n.Active = n.Href == active
 		nav[i] = n

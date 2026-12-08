@@ -185,7 +185,7 @@ func TestPageDataMeta_NavIsACopy(t *testing.T) {
 	t.Parallel()
 	p := pageData{
 		BasePath: "/admin",
-		Nav:      []navItem{{Href: "/users", Label: "Users", Icon: "users", Active: true}},
+		Nav:      []NavLink{{Href: "/users", Label: "Users", Icon: "users", Active: true}},
 	}
 
 	meta := p.meta()
