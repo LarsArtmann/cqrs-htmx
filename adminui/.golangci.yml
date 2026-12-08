@@ -93,7 +93,7 @@ linters:
       max-complexity: 12
     exhaustruct:
       exclude:
-        - github\.com/larsartmann/cqrs-htmx/adminui/v4\.navItem$
+        - github\.com/larsartmann/cqrs-htmx/adminui/v4\.NavLink$
         - github\.com/larsartmann/cqrs-htmx/adminui/v4\.statCard$
         - github\.com/larsartmann/cqrs-htmx/adminui/v4\.memberRow$
         - github\.com/larsartmann/cqrs-htmx/adminui/v4\.\w+Data$
