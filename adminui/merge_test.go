@@ -9,7 +9,7 @@ import (
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
-	"github.com/larsartmann/go-cqrs-lite/event/v4"
+	"github.com/larsartmann/go-cqrs-lite/id/v4"
 )
 
 func mustMergeTestUserID(t *testing.T, raw string) identitymodel.UserID {
@@ -228,20 +228,17 @@ func TestUserMergeRoute_JournalsTheSubmittedReason(t *testing.T) {
 		t.Fatalf("merge status = %d, body %s", rec.Code, rec.Body.String())
 	}
 
-	journal, ok := svc.Journal().(event.Journal)
-	if !ok {
-		t.Fatalf("svc.Journal() %T does not expose a journal", svc.Journal())
-	}
-	all, err := journal.ReadAll(ctx)
+	stream, err := id.ParseStreamID(loser.User.ID.Get().String())
 	if err != nil {
-		t.Fatalf("ReadAll: %v", err)
+		t.Fatalf("parse the loser's stream id: %v", err)
+	}
+	events, err := svc.Journal().Load(ctx, id.NewStreamRef(identitymodel.AggregateTypeUser, stream))
+	if err != nil {
+		t.Fatalf("load the loser's stream: %v", err)
 	}
 	found := false
-	for _, evt := range all {
+	for _, evt := range events {
 		if evt.Type() != identitymodel.EventUserMergedInto {
-			continue
-		}
-		if evt.StreamID().Get() != loser.User.ID.Get().String() {
 			continue
 		}
 		found = true
@@ -254,6 +251,6 @@ func TestUserMergeRoute_JournalsTheSubmittedReason(t *testing.T) {
 		}
 	}
 	if !found {
-		t.Error("journal holds no UserMergedInto tombstone on the loser's stream")
+		t.Error("the loser's stream holds no UserMergedInto tombstone")
 	}
 }
