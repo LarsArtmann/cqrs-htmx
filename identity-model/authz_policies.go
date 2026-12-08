@@ -173,12 +173,12 @@ func rollback(m policyMutator, applied []undoOp, cause error) error {
 // AddPolicy adds a single RBAC policy rule, refusing an Action or Effect that
 // is not one of the declared vocabulary constants.
 func (a *Authz) AddPolicy(p Policy) error {
-	if err := rejectUnknownVocabularyValue(p.Action.Valid(),
-		"identitymodel.policy.unknown_action", "action", string(p.Action)); err != nil {
+	if err := rejectUnknownVocabularyValue("identitymodel.policy.unknown_action", "action", string(p.Action),
+		p.Action.Valid()); err != nil {
 		return err
 	}
-	if err := rejectUnknownVocabularyValue(p.Effect.Valid(),
-		"identitymodel.policy.unknown_effect", "effect", string(p.Effect)); err != nil {
+	if err := rejectUnknownVocabularyValue("identitymodel.policy.unknown_effect", "effect", string(p.Effect),
+		p.Effect.Valid()); err != nil {
 		return err
 	}
 
@@ -206,10 +206,10 @@ func (a *Authz) mutatePolicy(p Policy, action string, fn func(...any) (bool, err
 }
 
 // rejectUnknownVocabularyValue validates one closed-vocabulary value (Action,
-// Effect, or Role) on the imperative write paths: valid comes from the value's
-// Valid() method, kind names the vocabulary in the message, and code is the
-// Rejection returned when the value is not one of the declared constants.
-func rejectUnknownVocabularyValue(valid bool, code, kind, value string) error {
+// Effect, or Role) on the imperative write paths: kind names the vocabulary in
+// the message, code is the Rejection returned when the value is not one of the
+// declared constants, and valid comes from the value's Valid() method.
+func rejectUnknownVocabularyValue(code, kind, value string, valid bool) error {
 	if valid {
 		return nil
 	}
@@ -230,8 +230,8 @@ func rejectUnknownVocabularyValue(valid bool, code, kind, value string) error {
 // Kept in v4 for consumers that seed a throwaway enforcer (tests, in-memory
 // fixtures); it is removed in v5.
 func (a *Authz) AddGroupPolicy(g GroupPolicy) error {
-	if err := rejectUnknownVocabularyValue(g.Role.Valid(),
-		"identitymodel.policy.unknown_role", "role", string(g.Role)); err != nil {
+	if err := rejectUnknownVocabularyValue("identitymodel.policy.unknown_role", "role", string(g.Role),
+		g.Role.Valid()); err != nil {
 		return err
 	}
 
