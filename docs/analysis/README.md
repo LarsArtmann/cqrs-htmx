@@ -23,7 +23,7 @@ Semantics (verified empirically 2026-10-05 vs branching-flow 0.2.0):
 
 - `rc 0` — no new findings. Removed findings do not fail; removals are the
   ratchet improving. **Since tool 0.6.7 a line shift counts as NEW**
-  (measured 2026-12-07: the differ keys a finding by `rule:file:line:column`,
+  (measured 2026-12-08: the differ keys a finding by `rule:file:line:column`,
   so an insertion above a frozen finding reads `+1 added, -1 removed`) —
   re-pin with a drift-sync ledger row, and diff `rule|file|message` keys
   against the baseline to tell churn from a true finding.
