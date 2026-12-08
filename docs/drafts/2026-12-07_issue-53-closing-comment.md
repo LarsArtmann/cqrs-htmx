@@ -4,8 +4,8 @@ A boosted case per helper is in `partial_test.go`. The admin panel's page handle
 
 ```
 go test . ./htmx/ -count=1
-ok  	github.com/larsartmann/cqrs-htmx/v4	24.562s
-ok  	github.com/larsartmann/cqrs-htmx/v4/htmx	0.026s
+ok  	github.com/larsartmann/cqrs-htmx/v4	24.007s
+ok  	github.com/larsartmann/cqrs-htmx/v4/htmx	0.020s
 ```
 
 Unreleased until the next root tag.

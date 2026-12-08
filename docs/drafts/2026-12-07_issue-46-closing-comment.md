@@ -6,9 +6,9 @@ Tests: `TestService_MergeUsers_Issue46NineRowsOneHuman`, `TestService_MergeUsers
 
 ```
 go test ./usermgmt/ -run TestService_MergeUsers -count=1
-ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	0.516s
+ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	0.441s
 go test ./adminui/ -count=1
-ok  	github.com/larsartmann/cqrs-htmx/adminui/v4	10.110s
+ok  	github.com/larsartmann/cqrs-htmx/adminui/v4	10.483s
 ```
 
 The eight extra rows on history.home.lan are an operator step in that panel once the deployment runs the new tags.

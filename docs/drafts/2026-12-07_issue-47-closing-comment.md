@@ -6,9 +6,9 @@ Tests: `TestService_MergeTenants_Issue47Scenario`, `TestService_RenameTenant`, `
 
 ```
 go test ./usermgmt/ -run 'TestService_MergeTenants|TestService_RenameTenant|TestService_UniqueTenantNames' -count=1
-ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	0.361s
+ok  	github.com/larsartmann/cqrs-htmx/usermgmt/v4	0.328s
 go test ./adminui/ -count=1
-ok  	github.com/larsartmann/cqrs-htmx/adminui/v4	10.110s
+ok  	github.com/larsartmann/cqrs-htmx/adminui/v4	10.483s
 ```
 
 Unreleased until the identity-merge train tags identity-model, usermgmt and adminui.
