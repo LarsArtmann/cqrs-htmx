@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [v4.22.0] - 2026-12-09
 
 ### Housekeeping
 
@@ -25,6 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Identity merge and tenant rename/merge (cqrs-htmx #46/#47).** `Service.MergeUsers` folds duplicate users into a survivor end to end: typed validation (survivor_required, no_losers, self_merge, duplicate_loser, loser_not_found), terminal conflicts (survivor_merged and deleted-loser with named context, loser_merged naming the other survivor, third-party external-account conflict naming both rows), one atomic `MergeUsers` command that adopts credentials/external accounts/TOTP/verified-email proof as ordinary lifecycle events, membership role-set union (survivor add/update first, loser removal after), bot transfer, session revocation, and loser tombstones LAST — every step idempotent, so a failed merge is re-run, never left half-dead. `Service.RenameTenant`/`MergeTenants` are the tenant twins (roster move + tombstone last). `Service.DuplicateUsers`/`DuplicateTenants` report the clusters (email, external account, normalized tenant name) and `ServiceConfig.UniqueTenantNames` is the opt-in creation guard. Read models follow merge pointers (`Retired`, `MergeTarget`, pointer-following `FindByID`); the SQL layer keeps tombstones (pointer in Data) and rebuilds them on hydrate; the Casbin projection clears grants on both merge events; the bot read model moves owners.
 
 - **Docs: the README gains a `ServiceConfig` reference table (2026-12-04).** One row per exported field, embedded `SecurityHooks` and `SnapshotConfig` included, with the defaults from the doc comments, plus a pointer to `go doc` for `HandlerConfig`.
+
+- **IdP-driven role mapping: `ServiceConfig.OAuth2RoleMapper` (2026-12-04).** The new `OAuth2RoleMapper` hook derives the user's global (`*`) roles from the claims of the verified ID token or the TLS-fetched UserInfo response (`OAuth2UserInfo.Claims`, populated by usermgmt/oauth2). It runs on EVERY OAuth2 login and its result REPLACES the roles an earlier mapping put there, so a user dropped from an IdP group loses the elevated role at the next login — the intent the field always documented; the implementation now delivers it. Safety rails: the plain-user roles (`viewer`, `user`) always stay, so an empty mapping yields a plain user, never a roleless account; a mapper error or an unknown role name leaves roles untouched; the mapper never touches tenant memberships (pinned by `TestOAuth2RoleMapper_*`). Nil keeps the fixed first-login roles. `setup.Config.OAuth2RoleMapper` passes the same hook through, so `setup.Config.AdminAuthorizer` sees IdP-reflecting roles.
 
 ### Changed
 
