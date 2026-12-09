@@ -55,7 +55,8 @@ committed (§b1). HEAD quoted from `git rev-parse --short HEAD` at 02:14: `25130
   incident that made it red (§d1). Running it costs five minutes or more at this load.
 - The seven red CI jobs were not triaged line by line by this session. Their causes are taken from the
   sibling report `docs/status/2026-12-08_20-07_nine-issues-closed-gates-re-pinned-and-trued-62-commits-unpushed-trains-and-push-owner-gated_status.md`
-  (the tag gap) and from the one failed step name this session read.
+  (the tag gap) and from the one failed step name this session read. Triaged line by line on 2026-12-09:
+  the correction is at §b6.
 - `nix run .#check-modules`, `.#coverage-gate`, the e2e battery, `.#check-branching-flow`,
   `.#check-cqrs-lint` and `.#check-erraudit-strict` were not run in the second half of this session
   (the first half's receipts are in the plan's ledger, row C12). Under this load each costs hours.
@@ -128,7 +129,9 @@ The wave against its own coarse table (the fine table is in the plan, §7):
 
 ## b) PARTIALLY DONE
 
-1. **Docs follow-up commit: written, verified, staged, NOT committed.** What is ready in the private
+1. ~~**Docs follow-up commit: written, verified, staged, NOT committed.**~~ done 2026-12-09: committed
+   together with the registration of this report and its harvest, after a rebase onto master; the numbers
+   below are those of 02:14. What is ready in the private
    worktree (6 files, +11/-4): the plan's C13 ledger row trued to the real landing; gotcha 84 in
    `docs/gotchas.md` and in the AGENTS.md index (83 to 84 traps); `docs/CORPUS_BASELINE` 78287 to
    78572, measured; `docs/status/TAIL_BASELINE` 14 to 15; one ledger paragraph in
@@ -138,8 +141,11 @@ The wave against its own coarse table (the fine table is in the plan, §7):
    minutes on starvation (`go-generate` "context deadline exceeded" and "killed after 59.2s: no output
    at all", and `binary-check` reporting "not a git repository" from inside the worktree). Effort: S
    once the machine is calm; the recipe that worked for the dependency commit is in §e1.
-2. **This report's own registration.** Not done, because the order was to report and then wait. The
-   report is not in the "Live reports" table of `docs/status/README.md`. Measured on the shared tree with
+2. **This report's own registration.** ~~Not done, because the order was to report and then wait.~~ done
+   2026-12-09: one ledger paragraph in `docs/status/README.md`, `TAIL_BASELINE` 14 to 16,
+   `CORPUS_BASELINE` re-measured. ~~The
+   report is not in the "Live reports" table of `docs/status/README.md`.~~ That table does not exist;
+   the ledger paragraphs at the end of the file are the register. Measured on the shared tree with
    this file in it, at report time: corpus 78881 against the baseline 78287, tail 16 against 14. Both
    ratchets were red on master before this file and this file adds 315 lines and one report to it.
    Effort: S.
@@ -152,7 +158,11 @@ The wave against its own coarse table (the fine table is in the plan, §7):
    session was interrupted twice. This report carries the coarse table; the 78-row fine table is in
    the plan.
 6. **CI on origin.** Two of the nine red jobs the sibling report predicted are green now (`mod-tidy`,
-   `lint (adminui)`); seven stay red until the identity-merge release train. Effort: S to re-read
+   `lint (adminui)`); ~~seven stay red until the identity-merge release train~~ verified 2026-12-09
+   against the job logs of run 48150903280: six stay red until the train (`checks`, `test`, `build`,
+   `module-architecture`, `lint (usermgmt)`, `lint (setup)`, all on the two unpublished symbols
+   `usermgmt.OAuth2RoleMapper` and `OAuth2UserInfo.Claims`), and the seventh, `e2e`, fails on the
+   `sync.spec.ts` boot catch-up flake, which the train does not fix. Effort: S to re-read
    after the trains; the trains are L and owner-gated.
 
 ## c) NOT STARTED
@@ -272,9 +282,9 @@ Sorted by impact. "Owner" in the task means it needs the owner's word or hand.
 | 1   | Commit the staged docs follow-up (6 files) in `/home/lars/.cache/ch-bdd/wt`: warm the hook's steps, commit, rebase onto master, fast-forward, push | Critical | S      | Documentation |
 | 2   | Run `bash scripts/tools/tidy-sweep.sh --fix` on master `251301cc` (nine `go.sum` files), commit the result with a message, confirm the tidy gate | Critical | S      | Cleanup       |
 | 3   | Push master again once 1 and 2 are committed (seven commits are unpushed)                                     | Critical | S      | Cleanup       |
-| 4   | Run the identity-merge release train in the order of `TODO_LIST.md` (identity-model, `usermgmt/oauth2`, root, `usermgmt`, `adminui`, `setup`, `systemadapter`, `legalparty-model); unblocks seven CI jobs and every consumer (owner) | Critical | L      | Release       |
+| 4   | Run the identity-merge release train in the order of `TODO_LIST.md` (identity-model, `usermgmt/oauth2`, root, `usermgmt`, `adminui`, `setup`, `systemadapter`, `legalparty-model`); unblocks six CI jobs and every consumer (owner; corrected 2026-12-09: the seventh red job, `e2e`, is the `sync.spec.ts` flake) → routed to TODO_LIST P1 "Run the identity-merge release train" row (2026-12-09) | Critical | L      | Release       |
 | 5   | Register this report: row in the "Live reports" table of `docs/status/README.md`, `TAIL_BASELINE` and `CORPUS_BASELINE` re-measured | High     | S      | Documentation |
-| 6   | Find the tool that writes `go.sum` graph lines into the working tree: run each candidate once on a clean clone and check `git status` | High     | M      | Bug           |
+| 6   | Find the tool that writes `go.sum` graph lines into the working tree: run each candidate once on a clean clone and check `git status` (done for the first writer on 2026-12-09: BuildFlow's `go-mod-update` probe, gotcha 78) → routed to TODO_LIST P2 sub-row "Make BuildFlow's `go-mod-update` listing probe stop writing go.sum, and name the second writer" (2026-12-09) | High     | M      | Bug           |
 | 7   | Make the daemon's commit path run `tidy-sweep.sh` before it commits `go.sum` files, once 6 names the writer                    | High     | M      | Quality       |
 | 8   | Add `scripts/tools/warm-precommit.sh` and a pointer line in the hook's failure output (gotcha 84 is the write-up) | High     | S      | Quality       |
 | 9   | Add a load guard to the pre-commit hook: refuse early with the warm recipe when the 15-minute load is above about 100 | High     | S      | Quality       |
@@ -283,9 +293,9 @@ Sorted by impact. "Owner" in the task means it needs the owner's word or hand.
 | 12  | Write `scripts/tools/new-status-report.sh`: file, ledger row and both ratchet pins in one command                  | Medium    | S      | Documentation |
 | 13  | Teach `land.sh` the rebase plus corpus re-measure steps, or write the recipe into the landing runbook             | Medium    | M      | Quality       |
 | 14  | Archive pass over `docs/status/`: 16 live reports against a budget of 3; lower `TAIL_BASELINE` in the same commit | Medium    | M      | Documentation |
-| 15  | Harvest this report and the 2026-12-08 20:07 report into `TODO_LIST.md`                                         | Medium    | M      | Documentation |
-| 16  | Re-read CI after the trains: expect the seven red jobs green; then post the end-to-end proof line on issue #49 | Medium    | S      | Bug           |
-| 17  | Add Ginkgo suites to `adminui`, `loginpage`, `identity-model` and `systemadapter`                               | Medium    | L      | Feature       |
+| 15  | Harvest this report and the 2026-12-08 20:07 report into `TODO_LIST.md` → routed to TODO_LIST P2 rows "Nine issues closed on master, the 2026-12-08 pass: what outlives the closing" and "BDD testing wave, the status report of 2026-12-09: what outlives the landing" (2026-12-09)                                         | Medium    | M      | Documentation |
+| 16  | Re-read CI after the trains (corrected 2026-12-09 after a line-by-line log triage: six of the seven red jobs wait on the train, the seventh, `e2e`, is the `sync.spec.ts` boot catch-up flake); then post the end-to-end proof line on issue #49 → routed to TODO_LIST P2 sub-row "Re-read CI after the trains" (2026-12-09) | Medium    | S      | Bug           |
+| 17  | Add Ginkgo suites to `adminui`, `loginpage`, `identity-model` and `systemadapter` → routed to TODO_LIST P2 "BDD suites for the packages that have none" row (2026-12-09)                               | Medium    | L      | Feature       |
 | 18  | Replace the two `time.Sleep` calls in `query_set_test.go` and `sse_event_test.go` with `Eventually`              | Medium    | S      | Quality       |
 | 19  | Run the full battery on a calm machine once: `nix run .#check-modules`, `.#coverage-gate`, the e2e battery, `.#check-branching-flow`, `.#check-cqrs-lint` | Medium    | L      | Quality       |
 | 20  | Limit concurrent heavy work on this machine (agent sessions, two full BuildFlow runs, a local model server at 160 percent CPU); the hook cannot pass at load 250 (owner) | Medium    | M      | Infrastructure |
@@ -293,7 +303,7 @@ Sorted by impact. "Owner" in the task means it needs the owner's word or hand.
 | 22  | Remove the private worktree and the branch `bdd/setup-spec-suite` once task 1 has landed                        | Medium    | S      | Cleanup       |
 | 23  | Decide the root dependency budget (C407): raise 19 to 22 with a justification, or move the go-htmx parity import out of the root (owner) | Medium    | S      | Decision      |
 | 24  | Look at `stash@{0}` ("On master: Git Town WIP", 35 files of another session, among them an unlanded `setup/oauth2_role_mapper_test.go`): land it or drop it (owner of that session) | Medium    | S      | Cleanup       |
-| 25  | Land PR #42 (Dependabot actions bump) by local merge and SSH push, and review PR #48 (owner)                       | Low      | S      | Cleanup       |
+| 25  | Land PR #42 (Dependabot actions bump) by local merge and SSH push, and review PR #48 (owner) → routed to TODO_LIST P2 sub-rows "Land PR #42" and "Review, merge or close PR #48" of the 2026-12-08 pass row (2026-12-09)| Low      | S      | Cleanup       |
 | 26  | Convert the internal tests of `setup` to black-box specs, one subject at a time, as each subject is touched     | Low      | M      | Quality       |
 | 27  | After the root tag: make `adminui.wantsFragment` delegate to `htmx.LoadScopeFor` (row (c) of the sibling TODO row) | Low      | S      | Cleanup       |
 | 28  | Add `templ fmt` on `adminui/audit.templ` and a canonical regen so `check-codegen` is green (row (b) of the sibling TODO row) | Low      | S      | Cleanup       |

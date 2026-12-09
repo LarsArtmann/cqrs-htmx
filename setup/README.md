@@ -556,8 +556,8 @@ GOEXPERIMENT=jsonv2 go test ./setup/ -count=1 -race -run TestSetupSuite -args -g
 
 The suite holds itself to four rules: specs are black-box (`package setup_test`),
 every subject is built fresh for the spec that uses it (a `BeforeEach` when
-several specs share the construction), same-shape cases are `DescribeTable`s,
-and waiting is `Eventually`, never a sleep. `ginkgolinter` runs on the module
+several specs share the construction), same-shape cases are tables that
+`DescribeTable` generates, and waiting is `Eventually`, never a sleep. `ginkgolinter` runs on the module
 with `forbid-focus-container` and `forbid-spec-pollution`, so a committed
 `FDescribe` or `FIt` cannot silence it. The recipe for every suite in the repo
 is `docs/guides/testing-bdd.md`.
