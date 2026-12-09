@@ -136,14 +136,17 @@ func (h *Handler) auditIndex(w http.ResponseWriter, r *http.Request, user *ident
 		pg = listPage{Page: page, TotalPages: totalPages}
 		window = auditWindowFacts{Holds: al.Count(), Limit: al.Limit(), Dropped: al.Dropped()}
 	}
-	d := auditView{
+	skeleton := auditData{
 		Entries: entries, Total: total, Search: q, BasePath: h.config.BasePath,
 		listPage: pg,
-		From:     fromRaw,
-		To:       toRaw,
-		Actor:    actor,
-		Issues:   issues,
-		Window:   window,
+	}
+	d := auditView{
+		auditData: skeleton,
+		From:      fromRaw,
+		To:        toRaw,
+		Actor:     actor,
+		Issues:    issues,
+		Window:    window,
 	}
 
 	p := h.page("Audit log", "/audit", user, r)
