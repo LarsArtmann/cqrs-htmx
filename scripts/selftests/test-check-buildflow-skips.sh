@@ -38,6 +38,7 @@ skip_steps:
   - pnpm-audit
   - deadnix
   - dprint-format
+  - go-mod-update
 
 other_key: value
 YAML
@@ -47,7 +48,7 @@ YAML
 make_cfg "$WORK/ok.yml"
 out=$(BUILDFLOW_SKIPS_FILE="$WORK/ok.yml" bash "$TOOL" 2>&1)
 rc=$?
-if [ "$rc" -eq 0 ] && grep -q "all 7 documented skips" <<<"$out"; then ok "1-all-present"; else bad "1-all-present" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "all 8 documented skips" <<<"$out"; then ok "1-all-present"; else bad "1-all-present" "rc=$rc $out"; fi
 
 # 2. one documented skip deleted
 sed '/- dprint-format/d' "$WORK/ok.yml" >"$WORK/missing.yml"

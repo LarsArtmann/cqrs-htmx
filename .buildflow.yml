@@ -115,6 +115,23 @@ skip_steps:
   - pnpm-audit
   - deadnix
   - dprint-format
+  # go-mod-update: skipped 2026-12-09. Its module fan-out runs the listing
+  # probe `go list -m -json all` under GOFLAGS=-mod=mod (moduleIsolatedEnvVars
+  # in BuildFlow's tools/gomod/), and under -mod=mod the go command appends a
+  # /go.mod hash line for every module of the graph to each module's go.sum.
+  # The auto-commit daemon then commits those lines and the pre-push tidy gate
+  # refuses every push until somebody runs tidy-sweep.sh --fix: four waves in
+  # five days (22 go.sum files on 2026-12-04, 30 on 2026-12-07, 9 on
+  # 2026-12-08, 30 again on 2026-12-09), the writer reproduced line for line
+  # on 2026-12-09 (docs/gotchas.md, gotcha 78). Nothing here consumes the
+  # step's report: Go dependency lag is measured by
+  # `nix run .#check-upstream-treadmill`, and bumps go through
+  # scripts/tools/bump-dep.sh. BuildFlow's preflight warns on every run that
+  # `buildflow update` skips this tool too and reports success without
+  # updating; that is intended here. REMOVE when BuildFlow's probe runs
+  # read-only (the same listing under -mod=readonly wrote nothing in the
+  # reproduction).
+  - go-mod-update
   # license-check skip removed 2026-10-07: BuildFlow now auto-defers the
   # go-licenses stdlib failure class (ZC1, "not in std" signature renders as
   # deferred no-op + INFO finding). The proprietary-relicensing concern below

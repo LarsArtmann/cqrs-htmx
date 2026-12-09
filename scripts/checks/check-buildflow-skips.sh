@@ -32,6 +32,7 @@ expected=(
   pnpm-audit     # no JS lockfile
   deadnix        # not installed
   dprint-format  # dprint.json removed 2026-10-18; tombstone vs unscoped defaults
+  go-mod-update  # its listing probe appends go.sum graph lines under GOFLAGS=-mod=mod; the daemon commits them and the tidy gate blocks every push (gotcha 78, 2026-12-09)
 )
 
 # skip_steps entries: "- name" lines (any indentation) after "skip_steps:"
