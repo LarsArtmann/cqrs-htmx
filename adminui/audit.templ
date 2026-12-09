@@ -199,11 +199,13 @@ templ auditRows(p pageData, d auditView) {
 				}
 				{{ change, hasChange := auditChangeFor(e) }}
 				if hasChange {
-					<span class="ml-2">@auditDiff(change)
-</span>
+					<span class="ml-2">
+						@auditDiff(change)
+					</span>
 				} else if auditChangeApplies(e.Action) {
-					<span class="ml-2">@auditChangeNote()
-</span>
+					<span class="ml-2">
+						@auditChangeNote()
+					</span>
 				}
 			</td>
 			<td class="px-4 py-2">
@@ -251,11 +253,13 @@ templ userActivityFragment(p pageData, d userActivityPage) {
 				@badge(auditLabel(e.Action), auditActionBadge(e.Action))
 				{{ change, hasChange := auditChangeFor(e) }}
 				if hasChange {
-					<span class="ml-2">@auditDiff(change)
-</span>
+					<span class="ml-2">
+						@auditDiff(change)
+					</span>
 				} else if auditChangeApplies(e.Action) {
-					<span class="ml-2">@auditChangeNote()
-</span>
+					<span class="ml-2">
+						@auditChangeNote()
+					</span>
 				}
 			</td>
 			<td class="px-4 py-2">
