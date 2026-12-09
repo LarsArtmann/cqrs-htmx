@@ -219,93 +219,97 @@
               shfmt.enable = true;
               shellcheck.enable = true;
             };
-            settings.formatter.golines.options = [
-              "--max-len"
-              "120"
-            ];
-            settings.formatter.prettier.includes = lib.mkForce [
-              "*.md"
-              "**/*.md"
-            ];
-            # Historical / append-only corpora stay byte-identical (plan
-            # guardrail: no reformatting of historical artifacts — annotation
-            # shapes, verdict tables, and append-only sections must not
-            # churn): status reports (live tail + archived), plans, research,
-            # ADRs, feedback, analysis ledgers, agents-notes narratives, the
-            # append-only CHANGELOG, and the deliberately-untidy testdata
-            # fixtures. Global excludes hide these from every formatter —
-            # safe: none of these trees carry formattable Go/nix/shell.
-            settings.global.excludes = [
-              "CHANGELOG.md"
-              "docs/adr/**"
-              "docs/agents-notes.md"
-              "docs/analysis/**"
-              "docs/architecture-understanding/**"
-              "docs/feedback/**"
-              "docs/modularization/**"
-              "docs/planning/**"
-              "docs/research/**"
-              "docs/status/**"
-              "scripts/testdata/**"
-            ];
-            # treefmt-nix's templ module wraps templ with nixpkgs' DEFAULT go
-            # (1.26.x). Since the fleet re-pin moved the module floors to
-            # 1.27.1 (2026-09-19), that go hits a GOTOOLCHAIN=auto download of
-            # go1.27.1 inside the network-free check sandbox — templ fmt
-            # hard-fails and takes the formatting/treefmt checks (and nix
-            # buildflow steps) down with it. Pin the formatter's go to goPkg
-            # + force offline env: 1.27.1 satisfies the floor locally and
-            # GOPROXY=off makes import resolution fail fast so goimports
-            # falls back to stdlib-only fixing (same behavior as pre-re-pin;
-            # validated offline in-module-context: rc=0, changed=0).
-            settings.formatter.templ.command = lib.mkForce (
-              lib.getExe (
-                pkgs.writeShellApplication {
-                  name = "templ-fmt-offline";
-                  runtimeInputs = [
-                    goPkg
-                    pkgs.templ
-                  ];
-                  text = ''
-                    export GOTOOLCHAIN=local
-                    export GOPROXY=off
-                    exec templ "$@"
-                  '';
-                }
-              )
-            );
+            settings = {
+              formatter.golines.options = [
+                "--max-len"
+                "120"
+              ];
+              formatter.prettier.includes = lib.mkForce [
+                "*.md"
+                "**/*.md"
+              ];
+              # Historical / append-only corpora stay byte-identical (plan
+              # guardrail: no reformatting of historical artifacts — annotation
+              # shapes, verdict tables, and append-only sections must not
+              # churn): status reports (live tail + archived), plans, research,
+              # ADRs, feedback, analysis ledgers, agents-notes narratives, the
+              # append-only CHANGELOG, and the deliberately-untidy testdata
+              # fixtures. Global excludes hide these from every formatter —
+              # safe: none of these trees carry formattable Go/nix/shell.
+              global.excludes = [
+                "CHANGELOG.md"
+                "docs/adr/**"
+                "docs/agents-notes.md"
+                "docs/analysis/**"
+                "docs/architecture-understanding/**"
+                "docs/feedback/**"
+                "docs/modularization/**"
+                "docs/planning/**"
+                "docs/research/**"
+                "docs/status/**"
+                "scripts/testdata/**"
+              ];
+              # treefmt-nix's templ module wraps templ with nixpkgs' DEFAULT go
+              # (1.26.x). Since the fleet re-pin moved the module floors to
+              # 1.27.1 (2026-09-19), that go hits a GOTOOLCHAIN=auto download of
+              # go1.27.1 inside the network-free check sandbox — templ fmt
+              # hard-fails and takes the formatting/treefmt checks (and nix
+              # buildflow steps) down with it. Pin the formatter's go to goPkg
+              # + force offline env: 1.27.1 satisfies the floor locally and
+              # GOPROXY=off makes import resolution fail fast so goimports
+              # falls back to stdlib-only fixing (same behavior as pre-re-pin;
+              # validated offline in-module-context: rc=0, changed=0).
+              formatter.templ.command = lib.mkForce (
+                lib.getExe (
+                  pkgs.writeShellApplication {
+                    name = "templ-fmt-offline";
+                    runtimeInputs = [
+                      goPkg
+                      pkgs.templ
+                    ];
+                    text = ''
+                      export GOTOOLCHAIN=local
+                      export GOPROXY=off
+                      exec templ "$@"
+                    '';
+                  }
+                )
+              );
+            };
             # shfmt/shellcheck enabled 2026-08-30 after fixing all findings
             # in scripts/*.sh (dead vars, SC2155, SC1091, shfmt layout).
           };
 
-          packages.default = pkgs.stdenvNoCC.mkDerivation {
-            pname = "cqrs-htmx";
-            version = self.rev or self.dirtyRev or "dev";
+          packages = {
+            default = pkgs.stdenvNoCC.mkDerivation {
+              pname = "cqrs-htmx";
+              version = self.rev or self.dirtyRev or "dev";
 
-            dontUnpack = true;
-            dontConfigure = true;
-            dontBuild = true;
+              dontUnpack = true;
+              dontConfigure = true;
+              dontBuild = true;
 
-            installPhase = ''
-              mkdir -p $out
-            '';
+              installPhase = ''
+                mkdir -p $out
+              '';
 
-            meta = with lib; {
-              description = "Go library for go-cqrs-lite with HTMX, templ, and Casbin authorization";
-              homepage = "https://github.com/larsartmann/cqrs-htmx";
-              license = licenses.mit;
-              maintainers = [
-                {
-                  name = "Lars Artmann";
-                  github = "LarsArtmann";
-                }
-              ];
-              platforms = platforms.unix;
+              meta = with lib; {
+                description = "Go library for go-cqrs-lite with HTMX, templ, and Casbin authorization";
+                homepage = "https://github.com/larsartmann/cqrs-htmx";
+                license = licenses.mit;
+                maintainers = [
+                  {
+                    name = "Lars Artmann";
+                    github = "LarsArtmann";
+                  }
+                ];
+                platforms = platforms.unix;
+              };
             };
-          };
 
-          packages.benchstat = benchstat;
-          packages.templGen = templGen;
+            benchstat = benchstat;
+            templGen = templGen;
+          };
 
           devShells = {
             default = pkgs.mkShellNoCC {
