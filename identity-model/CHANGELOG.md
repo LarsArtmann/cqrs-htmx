@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [v4.19.0] - 2026-12-09
 
 ### Changed
 
@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Identity merge vocabulary (cqrs-htmx #46/#47).** Six events (`UserMerged`, `UserMergedInto`, `TenantRenamed`, `TenantMerged`, `TenantMergedInto`, `BotTransferred`) and six commands (`MergeUsers`, `MergeUserInto`, `RenameTenant`, `MergeTenants`, `MergeTenantInto`, `TransferBot`) with payloads, folds (`MergedInto`/`MergedUserIDs`/`MergedTenantIDs` state), `MergeContribution` (the authenticators a loser hands its survivor), and `NormalizeTenantName` (trim + lowercase comparison for the duplicates report and opt-in uniqueness). Terminal identities stay terminal: merged streams answer typed conflicts naming the survivor.
 
 - **`Authz.RolesInAllDomains` and the two role namespaces documented (2026-12-04).** `RolesInAllDomains(userID)` maps every domain `DomainsForUser` reports to the roles `RolesForUser` finds there: the wildcard domain appears as a key for a global grant, a user without grants yields a non-nil empty map, a nil enforcer yields `ErrEnforcerNotInitialized`. The `Role` type doc names its namespaces: global roles granted in `WildcardDomain` (super_admin, the bootstrap admin, `AdminRoles()`) and tenant roles granted in a single tenant domain (`AssignableRoles()`; super_admin is global-only).
+
+- **`OAuth2UserInfo.Claims` — the full provider claim map (2026-12-04).** The normalized user-info struct carries every claim the provider made about the identity, decoded from the verified ID token (OIDC) or the TLS-fetched UserInfo response. Additive `omitempty` JSON field, so older consumers of the JSON never see a change. `nil` when the provider supplied none, and only a provider populates it — nothing a client submits reaches it. Consumed by usermgmt's `OAuth2RoleMapper`.
 
 ### Fixed
 
