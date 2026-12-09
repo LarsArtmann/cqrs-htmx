@@ -7,15 +7,23 @@
 # directory-prefixed FileName: fields — see .buildflow.yml), so nothing in the
 # default hook flow guarantees that a staged .templ edit ships with its
 # regenerated _templ.go. This gate regenerates (module-dir, the canonical bare
-# FileName: form — same command as `nix run .#check-codegen`) and fails when
-# the working-tree _templ.go differs from the staged one.
+# FileName: form) and fails when the working-tree _templ.go differs from the
+# staged one.
+#
+# Generator command: `go run github.com/a-h/templ/cmd/templ generate` — the
+# templ version resolves from the MODULE's go.mod (all three codegen modules
+# pin v0.3.1118), so a wrong-era PATH templ cannot poison the gate (the host
+# system templ is an unpublished v0.3.1123 and did exactly that on
+# 2026-12-09, regenerating stamps the canon 1118 never wrote).
+# TEMPL_GENERATE_CMD overrides the command (space-split array; the self-test
+# stubs `templ generate` through it).
 #
 # Fast-path: commits with no staged .templ/_templ.go file cost one git call.
 # Direct hand-edits to a committed _templ.go are caught too (the regen
 # overwrites the hand edit; the diff vs the staged blob goes red).
 #
 # Fixture self-test: scripts/selftests/test-check-templ-codegen-staged.sh
-# (stubbed templ/gofmt; 4 cases).
+# (stubbed gofmt + TEMPL_GENERATE_CMD=stub templ; 4 cases).
 set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)" || exit 1
@@ -41,8 +49,9 @@ if [ -z "$mods" ]; then
   exit 0
 fi
 
-if ! command -v templ >/dev/null 2>&1; then
-  echo "templ-codegen-staged: FAIL — templ not on PATH (run inside 'nix develop'; pkgs.templ is the pinned version)." >&2
+read -r -a TEMPL_GENERATE_CMD <<<"${TEMPL_GENERATE_CMD:-go run github.com/a-h/templ/cmd/templ generate}"
+if [ "${TEMPL_GENERATE_CMD[0]}" = "go" ] && ! command -v go >/dev/null 2>&1; then
+  echo "templ-codegen-staged: FAIL — go not on PATH (the default generator is 'go run github.com/a-h/templ/cmd/templ generate', which pins the templ version from the module's go.mod; run inside 'nix develop', or point TEMPL_GENERATE_CMD at a templ binary)." >&2
   exit 1
 fi
 
@@ -50,7 +59,7 @@ fail=0
 for mod in $mods; do
   if ! (
     cd "$mod" || exit 1
-    GOWORK=off templ generate || exit 1
+    GOWORK=off "${TEMPL_GENERATE_CMD[@]}" || exit 1
     gofmt -w ./*_templ.go || exit 1
   ); then
     echo "templ-codegen-staged: FAIL — templ generate errored in $mod (see above)." >&2

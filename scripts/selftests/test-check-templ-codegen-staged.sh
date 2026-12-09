@@ -2,9 +2,11 @@
 # test-check-templ-codegen-staged.sh — fixture self-test for the staged-templ
 # codegen-drift gate (S48/D03).
 #
-# A throwaway git repo with an adminui/ module pair (x.templ + x_templ.go) and
-# STUB templ/gofmt binaries on PATH (the stub regenerates _templ.go as a
-# deterministic function of the .templ content — offline, no toolchain):
+# A throwaway git repo with an adminui/ module pair (x.templ + x_templ.go), an
+# identity gofmt stub on PATH, and TEMPL_GENERATE_CMD pointed at a STUB templ
+# binary (the stub regenerates _templ.go as a deterministic function of the
+# .templ content — offline, no toolchain; the override ALSO proves the gate
+# honors TEMPL_GENERATE_CMD instead of a PATH templ):
 #   1. no staged templ files  → fast skip, rc=0;
 #   2. staged .templ edit with a STALE _templ.go → rc=1, names the module + fix;
 #   3. staged .templ edit WITH the regenerated _templ.go staged too → rc=0;
@@ -58,7 +60,7 @@ git add -A
 git commit -qm baseline
 
 run_gate() {
-  PATH="$WORK/bin:$PATH" bash "$GATE" 2>&1
+  PATH="$WORK/bin:$PATH" TEMPL_GENERATE_CMD="templ generate" bash "$GATE" 2>&1
 }
 
 pass=0
