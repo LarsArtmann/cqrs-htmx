@@ -140,8 +140,8 @@ The wave against its own coarse table (the fine table is in the plan, §7):
    once the machine is calm; the recipe that worked for the dependency commit is in §e1.
 2. **This report's own registration.** Not done, because the order was to report and then wait. The
    report is not in the "Live reports" table of `docs/status/README.md`. Measured on the shared tree with
-   this file in it, at report time: corpus 78875 against the baseline 78287, tail 16 against 14. Both
-   ratchets were red on master before this file and this file adds 309 lines and one report to it.
+   this file in it, at report time: corpus 78881 against the baseline 78287, tail 16 against 14. Both
+   ratchets were red on master before this file and this file adds 315 lines and one report to it.
    Effort: S.
 3. **Worktree and branch cleanup.** Not done: the staged commit of §b1 lives in
    `/home/lars/.cache/ch-bdd/wt` on `bdd/setup-spec-suite`. Removing the worktree now would delete it.
