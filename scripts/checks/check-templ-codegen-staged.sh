@@ -10,13 +10,16 @@
 # FileName: form) and fails when the working-tree _templ.go differs from the
 # staged one.
 #
-# Generator command: `go run github.com/a-h/templ/cmd/templ generate` — the
-# templ version resolves from the MODULE's go.mod (all three codegen modules
-# pin v0.3.1118), so a wrong-era PATH templ cannot poison the gate (the host
-# system templ is an unpublished v0.3.1123 and did exactly that on
-# 2026-12-09, regenerating stamps the canon 1118 never wrote).
-# TEMPL_GENERATE_CMD overrides the command (space-split array; the self-test
-# stubs `templ generate` through it).
+# Generator command: TEMPL_GENERATE_CMD overrides it (space-split array; the
+# self-test stubs `templ generate` through it). The DEFAULT is
+# `go run github.com/a-h/templ/cmd/templ@PIN generate` with PIN read from the
+# module's own go.mod — the @version form builds from the module cache WITHOUT
+# the consumer go.sum (the three codegen modules don't carry templ's CLI tool
+# graph, so the bare `go run <pkg>` form fails there) and pins the same era as
+# the module itself, so a wrong-era PATH templ cannot poison the gate (the
+# host system templ is an unpublished v0.3.1123 and did exactly that on
+# 2026-12-09, regenerating stamps the canon 1118 never wrote). Output verified
+# byte-identical to `nix run .#gen` (templGen + gofmt, same shape).
 #
 # Fast-path: commits with no staged .templ/_templ.go file cost one git call.
 # Direct hand-edits to a committed _templ.go are caught too (the regen
@@ -49,9 +52,11 @@ if [ -z "$mods" ]; then
   exit 0
 fi
 
-read -r -a TEMPL_GENERATE_CMD <<<"${TEMPL_GENERATE_CMD:-go run github.com/a-h/templ/cmd/templ generate}"
-if [ "${TEMPL_GENERATE_CMD[0]}" = "go" ] && ! command -v go >/dev/null 2>&1; then
-  echo "templ-codegen-staged: FAIL — go not on PATH (the default generator is 'go run github.com/a-h/templ/cmd/templ generate', which pins the templ version from the module's go.mod; run inside 'nix develop', or point TEMPL_GENERATE_CMD at a templ binary)." >&2
+templ_generate_cmd_env="${TEMPL_GENERATE_CMD:-}"
+TEMPL_GENERATE_CMD=()
+read -r -a TEMPL_GENERATE_CMD <<<"$templ_generate_cmd_env" || true
+if [ "${#TEMPL_GENERATE_CMD[@]}" -eq 0 ] && ! command -v go >/dev/null 2>&1; then
+  echo "templ-codegen-staged: FAIL — go not on PATH (the default generator is 'go run github.com/a-h/templ/cmd/templ@<go.mod pin> generate'; run inside 'nix develop', or point TEMPL_GENERATE_CMD at a templ binary)." >&2
   exit 1
 fi
 
@@ -59,7 +64,16 @@ fail=0
 for mod in $mods; do
   if ! (
     cd "$mod" || exit 1
-    GOWORK=off "${TEMPL_GENERATE_CMD[@]}" || exit 1
+    if [ "${#TEMPL_GENERATE_CMD[@]}" -gt 0 ]; then
+      GOWORK=off "${TEMPL_GENERATE_CMD[@]}" || exit 1
+    else
+      templ_pin="$(grep -m1 'github.com/a-h/templ v' go.mod | awk '{print $2}')"
+      [ -n "$templ_pin" ] || {
+        echo "templ-codegen-staged: FAIL — no github.com/a-h/templ pin in $mod/go.mod (cannot derive the generator version)." >&2
+        exit 1
+      }
+      GOWORK=off go run "github.com/a-h/templ/cmd/templ@${templ_pin}" generate || exit 1
+    fi
     gofmt -w ./*_templ.go || exit 1
   ); then
     echo "templ-codegen-staged: FAIL — templ generate errored in $mod (see above)." >&2
