@@ -352,16 +352,20 @@ func (f auditExportFilters) describe() string {
 	var b strings.Builder
 	b.WriteString("Filters:")
 	if f.Q != "" {
-		b.WriteString(" q=" + f.Q)
+		b.WriteString(" q=")
+		b.WriteString(f.Q)
 	}
 	if f.From != "" {
-		b.WriteString(" from=" + f.From)
+		b.WriteString(" from=")
+		b.WriteString(f.From)
 	}
 	if f.To != "" {
-		b.WriteString(" to=" + f.To)
+		b.WriteString(" to=")
+		b.WriteString(f.To)
 	}
 	if f.Actor != "" {
-		b.WriteString(" actor=" + f.Actor)
+		b.WriteString(" actor=")
+		b.WriteString(f.Actor)
 	}
 	return b.String()
 }
