@@ -1,5 +1,9 @@
 # Status: nine issues closed, gates re-pinned and trued, landing still open (2026-12-08 20:07)
 
+> **ANNOTATED 2026-12-10** — ~~every open item in this report is resolved~~ **ARCHIVED 2026-12-10 (round-27 (2026-12-10)).**
+> The next session in the same arc is [`2026-12-09_22-44_buildflow-remediation-templ-guard-fix-family-sweep-and-train-readiness_status.md`](../2026-12-09_22-44_buildflow-remediation-templ-guard-fix-family-sweep-and-train-readiness_status.md), which same buildflow-remediation thread continued; all nine issue receipts verified closed and the gates re-trued by the 12-09 passes.
+> Nothing here is a live work item: it is kept as the session's evidence.
+
 **Scope.** The tail of the nine-issue manager pass, 2026-12-08 from about 14:30 to 20:07 CET (the
 first timestamped receipt is 15:06; the pass was interrupted once and resumed, its first part is
 the 11:36 report of 2026-12-07). The brief was the same order, sent again: read, break down,
