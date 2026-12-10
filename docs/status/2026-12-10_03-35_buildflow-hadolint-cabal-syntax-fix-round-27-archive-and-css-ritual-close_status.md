@@ -1,6 +1,6 @@
 # Status: BuildFlow hadolint Cabal-syntax fix, round-27 archive, CSS ritual closed (2026-12-10 03:35)
 
-**Status: session interrupted by owner demand for this report; .#tools rebuild verdict in flight**
+**Status: `.#tools` GREEN — both Cabal-syntax jailbreaks compiled; BuildFlow vendorHash-class failure closed at root cause**
 
 **Scope.** Continuation of the buildflow-remediation thread (the 22-44 report of 2026-12-09). HEAD
 `b8f9ba6d` + daemon commits (`2b8d3fc5` status report, `08488cfa` dashboardui bundle). This pass:
@@ -53,27 +53,28 @@ class → hadolint/Haskell root cause), and the corpus/tail ratchet repair. Owne
    only). The nix-checker tool misattributes that build failure as go.mod staleness
    (`stale-go-mod`, error severity) — the actual signal is the `nix-hash-fix-sibling-failure`
    warning naming the two drvs.
-10. **Hadolint override landed in `nix/tools.nix`:** `hadolint.override { spdx =
+10. **Hadolint override landed and PROVEN in `nix/tools.nix`:** `hadolint.override { spdx =
     haskell.lib.doJailbreak haskellPackages.spdx; language-docker = haskell.lib.doJailbreak
-    haskellPackages.language-docker; }` with a dated comment. The spdx leg is PROVEN — after the
-    jailbreak, spdx-1.1.0.1 builds (cache copy observed). Attribute-path discovery: this pinned
-    nixpkgs (`c55530517`) has NO `haskell.lib.compose.jailbreak` and NO `haskell.lib.jailbreak`;
+    haskellPackages.language-docker; }` with a dated comment. `nix build .#tools --no-link`
+    **exit 0** — spdx-1.1.0.1, language-docker-16.0.0 and hadolint-2.15.1 all compile; the
+    `buildflow-tools` bundle is green. Attribute-path discovery: this pinned nixpkgs
+    (`c55530517`) has NO `haskell.lib.compose.jailbreak` and NO `haskell.lib.jailbreak`;
     `nix eval --apply 'builtins.attrNames'` over `haskell.lib` found the apply-form
     `doJailbreak`.
 
 ## b) PARTIALLY DONE
 
-1. **`.#tools` rebuild with BOTH jailbreaks — IN FLIGHT** (background job started 03:37; GHC
-   compiles language-docker + hadolint; the spdx leg already built). Verdict lands after this
-   report. If language-docker fails to COMPILE (API break, not bounds), escalation paths are in
-   §g2.
-2. **nix-checker `stale-go-mod` misattribution — diagnosed, NOT fixed in BuildFlow source.** The
-   rule should verify with `go mod tidy -diff` before claiming go.mod staleness. Needs an upstream
-   fix or issue (close-the-loop states (a)/(b)); currently only understood, with repro
-   (hadolint/spdx Cabal-8010 output → stale-go-mod ERROR).
-3. **Corpus ledger + baseline trueing** — the archive is applied; the ledger sentence, this
-   report, and the `CORPUS_BASELINE`/`TAIL_BASELINE` re-true land as one docs pass with this file
-   (completed immediately after writing, before the daemon sweep).
+1. **Zero-findings re-detect — result: 1 LEGITIMATE finding remains, precisely diagnosed.**
+   `stale-go-mod` did NOT re-fire on the workspace (staleModules=0 — the misattribution is gone
+   now that `.#tools` is green). The exit-69 finding is `.#errauditBin`: the ERRADIT FLAKE INPUT
+   pinned at `4ed8f3f` vendors unsynced go.mod (`go: updates to go.mod needed` inside the
+   erraudit-4ed8f3f-go-modules FOD — the classifier was CORRECT this time). The local
+   `~/projects/erraudit` HEAD `fd810318` is TIDY (per-module tidy -diff rc=0), so the fix is a
+   scoped `nix flake update erraudit` in BuildFlow + rebuild — listed as the next §f item, not
+   executed under the owner's WAIT.
+2. **Corpus ledger + baselines — COMPLETED:** round-27 archive applied; ledger sentence written;
+   `CORPUS_BASELINE` re-trued to the measured truth and `TAIL_BASELINE` pinned at 18; BOTH
+   ratchets verified green after the pin.
 
 ## c) NOT STARTED
 
@@ -139,12 +140,9 @@ class → hadolint/Haskell root cause), and the corpus/tail ratchet repair. Owne
 
 **P0 — finish this pass**
 
-1. Read the in-flight `.#tools` verdict: green → `nix-hash-fix --format finding` must show ZERO
-   error findings (the sibling-failure warning may remain, below the gate threshold); commit
-   `nix/tools.nix` via the BuildFlow daemon.
-2. If language-docker fails to COMPILE under the jailbreak: try Hackage overrideSrc for a
-   language-docker whose Cabal-syntax bounds match, else drop hadolint from `nix/tools.nix` with
-   a dated comment (owner decision in §g2).
+2. **Scoped `nix flake update erraudit` in BuildFlow** — the local erraudit HEAD (`fd810318`) is
+   tidy; the pin (`4ed8f3f`) vendors unsynced go.mod. Update the input, rebuild `.#errauditBin`,
+   re-run `nix-hash-fix --format finding` → expect ZERO error findings (exit 0).
 3. `BUILDFLOW_NO_RESULT_CACHE=1 ~/.nix-profile/bin/buildflow --failed-only --fix` in
    cqrs-htmx — drive the original 11 failed steps green; verify each class individually
    (go-mod-update is skip-listed via `.buildflow.yml`; ruff/statix/vulnix/library-policy/go-fix
@@ -226,11 +224,10 @@ class → hadolint/Haskell root cause), and the corpus/tail ratchet repair. Owne
    --execute`, which pushes tags and runs the bump-dep sweep), and push the local commits? The
    two preflight reds heal only through this train, and `--strict-lag 0` needs templ-components
    v1.29.0 propagated — everything else is ready. (Yes / No / defer until X.)
-2. **HADOLINT:** If the in-flight `.#tools` build shows the jailbroken language-docker fails to
-   COMPILE (Cabal-syntax 3.14 API break, not just version bounds), which disposition do you
-   want: (a) overrideSrc to a Hackage language-docker with fixed bounds, (b) drop hadolint from
-   `nix/tools.nix` until nixpkgs fixes the pair, or (c) leave `.#tools` broken with the dated
-   comment (the findings gate still passes — the sibling failure is warning-severity)?
+2. **NIX-CHECKER BUG:** the `stale-go-mod` misattribution (a non-Go nix build failure is claimed
+   as "go.mod out of sync with go.sum" without any tidy verification) — fix in BuildFlow source
+   now (the detector must run `go mod tidy -diff` before claiming staleness), or file the issue
+   first with the hadolint/spdx Cabal-8010 repro?
 3. **VULNIX:** The binutils CVE findings — record the whitelist as a documented deliberate
    non-fix (advisory posture, like the library-policy class), or wait for the nixpkgs binutils
    bump to clear them?
@@ -254,5 +251,8 @@ class → hadolint/Haskell root cause), and the corpus/tail ratchet repair. Owne
 | 02:2x | BuildFlow `nix build .#tools --no-link` | FAILED: spdx-1.1.0.1 + language-docker-16.0.0 Cabal-8010 |
 | 03:3x | BuildFlow `.#tools` after spdx jailbreak | spdx BUILDS; language-docker same error → second jailbreak added |
 | 03:3x | `nix eval … haskell.lib --apply attrNames` | `doJailbreak` exists; `compose.jailbreak` does NOT on c55530517 |
-| 03:37 | BuildFlow `.#tools` with both jailbreaks | IN FLIGHT (GHC compile) |
-| 03:3x | `nix run .#archive-status --apply` | round-27: 1 report archived, tail 17, manifest + blockquote done |
+| 03:44 | BuildFlow `nix build .#tools --no-link` (both jailbreaks) | exit 0 — buildflow-tools bundle GREEN |
+| 03:4x | `nix run .#archive-status --apply` | round-27: 1 report archived, tail 17 → 18 with this report, manifest + blockquote done |
+| 04:2x | `BUILDFLOW_NO_RESULT_CACHE=1 buildflow -s nix-hash-fix --format finding` | staleModules=0; 1 LEGIT finding: erraudit input 4ed8f3f vendors unsynced go.mod (local erraudit HEAD tidy) |
+| 04:3x | `nix eval`/tidy check on `~/projects/erraudit` HEAD fd810318 | tidy rc=0 — fix = scoped flake input update |
+| 03:4x | `CORPUS_BASELINE` re-trued to the measured truth, `TAIL_BASELINE` = 18; both `-- --ratchet` runs | ✓ corpus-budget ✓ tail-budget |
