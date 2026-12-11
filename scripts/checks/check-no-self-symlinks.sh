@@ -59,12 +59,11 @@ is_cycle() {
   link_abs="$(cd "$link_dir" 2>/dev/null && pwd)/$(basename "$link")"
   case "$raw" in
     /*) raw_abs="$raw" ;;
-    *) raw_abs="$link_abs/.." ;;
-
+    *) raw_abs="$link_dir/$raw" ;;
   esac
-  if [ "${raw:0:1}" != "/" ]; then
-    raw_abs="$(cd "$link_dir" 2>/dev/null && pwd)/$raw"
-  fi
+  # Normalize . and .. the way the filesystem would (realpath -m needs no
+  # existence), so `x -> .` and `x -> ../x` match the containment case.
+  raw_abs="$(realpath -m "$raw_abs" 2>/dev/null || echo "$raw_abs")"
   case "$link_abs" in
     "$raw_abs" | "$raw_abs"/*) return 0 ;;
     *) return 1 ;;
