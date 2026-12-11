@@ -36,8 +36,8 @@ expect_rc() {
 }
 
 expect_named() {
-  local link="$1" desc="$2" root="$3"
-  shift 3
+  local link="$1" desc="$2"
+  shift 2
   local out
   out="$("$@" 2>&1)"
   if printf '%s\n' "$out" | grep -q "$link"; then
@@ -63,7 +63,7 @@ mkdir -p "$f/usermgmt"
 printf 'x\n' > "$f/usermgmt/f.go"
 ln -s "$f/usermgmt" "$f/usermgmt/usermgmt"
 expect_rc 1 "absolute self-cycle fails" "$f" env SELF_SYMLINKS_ROOT="$f" bash "$GATE"
-expect_named "usermgmt/usermgmt" "absolute self-cycle names the link" "$f" env SELF_SYMLINKS_ROOT="$f" bash "$GATE"
+expect_named "usermgmt/usermgmt" "absolute self-cycle names the link" env SELF_SYMLINKS_ROOT="$f" bash "$GATE"
 
 # 3 — relative self-cycle (link -> .) fails too.
 f="$(new_fixture)"
