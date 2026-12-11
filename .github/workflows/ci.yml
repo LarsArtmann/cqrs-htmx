@@ -1159,6 +1159,15 @@ jobs:
       - name: Conflict marker gate self-test
         run: bash scripts/selftests/test-check-conflict-markers.sh
 
+      # Self-referential-symlink gate: the daemon committed five absolute-path
+      # <module>/<module> links on 2026-12-08 (ee497fb0); jscpd follows
+      # symlinked dirs and died with ELOOP on the recursion.
+      - name: Self-symlink cycle gate
+        run: bash scripts/checks/check-no-self-symlinks.sh
+
+      - name: Self-symlink cycle gate self-test
+        run: bash scripts/selftests/test-check-no-self-symlinks.sh
+
       # zz_* scratch files are never a valid committed state: the daemon
       # sweeps the tree continuously, so a debug file that outlives its edit
       # cycle lands in history unseen.
