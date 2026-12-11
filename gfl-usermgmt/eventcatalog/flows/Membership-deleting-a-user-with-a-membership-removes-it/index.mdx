@@ -1,0 +1,35 @@
+---
+id: Membership-deleting-a-user-with-a-membership-removes-it
+name: Deleting a user with a membership removes it
+version: 0.0.1
+summary: 'Scenario "Deleting a user with a membership removes it" of feature Membership. Tags: membership, cascade.'
+steps:
+    - id: Membership-deleting-a-user-with-a-membership-removes-it-step-0
+      title: Given a registered member user
+      next_step:
+        id: Membership-deleting-a-user-with-a-membership-removes-it-step-1
+        label: And a member with roles "admin"
+    - id: Membership-deleting-a-user-with-a-membership-removes-it-step-1
+      title: And a member with roles "admin"
+      next_step:
+        id: Membership-deleting-a-user-with-a-membership-removes-it-step-2
+        label: When the member user is deleted for "gdpr"
+    - id: Membership-deleting-a-user-with-a-membership-removes-it-step-2
+      title: When the member user is deleted for "gdpr"
+      next_step:
+        id: Membership-deleting-a-user-with-a-membership-removes-it-step-3
+        label: Then events "UserDeleted", "MemberRemoved" are emitted
+    - id: Membership-deleting-a-user-with-a-membership-removes-it-step-3
+      title: Then events "UserDeleted", "MemberRemoved" are emitted
+      next_step:
+        id: Membership-deleting-a-user-with-a-membership-removes-it-step-4
+        label: And commands "DeleteUser", "RemoveMember" are dispatched
+    - id: Membership-deleting-a-user-with-a-membership-removes-it-step-4
+      title: And commands "DeleteUser", "RemoveMember" are dispatched
+---
+
+## Overview
+
+Scenario "Deleting a user with a membership removes it" of feature Membership. Tags: membership, cascade.
+
+<NodeGraph />
