@@ -20,7 +20,7 @@ new_fixture() {
 }
 
 expect_rc() {
-  local want="$1" desc="$2" root="$3"
+  local want="$1" desc="$2" _root="$3"
   shift 3
   local out rc
   out="$("$@" 2>&1)"
