@@ -9,12 +9,13 @@
 # recursion, and the absolute paths are unportable. Nothing consumes them
 # (grep over go/sh/yml/nix/md at removal time).
 #
-# Rule: a symlink whose resolved target is its own directory or anywhere
-# inside it is a cycle — never a valid state. Symlinks pointing OUTSIDE the
-# scan root (the `.crush` mountpoint link, nix `result` store paths) are fine,
-# as are sibling links. node_modules (pnpm's internal link forest) is
-# excluded from the walk because its links resolve within the forest by
-# design and a scan there is a waste of the gate's budget.
+# Rule: a symlink is a CYCLE when its target contains the link — the link's
+# own path resolves to inside (or onto) the directory the target names, so
+# traversing it re-enters its own subtree. That single predicate catches the
+# `<dir>/<dir>` class, `x -> .`, `x -> x`, and grandparent loops, while
+# passing sibling links, links to files, links outside the tree, and dangling
+# links that name nothing cyclic. node_modules (pnpm's internal link forest)
+# is excluded from the walk by design.
 #
 # Scope: the filesystem under the scan root (catches UNTRACKED links too —
 # the daemon commits untracked files, so the untracked state is exactly the
@@ -46,30 +47,40 @@ if [ "$(git -C "$ROOT" rev-parse --is-inside-work-tree 2>/dev/null)" != "true" ]
   exit 2
 fi
 
+# is_cycle <link_path> <raw_target> -> 0 (cycle) | 1 (not)
+# Judges the FIRST HOP of the target the way the filesystem will: a relative
+# target resolves against the link's own directory; the link's physical path
+# is its parent directory plus basename (no traversal of the final
+# component, so a loop cannot hide there). Cycle = target contains the link.
+is_cycle() {
+  local link="$1" raw="$2"
+  local link_dir link_abs raw_abs
+  link_dir="$(dirname "$link")"
+  link_abs="$(cd "$link_dir" 2>/dev/null && pwd)/$(basename "$link")"
+  case "$raw" in
+    /*) raw_abs="$raw" ;;
+    *) raw_abs="$link_abs/.." ;;
+
+  esac
+  if [ "${raw:0:1}" != "/" ]; then
+    raw_abs="$(cd "$link_dir" 2>/dev/null && pwd)/$raw"
+  fi
+  case "$link_abs" in
+    "$raw_abs" | "$raw_abs"/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+violations=0
+scanned=0
+
 if [ "$MODE" = index ]; then
-  # Staged symlinks: git ls-files -s prints mode 120000 for symlinks.
-  violations=0
   while IFS= read -r -d '' link; do
-    target="$(git -C "$ROOT" cat-file blob ":$link" 2>/dev/null)" || continue
-    resolved="$(readlink -m "$ROOT/$link" >/dev/null 2>&1 && readlink -f "$ROOT/$link" 2>/dev/null || true)"
-    # In index mode the working-tree link may be gone; resolve the target the
-    # commit would carry against the repo root instead.
-    case "$target" in
-      "$link" | "$link/"* | ./"$link" | ./"$link"/* | "$ROOT/$link" | "$ROOT/$link"/*)
-        echo "✗ no-self-symlinks: staged cycle: $link -> $target" >&2
-        violations=$((violations + 1))
-        ;;
-    esac
-    # An absolute target that resolves back under the link's own directory is
-    # the committed 2026-12-08 class; the working-tree resolve covers it.
-    if [ -n "$resolved" ]; then
-      link_dir="$(dirname "$ROOT/$link")"
-      case "$resolved" in
-        "$link_dir" | "$link_dir"/*)
-          echo "✗ no-self-symlinks: staged cycle: $link -> $target" >&2
-          violations=$((violations + 1))
-          ;;
-      esac
+    scanned=$((scanned + 1))
+    raw="$(git -C "$ROOT" cat-file blob ":$link" 2>/dev/null)" || continue
+    if is_cycle "$ROOT/$link" "$raw"; then
+      echo "✗ no-self-symlinks: staged cycle: $link -> $raw" >&2
+      violations=$((violations + 1))
     fi
   done < <(git -C "$ROOT" ls-files -s -z | awk -v RS='\0' '$1 == 120000 {print substr($0, index($0, "\t") + 1)}' | tr '\n' '\0')
   if [ "$violations" -gt 0 ]; then
@@ -81,20 +92,13 @@ if [ "$MODE" = index ]; then
   exit 0
 fi
 
-# Tree mode: walk the filesystem, judge every symlink by its resolved target.
-violations=0
-scanned=0
 while IFS= read -r -d '' link; do
   scanned=$((scanned + 1))
-  resolved="$(readlink -f "$link" 2>/dev/null)" || continue
-  [ -z "$resolved" ] && continue
-  link_dir="$(dirname "$link")"
-  case "$resolved" in
-    "$link_dir" | "$link_dir"/*)
-      echo "✗ no-self-symlinks: cycle: $link -> $(readlink "$link")" >&2
-      violations=$((violations + 1))
-      ;;
-  esac
+  raw="$(readlink "$link" 2>/dev/null)" || continue
+  if is_cycle "$link" "$raw"; then
+    echo "✗ no-self-symlinks: cycle: $link -> $raw" >&2
+    violations=$((violations + 1))
+  fi
 done < <(find "$ROOT" -type l \
   -not -path "$ROOT/.git/*" \
   -not -path "$ROOT/.git" \
