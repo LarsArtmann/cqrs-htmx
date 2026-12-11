@@ -6,7 +6,7 @@
 # --staged mode against a real index.
 set -uo pipefail
 
-GATE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../checks/check-no-self-symlinks.sh" && pwd)"
+GATE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../checks" && pwd)/check-no-self-symlinks.sh"
 pass=0
 fail=0
 
