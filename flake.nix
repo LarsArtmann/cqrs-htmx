@@ -1343,6 +1343,8 @@
                       bash bash scripts/selftests/test-check-todo-hygiene.sh
                       bash bash scripts/checks/check-conflict-markers.sh
                       bash bash scripts/selftests/test-check-conflict-markers.sh
+                      bash bash scripts/checks/check-no-self-symlinks.sh
+                      bash bash scripts/selftests/test-check-no-self-symlinks.sh
                       bash bash scripts/checks/check-goos-filename.sh
                       bash bash scripts/selftests/test-check-goos-filename.sh
                       bash bash scripts/checks/check-readme-unreleased.sh
@@ -1439,6 +1441,8 @@
                         "todo-hygiene-self-test:bash scripts/selftests/test-check-todo-hygiene.sh"
                         "conflict-markers:bash scripts/checks/check-conflict-markers.sh"
                         "conflict-markers-self-test:bash scripts/selftests/test-check-conflict-markers.sh"
+                        "no-self-symlinks:bash scripts/checks/check-no-self-symlinks.sh"
+                        "no-self-symlinks-self-test:bash scripts/selftests/test-check-no-self-symlinks.sh"
                         "goos-filename:bash scripts/checks/check-goos-filename.sh"
                         "goos-filename-self-test:bash scripts/selftests/test-check-goos-filename.sh"
                         "readme-unreleased:bash scripts/checks/check-readme-unreleased.sh"
@@ -2143,6 +2147,46 @@
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-check-conflict-markers.sh
+                  '';
+                }
+              );
+            };
+
+            check-no-self-symlinks = {
+              type = "app";
+              meta.description = "Refuse a self-referential symlink in the repo tree (the auto-commit daemon committed five absolute-path <module>/<module> links on 2026-12-08; jscpd died with ELOOP on the recursion)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "check-no-self-symlinks";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.findutils
+                    pkgs.gawk
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/check-no-self-symlinks.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-check-no-self-symlinks = {
+              type = "app";
+              meta.description = "Fixture self-test for check-no-self-symlinks.sh (14 cases: clean tree/absolute + relative self-cycles/sibling link/outside target/dangling link/node_modules exclusions/nested cycle/staged index/non-git root/real repo)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-check-no-self-symlinks";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.findutils
+                    pkgs.git
+                    pkgs.gnugrep
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-check-no-self-symlinks.sh
                   '';
                 }
               );
