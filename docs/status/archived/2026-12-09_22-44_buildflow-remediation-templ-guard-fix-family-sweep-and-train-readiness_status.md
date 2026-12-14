@@ -1,6 +1,10 @@
 # 2026-12-09 22:44 — Buildflow remediation session 2: templ guard fix, family sweep, train readiness
 
-> Session continuation of [`2026-12-09_14-02_buildflow-failure-triage-templ-stamp-drift-and-release-train-prep_status.md`](2026-12-09_14-02_buildflow-failure-triage-templ-stamp-drift-and-release-train-prep_status.md).
+> **ANNOTATED 2026-12-14** — ~~this report~~ **SUPERSEDED** by [`2026-12-11_07-26_buildflow-closed-to-one-train-gap-self-symlink-guard-landed-erraudit-heal-parked-on-push_status.md`](../2026-12-11_07-26_buildflow-closed-to-one-train-gap-self-symlink-guard-landed-erraudit-heal-parked-on-push_status.md), which continues this thread from the 22-44 handoff: it re-verified the templ guard fix and the family sweep state, tracked the 22-44 f-tails as TODO rows and carries the remaining train-gap and BuildFlow-upstream items; the archive was queued in that report f10. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-14 (round-29 (2026-12-14)).**
+
+> Session continuation of [`2026-12-09_14-02_buildflow-failure-triage-templ-stamp-drift-and-release-train-prep_status.md`](../2026-12-09_14-02_buildflow-failure-triage-templ-stamp-drift-and-release-train-prep_status.md).
 > Owner instruction this session: READ/UNDERSTAND/RESEARCH/REFLECT → break into steps → execute+verify one at a time → repeat until done.
 > Session ended at owner's request for this report + WAIT. HEAD at report time: `79aaf73a`, tree clean.
 

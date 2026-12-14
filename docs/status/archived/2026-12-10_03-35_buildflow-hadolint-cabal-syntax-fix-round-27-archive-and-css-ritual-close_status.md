@@ -1,6 +1,6 @@
 # Status: BuildFlow hadolint Cabal-syntax fix, round-27 archive, CSS ritual closed (2026-12-10 03:35)
 
-> **ANNOTATED 2026-12-14** — ~~this report~~ **SUPERSEDED** by [`2026-12-11_07-26_buildflow-closed-to-one-train-gap-self-symlink-guard-landed-erraudit-heal-parked-on-push_status.md`](../2026-12-11_07-26_buildflow-closed-to-one-train-gap-self-symlink-guard-landed-erraudit-heal-parked-on-push_status.md), which Superseded by the 12-11 buildflow close-out report, which resumed from the 03-35 handoff, re-verified its tools-green and corpus/tail repair state, tracked its open f-items as TODO rows and carries the remaining train-gap and BuildFlow-upstream tails; the archive was queued in that report f10. Strike depth:
+> **ANNOTATED 2026-12-14** — ~~this report~~ **SUPERSEDED** by [`2026-12-11_07-26_buildflow-closed-to-one-train-gap-self-symlink-guard-landed-erraudit-heal-parked-on-push_status.md`](../2026-12-11_07-26_buildflow-closed-to-one-train-gap-self-symlink-guard-landed-erraudit-heal-parked-on-push_status.md), which continues the thread: it resumed from the 03-35 handoff, re-verified its tools-green and corpus/tail repair state, tracked its open f-items as TODO rows and carries the remaining train-gap and BuildFlow-upstream tails; the archive was queued in that report f10. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-12-14 (round-28 (2026-12-14)).**
 
