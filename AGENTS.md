@@ -129,7 +129,7 @@ Every serious comparison uses `b.Loop()` (Go 1.24+) + `b.ReportAllocs()` + `b.Re
 
 ## Gotchas
 
-85 numbered traps. Full text lives in **[`docs/gotchas.md`](docs/gotchas.md)** (each entry keeps its
+86 numbered traps. Full text lives in **[`docs/gotchas.md`](docs/gotchas.md)** (each entry keeps its
 number and has a `#gotcha-N` anchor). This index is the scan surface; open the file for the detail.
 
 | #   | Trap                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | #   | Trap                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
