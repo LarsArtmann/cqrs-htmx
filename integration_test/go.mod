@@ -117,8 +117,8 @@ require (
 	github.com/larsartmann/go-cqrs-lite/systemcatalog/v4 v4.1.0 // indirect
 	github.com/larsartmann/go-datastar v0.7.0 // indirect
 	github.com/larsartmann/go-datastar/static v0.8.0 // indirect
-	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
-	github.com/larsartmann/go-etag/server v0.6.2 // indirect
+	github.com/larsartmann/go-etag/entitytag v0.7.0 // indirect
+	github.com/larsartmann/go-etag/server v0.7.0 // indirect
 	github.com/larsartmann/go-flightrecorder v0.2.2 // indirect
 	github.com/larsartmann/go-health-dashboard v0.15.0 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect

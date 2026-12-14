@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
-	github.com/larsartmann/go-etag/server v0.6.2
+	github.com/larsartmann/go-etag/server v0.7.0
 	github.com/larsartmann/httputil v1.9.1
 )
 
@@ -23,7 +23,7 @@ require (
 	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 // indirect
 	github.com/larsartmann/go-error-family v0.12.0 // indirect
-	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
+	github.com/larsartmann/go-etag/entitytag v0.7.0 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
 	github.com/larsartmann/go-sse v0.7.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect

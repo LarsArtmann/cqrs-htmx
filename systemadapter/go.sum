@@ -232,10 +232,10 @@ github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.7.0 h1:iVMpCZnjhIK+P2uwUwbDW
 github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.7.0/go.mod h1:02FR0CDEWBlmg6KBOl3rwH6qF7DpJ2SmDoIrchBUymY=
 github.com/larsartmann/go-error-family v0.12.0 h1:HEtocvwaPe9udDusqDqV0pxN9Wx98KHQBK0MEHZupzg=
 github.com/larsartmann/go-error-family v0.12.0/go.mod h1:gB43rKC69SoPilihuze43OFqKYMGQxDNUi/25PF9MgE=
-github.com/larsartmann/go-etag/entitytag v0.6.2 h1:jZf2948bipd8N7fVehh9o2scq9+kAjuUBc50my5GDI4=
-github.com/larsartmann/go-etag/entitytag v0.6.2/go.mod h1:e09zrSYF6RS8c0IzxZnI1HZQw15gIgwlyp3zerGv+bI=
-github.com/larsartmann/go-etag/server v0.6.2 h1:f0NsDy0Vy1/HRx0aoyj4j8aIdNueqJrhtg02EVyNlNI=
-github.com/larsartmann/go-etag/server v0.6.2/go.mod h1:8C4/ve9SY7Jmcgehy3iIWMYyVJuX0cLl0Aothgx70z0=
+github.com/larsartmann/go-etag/entitytag v0.7.0 h1:ZYCaLHrGE4GjjRBJ2xfdckRb+ePkm1gxdHyo2U4YUTM=
+github.com/larsartmann/go-etag/entitytag v0.7.0/go.mod h1:e09zrSYF6RS8c0IzxZnI1HZQw15gIgwlyp3zerGv+bI=
+github.com/larsartmann/go-etag/server v0.7.0 h1:7YW8VQacd9mdeW8BwZldwAMcA+EQwTX0KIaF2PDUJJY=
+github.com/larsartmann/go-etag/server v0.7.0/go.mod h1:e09lOuamAb0OxKw0nHluF7BrLm8/We47fg2PVbz7fRU=
 github.com/larsartmann/go-flightrecorder v0.2.2 h1:YRYsRobmmnu8OqaW4oHnm1qNLPpDdEh87oew6uoyDOw=
 github.com/larsartmann/go-flightrecorder v0.2.2/go.mod h1:NxxLAmwI1yMtq89xXtS7kfKFq34+RUHjUwVVpnnMn4I=
 github.com/larsartmann/go-idempotency v0.6.0 h1:rtE05TWr1J3Joai2oZprTWZGal3WlAni1bYFBr3UciU=
