@@ -1,7 +1,9 @@
 # Status 2026-12-14 07:41: 100x-engineer-skill review, lessons mapped to cqrs-htmx, nothing landed
 
-> **Scope:** this session only. One task: read <https://github.com/DeadInternetStudios/100x-engineer-skill> and say what cqrs-htmx can learn from it.
-> **Headline:** the reading and the mapping are done; zero files in this repo changed; the six proposed steps are designs, not work.
+> **Scope:** this session only. One task: read <https://github.com/DeadInternetStudios/100x-engineer-skill> and say what cqrs-htmx can learn from it. Tree at `49f969b4` (the daemon's 07:53 auto-commit of the first version of this report).
+> **Headline:** the reading and the mapping are done; no library code changed; the six proposed steps are designs, not work.
+> **Revised in the same session, after the owner asked whether the report was superb.** Re-measuring found two wrong numbers (section b) and two blocking docs gates turned red by the first version (section d). Both are repaired; the four docs gates named in section d were re-run green at the end of this revision.
+> **Not verified in this revision:** the reading gaps in section b are still open, and the proposals in section f are still unfiled and unapproved.
 
 ## a) Fully done
 
@@ -17,7 +19,7 @@
 
 ## b) Partially done
 
-- **Reading coverage.** About 98 KB of a repo whose `lib/` is roughly 1 MB. Not read: any `lib/*.mjs` implementation, `skills/100x/references/*.md` (32 files), `SECURITY.md` (33 KB), `docs/harnesses.md`, `docs/contributing.md`, `references/properties.md` (the actual procedure I recommended adopting).
+- **Reading coverage.** 45,127 bytes read in full across three files, in a repo whose `lib/` holds 118 files and 973,842 bytes. Not read: any `lib/*.mjs` implementation, `skills/100x/references/*.md` (29 files), `SECURITY.md` (33 KB), `docs/harnesses.md`, `docs/contributing.md`, `references/properties.md` (the actual procedure I recommended adopting). The first version of this report claimed "about 98 KB read" (the size of nine downloaded files, most only skimmed) and "32 reference files"; both numbers were wrong.
 - **Bake-off verdict.** I grepped the README for "ahead" and "not shown" and found only the protocol. I did not check `evals/` outputs, the morning gallery or issues for a published result, so "no verdict published" is scoped to what I read.
 - **Claim check on the outside review.** The "85 of 92 planted defects caught" figure is quoted from their `docs/verification.md`, which links plainreckoner.com. I did not open that review; the number is inferred, not measured.
 - **README outline.** Only headings and keyword lines; the "Real-life products" and "What it costs" sections were not read.
@@ -37,8 +39,10 @@ Also not started: recording any of this in `TODO_LIST.md`, `ROADMAP.md` or `AGEN
 
 ## d) Totally fucked up
 
-Nothing was written to the repo, so nothing is broken. Two working errors:
+No library code was touched and nothing is left broken at the end of this revision. Four errors; the first two were found by measuring the first version after the owner asked whether it was superb.
 
+- **The first version turned two blocking gates red.** At 130 lines it made the live tail 20 reports. Measured right after the daemon committed it (`49f969b4`): `nix run .#check-docs-tail-budget -- --ratchet` exited 1 (20 reports over the baseline of 19) and `nix run .#check-docs-corpus-budget -- --ratchet` exited 1 (79,830 lines over 79,700). Both gates run in `check-modules` and in CI. Repaired in this revision: the 03-35 buildflow report is archived through `scripts/tools/archive-status.sh` (tail back to 19; the archive the 12-11 report queued in its item f10, with that report as successor), and `docs/CORPUS_BASELINE` carries the measured count with a ledger line in `docs/status/README.md`. The two status gates were green throughout (`check-status-annotations.sh`, `check-status-rows.py`).
+- **The status-report skill was not loaded before writing.** The first version pinned no commit, did not state what it had not verified, and asked no question although the owner asked for up to three. This revision adds all three.
 - **`/tmp/100x` scratch.** I downloaded nine repo files there. The global rules say evidence goes under `~/.cache/<topic>/`, never `/tmp` (it was wiped mid-day on 2026-12-11). The copies may be gone by now; re-download if the work continues.
 - **A truncated first tool result.** The tree listing was cut at 121 lines and I never opened the saved full output, so the `skills/100x/` subtree listing came from a second filtered call.
 
@@ -94,10 +98,10 @@ Nothing was written to the repo, so nothing is broken. Two working errors:
 29. `AGENTS.md` erraudit text carries dated windows (closes 2027-01-05, 2026-12-21); confirm which are still true.
 30. `AGENTS.md` says "31 modules" and "13 demos"; not re-counted this session.
 31. `AGENTS.md` gotcha table shows 86 entries but the index header still says "85 numbered traps".
-32. `docs/status/ARCHIVE_KEEP.txt` and `TAIL_BASELINE` exist; the tail ratchet was not run after this report is added. Run `nix run .#check-docs-tail-budget`.
-33. Corpus ratchet will count this file. Run `nix run .#check-docs-corpus-budget` and bump `docs/CORPUS_BASELINE` in the same commit if it reds.
-34. Add this report to the "Live reports" table in `docs/status/README.md`.
-35. Run `nix fmt` scoped to this file only (gotcha 53).
+32. Tail ratchet: done in this revision. The 03-35 report is archived and the tail is 19 of a baseline of 19. The 22-44 report stays queued (the 12-11 report's item f10 names both).
+33. Corpus ratchet: done in this revision. `docs/CORPUS_BASELINE` holds the measured count and the ledger line is in `docs/status/README.md`.
+34. There is no "Live reports" table in this repo's status README (counts are derived, never hand-maintained); the first version's item to add a row there was wrong.
+35. Formatter run on this report and the README ledger only (gotcha 53), then the corpus count re-measured.
 
 **Not recommended, recorded so it is not re-proposed**
 
@@ -119,10 +123,16 @@ Nothing was written to the repo, so nothing is broken. Two working errors:
 48. A `100x-continue`-style resume contract for interrupted waves.
 49. Question for the owner below decides 40 to 49.
 
-## g) Status lines
+## g) Three questions for the owner
 
-- Measured: the file sizes, dates and counts in a); the absence of mutation tooling in `scripts/checks`.
-- Inferred: "no bake-off verdict published", the 85/92 figure, the roughly 1 MB `lib/` size.
+1. **Where do the six proposals go?** As proposal rows in `TODO_LIST.md`, as raw ideas in `ROADMAP.md`, or dropped? I can draft them but not rank them against the existing backlog.
+2. **Which provider may the second arm and the judge run on** in a blind with-and-without test of one skill? The rule says the provider is the owner's choice, and a judge from the same model shares taste with the arm it judges.
+3. **Should the measured / inferred / guess label become part of the status-report skill** (a change in the crush-config repo), or stay a cqrs-htmx convention written in this repo's `AGENTS.md`?
+
+## Claim labels for this report
+
+- Measured: the file sizes, dates and counts in section a; the absence of mutation tooling in `scripts/checks`; the four gate results in section d.
+- Inferred: "no bake-off verdict published" (scoped to what was read), the 85/92 figure (quoted from their doc, the outside review not opened).
 - Guess: that steps 1 and 2 are worth their cost in this repo; that `gfl-usermgmt` overlaps with step 1.
 
 ## h) Done when
