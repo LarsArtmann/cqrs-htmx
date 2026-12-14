@@ -97,7 +97,7 @@ No library code was touched and nothing is left broken at the end of this revisi
 28. `docs/status/` newest report is 2026-12-11; this one closes that gap.
 29. `AGENTS.md` erraudit text carries dated windows (closes 2027-01-05, 2026-12-21); confirm which are still true.
 30. `AGENTS.md` says "31 modules" and "13 demos"; not re-counted this session.
-31. `AGENTS.md` gotcha table shows 86 entries but the index header still says "85 numbered traps".
+31. `AGENTS.md` said "85 numbered traps" above a table of 86, and `docs/gotchas.md` had no anchor for gotcha 85; both fixed in this revision (header now 86, anchor added).
 32. Tail ratchet: done in this revision. The 03-35 report is archived and the tail is 19 of a baseline of 19. The 22-44 report stays queued (the 12-11 report's item f10 names both).
 33. Corpus ratchet: done in this revision. `docs/CORPUS_BASELINE` holds the measured count and the ledger line is in `docs/status/README.md`.
 34. There is no "Live reports" table in this repo's status README (counts are derived, never hand-maintained); the first version's item to add a row there was wrong.
