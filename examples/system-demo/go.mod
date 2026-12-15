@@ -3,7 +3,7 @@ module github.com/larsartmann/cqrs-htmx/examples/system-demo
 go 1.27
 
 require (
-	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.18.1
+	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0
 	github.com/larsartmann/cqrs-htmx/systemadapter/v4 v4.14.1
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
 	github.com/larsartmann/go-cqrs-lite/metaengine/bboltengine/v4 v4.3.3
