@@ -3,7 +3,7 @@ module github.com/larsartmann/cqrs-htmx/gfl-usermgmt
 go 1.27
 
 require (
-	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.18.1
+	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0
 	github.com/larsartmann/cqrs-htmx/systemadapter/v4 v4.14.1
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
