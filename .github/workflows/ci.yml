@@ -1324,19 +1324,24 @@ jobs:
     permissions:
       contents: read
       security-events: write
+    # Ahead of the fleet while the ADR-0003 nixpkgs rev ships an older Go:
+    # GO-2026-6859 (net/http) needed go1.27.4, and GO-2026-7052
+    # (net/http/internal/http2) and GO-2026-7038 (encoding/json/v2) are fixed
+    # in go1.27.5 only. setup-go resolves the MAJOR.MINOR of go.mod to the
+    # newest patch of its own manifest, which was still 1.27.4 on 2026-12-14,
+    # so the job pins the patch here instead of a go-version pin: every step
+    # downloads go1.27.5 through the toolchain switch. The check-go-toolchain
+    # gate compares the go.work directive with the ambient Go: 1.27 <= 1.27.5.
+    # Drop GOTOOLCHAIN when the fleet rev and the manifest ship >= 1.27.5
+    # (tracked in TODO_LIST).
+    env:
+      GOTOOLCHAIN: go1.27.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Pinned ahead of the fleet while the ADR-0003 nixpkgs rev ships an
-      # older Go: GO-2026-6859 (net/http) needed go1.27.4, and
-      # GO-2026-7052 (net/http/internal/http2) and GO-2026-7038
-      # (encoding/json/v2) are fixed in go1.27.5 only. go.work keeps its
-      # MAJOR.MINOR directive (the check-go-toolchain gate compares it with
-      # the ambient Go: 1.27 <= 1.27.5). Revert to go-version-file when the
-      # fleet rev ships >= 1.27.5 (tracked in TODO_LIST).
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.5"
+          go-version-file: go.mod
 
       # Canonical zero-pseudo scan (scripts/checks/check-require-tags.sh) replaces
       # the former inline grep copy in this job.
