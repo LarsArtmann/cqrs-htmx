@@ -126,3 +126,5 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.61.1 // indirect
 )
+
+replace github.com/larsartmann/cqrs-htmx/systemadapter/v4 => ../systemadapter

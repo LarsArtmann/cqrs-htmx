@@ -21,6 +21,10 @@
       "given": "MemberWithRoles(sc, \"$1\")..."
     },
     {
+      "pattern": "a registered member user",
+      "given": "RegisteredMemberUser(sc)..."
+    },
+    {
       "pattern": "a member of the tenant with roles \"(.*)\"",
       "given": "MemberOfTenant(sc, \"$1\")..."
     },
@@ -59,6 +63,10 @@
     {
       "pattern": "the tenant is deleted for \"(.*)\"",
       "when": "DeleteTenant(\"$1\")"
+    },
+    {
+      "pattern": "the member user is deleted for \"(.*)\"",
+      "when": "DeleteMemberUser(\"$1\")"
     },
     {
       "pattern": "a member with roles \"(.*)\" is added",
