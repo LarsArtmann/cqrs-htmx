@@ -174,8 +174,8 @@ github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.18.1 h1:tpKVU7V9zhlUby+2mLKwy
 github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.18.1/go.mod h1:kP4HmH0ahVDZ9a96vn1/jPcJ+69BbhmOovy1jQBb6yI=
 github.com/larsartmann/cqrs-htmx/health/v4 v4.15.1 h1:ibd2olY0rKoPJjBRqTnquYcICrgsI7yZATbHK4BEMYU=
 github.com/larsartmann/cqrs-htmx/health/v4 v4.15.1/go.mod h1:ULWLlOtSRSNT37tG+MqmQes/8e5ar2H0D63erMdVsDw=
-github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.18.1 h1:F/QfjblZiiMHvsr3FsKmCA5i7StTLP2103JyAPS20LI=
-github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.18.1/go.mod h1:oeWMax+CXo/au4DZDdwGOHa4Io+TuLa9CI8mjkzz4Cg=
+github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0 h1:w9fuAvTyhE/OwIQB7kUiG9wBjwmDGqWi4qyqvgWmsY0=
+github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0/go.mod h1:SvBH672FLZ62rI0XoA6uuviXw7ko1nYKejZx1O4rpuY=
 github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1 h1:wOStvWI6LgF8eaVugLwjPcpjUJp6fmXCKzruJuIJOf0=
 github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1/go.mod h1:QPszyfa/JRwoEGeD4zEJE7jQA8Biw3hCJFC/NZfzS5M=
 github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1 h1:6uFGmHlnjwlh/SS4odBjShdVakXFA8PL52IK8gZUzIw=
@@ -493,8 +493,8 @@ golang.org/x/exp v0.0.0-20261014143641-f0251eb4aa3e h1:HgI6W1OolKK6tcV74is+rl9SM
 golang.org/x/exp v0.0.0-20261014143641-f0251eb4aa3e/go.mod h1:DBoxwWhjaW8DJJw/YeM4zpeOKMC1FMXSblsYy+1mFSw=
 golang.org/x/mod v0.43.0 h1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=
 golang.org/x/mod v0.43.0/go.mod h1:4ec1JnuyBz5+FIVhg86UsA39YG8BpnrZdJYSNHmGzHY=
-golang.org/x/net v0.62.0 h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=
-golang.org/x/net v0.62.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI=
+golang.org/x/net v0.63.0 h1:HCoTmNh9EpD1PpK8gBNFY4gcTY4N+KQEO8ylfIKqFJ0=
+golang.org/x/net v0.63.0/go.mod h1:15JLg3IX1bLjHK264EZQEbIpTiR/KVLuo9CTRWd0pig=
 golang.org/x/sync v0.25.0 h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=
 golang.org/x/sync v0.25.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
 golang.org/x/sys v0.50.0 h1:dkKZEFTEKaLr1sjhs0WiKqoi8Jj5nHbS3Njmx1UoMJs=
