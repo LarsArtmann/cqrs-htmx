@@ -210,8 +210,8 @@ github.com/larsartmann/cqrs-htmx/setup/v4 v4.18.1 h1:rc89qKytBREp5tPwyNU7KDFG2Fv
 github.com/larsartmann/cqrs-htmx/setup/v4 v4.18.1/go.mod h1:jeI5lUmZrf55WrBA2AFZAa7RJBtLJIoohv6zZGp23SY=
 github.com/larsartmann/cqrs-htmx/systemadapter/v4 v4.14.1 h1:rn61Ti66uLPOAlP7pbTdrCseCxZDr4PA+nvHN6WizOE=
 github.com/larsartmann/cqrs-htmx/systemadapter/v4 v4.14.1/go.mod h1:Srp9G0YXJT5cXz+XMT8L7vGtsE6XgfWYtVxk+4HQ65k=
-github.com/larsartmann/cqrs-htmx/usermgmt/oauth2/v4 v4.13.1 h1:9Wnd9baP1bb2l9XeJV0T5qgs7Ti3Hky0peEEkMsxxuU=
-github.com/larsartmann/cqrs-htmx/usermgmt/oauth2/v4 v4.13.1/go.mod h1:wUz4BHuZpZH5PmE93ZDqXOW/dlODesiT5omOH3S36tY=
+github.com/larsartmann/cqrs-htmx/usermgmt/oauth2/v4 v4.14.0 h1:rIjzMLc4/G3PT2cNu7y3ycicBBD3HsJT0USMWgz8rlU=
+github.com/larsartmann/cqrs-htmx/usermgmt/oauth2/v4 v4.14.0/go.mod h1:wUz4BHuZpZH5PmE93ZDqXOW/dlODesiT5omOH3S36tY=
 github.com/larsartmann/cqrs-htmx/usermgmt/totp/v4 v4.12.1 h1:50h3ypO0I346KBzghWNWTixhB6CAQfQpk2gnG4HDQUY=
 github.com/larsartmann/cqrs-htmx/usermgmt/totp/v4 v4.12.1/go.mod h1:84IPSUojaxGSlhIkJhzTM3Jt1XmRCutvZznlop/uocY=
 github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1 h1:6uFGmHlnjwlh/SS4odBjShdVakXFA8PL52IK8gZUzIw=
