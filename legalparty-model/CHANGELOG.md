@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [v4.20.0] - 2026-12-15
+
+_First tag. The module is new: the billing legal-party domain, with its registry adapters `gleif` and `opencorporates._
 
 ### Added
 

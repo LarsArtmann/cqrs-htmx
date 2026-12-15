@@ -4,7 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [v4.1.2] - 2026-12-15
+
+### Changed
+
+- **Dependency alignment.** root at its December 2026 tag; no API or behaviour change.
 
 ## [v4.1.0] - 2026-11-21
 

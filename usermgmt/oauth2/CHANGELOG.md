@@ -4,7 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [v4.14.0] - 2026-12-15
+
+### Added
+
+- **`OAuth2UserInfo.Claims` carries every claim the provider returned (the prerequisite of #49).** For OIDC providers it is the ID token's claim map, otherwise the raw UserInfo response body; the JSON field is additive and omitted when empty, so older consumers never see a change. An ID token whose claims cannot be extracted, or a UserInfo body that does not decode, now fails with a transient `oauth2.extract_claims` or `oauth2.decode_userinfo_claims` error instead of silently carrying no claims.
 
 ### Fixed
 
