@@ -3,7 +3,7 @@ module github.com/larsartmann/cqrs-htmx/legalparty-model/v4
 go 1.27
 
 require (
-	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.18.1
+	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0
 	github.com/larsartmann/go-branded-id v0.8.0
 	github.com/larsartmann/go-codec v0.3.4
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
