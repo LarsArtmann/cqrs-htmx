@@ -6,7 +6,7 @@ require (
 	github.com/larsartmann/cqrs-htmx/auditlog/v4 v4.13.0
 	github.com/larsartmann/cqrs-htmx/health/v4 v4.15.1
 	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0
-	github.com/larsartmann/cqrs-htmx/usermgmt/totp/v4 v4.12.1
+	github.com/larsartmann/cqrs-htmx/usermgmt/totp/v4 v4.12.2
 	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1
 	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2

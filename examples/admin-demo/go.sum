@@ -130,8 +130,8 @@ github.com/larsartmann/cqrs-htmx/adminui/v4 v4.18.1 h1:Dti3c88baC7k2HiMEzIIUZoWs
 github.com/larsartmann/cqrs-htmx/adminui/v4 v4.18.1/go.mod h1:s9ennVScfqBKdTkJlpRIi/LDSjluaoxC7rWRPLXvmSE=
 github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0 h1:w9fuAvTyhE/OwIQB7kUiG9wBjwmDGqWi4qyqvgWmsY0=
 github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0/go.mod h1:SvBH672FLZ62rI0XoA6uuviXw7ko1nYKejZx1O4rpuY=
-github.com/larsartmann/cqrs-htmx/usermgmt/totp/v4 v4.12.1 h1:50h3ypO0I346KBzghWNWTixhB6CAQfQpk2gnG4HDQUY=
-github.com/larsartmann/cqrs-htmx/usermgmt/totp/v4 v4.12.1/go.mod h1:84IPSUojaxGSlhIkJhzTM3Jt1XmRCutvZznlop/uocY=
+github.com/larsartmann/cqrs-htmx/usermgmt/totp/v4 v4.12.2 h1:FZLZpboQBVS8bUP7cXwNo4jYibZXBKqZbhY0KS+MXZY=
+github.com/larsartmann/cqrs-htmx/usermgmt/totp/v4 v4.12.2/go.mod h1:t6EFTaWEfj36TQkcOspEqxR8juYxcTHFSI+WmbA1XvI=
 github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1 h1:6uFGmHlnjwlh/SS4odBjShdVakXFA8PL52IK8gZUzIw=
 github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1/go.mod h1:3DxmfqQPe13Ke81xQOWDEVU1tdcq+lqpWpjfXPS1bKY=
 github.com/larsartmann/cqrs-htmx/v4 v4.20.0 h1:ACt+ZoZqubkcN3Ru0tUhPlCmp2eSK0n3WeVl316/+JU=
