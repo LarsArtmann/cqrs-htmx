@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/a-h/templ v0.3.1118
-	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1
+	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.22.0
 	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/httputil v1.9.1
@@ -92,11 +92,9 @@ require (
 	go.opentelemetry.io/otel/sdk/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261118221215-c8830f628b3f // indirect
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
