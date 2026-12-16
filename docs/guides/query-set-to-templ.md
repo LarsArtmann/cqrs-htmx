@@ -132,6 +132,25 @@ fragment needed.
   a nil pointer or a nil interface applies `V`'s zero value, exactly like any
   other result; nothing is skipped.
 
+## Four kinds of field
+
+A props struct is the one place a page's data is named, so a field's name says
+what kind it is. Four kinds cover every field of the seam, and they fail
+differently, which is what makes the distinction worth a convention:
+
+| Kind          | Filled by                                                                                 | Fails how                                                                     | Name it                                                |
+| ------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Request input | a loader that reads the request, so every other loader and every view sees the same value | like any loader: a bad page number is a rejection from that one loader        | after what the request said: `Filter`, `Page`, `Sort`  |
+| Loaded data   | a loader: a dispatched query or a plain read                                              | a required loader aborts the request; `Optional()` degrades to the zero value | a plural or a collective noun: `Rows`, `Counts`, `Nav` |
+| Derived state | a view, from fields that are already there                                                | never: nothing is read                                                        | an adjective or a participle: `HasMore`, `Selected`    |
+| One-shot flag | the handler or a loader, for one response only                                            | never                                                                         | so it reads as transient: `Flash`, `JustSaved`         |
+
+The rule that keeps the kinds apart: a view computes derived state and nothing
+else. The moment a view needs a value that no loader wrote, that value is
+loaded data without a loader, and it belongs in one. A `PageOnly` loader's
+field is loaded data with a scope: name it after the thing, as `Nav` is above,
+and let `.PageOnly()` carry the scope.
+
 ## Composing with the rest of the library
 
 | Composition           | How                                                                                                                                                                                                            |

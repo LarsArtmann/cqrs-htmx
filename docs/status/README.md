@@ -33,6 +33,18 @@ Each report in this tree captures what someone knew at the end of a work session
 
 `docs/status/archived/` is the ONLY archive directory — the older duplicate `docs/status/archive/` (a 92-file split-brain) was merged into it and removed.
 
+## Landing a new report
+
+A report lands in one pass, in this order. Each step feeds a gate that reddens a later commit when it is skipped:
+
+1. **Write the report** as `docs/status/<YYYY-MM-DD_HH-MM>_<slug>_status.md`: the scope line, the sections a to g, the self-review.
+2. **Raise the tail ratchet by exactly one:** write the new live count into `docs/status/TAIL_BASELINE` (one integer). `bash scripts/checks/check-docs-tail-budget.sh` prints the live count; its `--ratchet` form fails on any other growth.
+3. **Append the ledger paragraph** at the end of this file: what the pass did, the report path, "Growth of this pass" with its line counts, the tail from and to, and the corpus from and to.
+4. **Re-pin the corpus budget after the paragraph**, because the paragraph counts too: `bash scripts/checks/check-docs-corpus-budget.sh --update-baseline`, then write its from and to into the paragraph.
+5. **Run the three gates:** `bash scripts/checks/check-docs-tail-budget.sh --ratchet`, `bash scripts/checks/check-docs-corpus-budget.sh --ratchet` and `bash scripts/checks/check-conflict-markers.sh`.
+
+The report's next items are harvested separately, by the docs-health procedure, once the report is on master.
+
 ## Annotation convention
 
 ### Current convention (reports dated 2026-09-09 onward)
@@ -383,3 +395,5 @@ Whole-backlog Pareto plan executed by a subagent fleet, work uncommitted, landin
 **Componentjs comparison, answered and corrected (this report, 2026-12-16 14:55, on master `0be161f2`).** The owner's question, what cqrs-htmx can learn from componentjs, was answered in chat with five ranked learnings. The corrections found while reporting: two of the five were already parked in `TODO_LIST.md` (the Props-seam deferred tail, items (e) and (f)), one proposed a capability that exists (`Config.HealthChecks`), and one evidence link was overstated. Nothing is harvested; 24 next items and three owner questions. Report `2026-12-16_14-55_componentjs-comparison-answered-two-learnings-already-parked-one-retracted-nothing-harvested_status.md`. Growth of this pass: the report, 174 lines; this ledger paragraph and its blank separator, 2. `docs/status/TAIL_BASELINE` 24 to 25: the twenty-fifth live report, over the budget of 3 until the next archive round.
 
 **Componentjs lessons wave, plan first (this plan, written 2026-12-16 19:07 against HEAD `d61a4952` and rebased onto master before it landed)**: the `docs/planning/2026-12-16_19-07_SUPERB-componentjs-lessons-pareto-plan.md` plan lands before the work it sequences: the context table verified by command at `d61a4952` (the three fields of `LoadReport`, the twice-run view selection, the existing consumer readiness seam, the six parked Props-seam tails, the live tail at 25), the Step 0 verdicts for the 24 items of the 14:55 report, the Pareto split, 12 coarse tasks of 30 to 100 minutes, 70 fine tasks of at most 12 minutes, the mermaid execution graph, nine kill points, the execution ledger and the harvest ledger. `docs/CORPUS_BASELINE` 80792 to 81101, measured on the tree of the plan (+309: this plan, 307 lines, with this ledger paragraph and its blank separator).
+
+**Componentjs lessons wave, recorded and harvested (this pass, 2026-12-16 19:35 to 20:05, on the branch `study/componentjs-lessons` before its landing).** The research note `docs/research/2026-12-16_componentjs-fit-analysis.md` lands (130 lines: the five findings, each with a path and a line on this side; source-checked componentjs semantics with six documentation discrepancies; the dispositions). `ROADMAP.md` cites it and gains the named-slot trigger and the report-landing helper with its two guards; `AGENTS.md` gains the rule to read the backlog before presenting a proposal; `TODO_LIST.md` line 224 item (e) gains the request-builder half, and the archive row's live count is trued to 25; the Props guide gains its four field kinds; this README gains "Landing a new report", the five steps. Growth of this pass: the note, 130 lines; the guide section, 19; this recipe, 12; `ROADMAP.md`, 9; this ledger paragraph and its blank separator, 2. `docs/CORPUS_BASELINE` 81101 to 81264 (+163: 163 under docs/, 1 in AGENTS.md).

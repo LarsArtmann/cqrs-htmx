@@ -351,6 +351,15 @@ _Ideas the props-seam wave named that need their precondition before becoming a 
 
 - **§f45 — a `gfl-usermgmt`-style executable spec for the `/tenants` view selection.** The selection matrix (boosted → Page, history restore → Page, a matching `HX-Target` → that region, an unmatched partial → the `Default` region, anything else → `unroutable_view`) is pinned by HTTP-level specs today; a `gfl` feature file would lock it in the repo's BDD form. Precondition: adminui adopts the seam (TODO_LIST, "Props-seam adoption across adminui"). Source: [`docs/status/2026-11-27_16-39_query-set-to-templ-props-seam-wave-executed_status.md`](docs/status/archived/2026-11-27_16-39_query-set-to-templ-props-seam-wave-executed_status.md) §f45.
 
+- **Componentjs comparison, harvested (2026-12-16).** The study of `rse/componentjs`, a dormant UI component system, matched two parked tails of the props seam and produced two small adoptions: per-loader timing and the selected view on `LoadReport` (ADR-0068 amendment 4) and a field vocabulary in the props guide. **Related research:** [ComponentJS (rse) fit analysis](docs/research/2026-12-16_componentjs-fit-analysis.md). Conclusion: a test-drive kit with a `View` introspection accessor stays unscheduled in TODO_LIST (the Props-seam deferred tail, item (e)); a dashboard panel for views and a default timing header were declined; the component tree, its event phases and its DOM binding do not transfer. Dispositions: the SUPERB document of 2026-12-16 19:07 under `docs/planning/`, section 12.
+- **Named slots at the layout hook.** Both layout hooks take one content value today (`adminui/layoutfunc.go`, `dashboardui/layoutfunc.go`). Trigger: a third extension axis arrives at the hook; then generalize to named, scoped slots instead of adding another field. Source: the componentjs fit analysis, section 3 (finding 3).
+
+### Report-landing helper (harvested 2026-12-16 from the componentjs wave)
+
+_One tool idea with its two guards; the manual recipe it would mechanize landed the same day._
+
+- **`land-status-report`, a `scripts/tools/` helper.** One invocation that adds the status README's closing entry, resets the tail ratchet pin and the docs-budget ratchet pin, and runs the three checks, in that order. Guards before it may exist: the tail ratchet must grow by exactly one report, and the counted line growth must equal what the session added. The manual recipe is in `docs/status/README.md` since 2026-12-16, so the helper pays only when reports land weekly. It opens when a second wave needs the recipe and gets its order wrong. Source: the SUPERB document of 2026-12-16 19:07 under `docs/planning/`, design decision D7.
+
 ---
 
 ### Residual micro-ideas (harvested 2026-12-02 from the 2026-06 to 2026-09 historical corpus)
