@@ -6,11 +6,11 @@ go 1.27
 
 require (
 	github.com/a-h/templ v0.3.1118
-	github.com/larsartmann/cqrs-htmx/adminui/v4 v4.18.1
+	github.com/larsartmann/cqrs-htmx/adminui/v4 v4.19.0
 	github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.19.0
 	github.com/larsartmann/cqrs-htmx/datastar/v4 v4.13.1
 	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0
-	github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1
+	github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.2
 	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.22.0
 	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-appkit v0.14.0

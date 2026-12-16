@@ -176,8 +176,8 @@ github.com/larsartmann/cqrs-htmx/health/v4 v4.15.2 h1:7SO/VCUgT4YJub1ZPHT1wxHapP
 github.com/larsartmann/cqrs-htmx/health/v4 v4.15.2/go.mod h1:t1p1M96mkLpW4kJ5T4kJFa3JDXdJu9lBCimf9mlijcE=
 github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0 h1:w9fuAvTyhE/OwIQB7kUiG9wBjwmDGqWi4qyqvgWmsY0=
 github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0/go.mod h1:SvBH672FLZ62rI0XoA6uuviXw7ko1nYKejZx1O4rpuY=
-github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1 h1:wOStvWI6LgF8eaVugLwjPcpjUJp6fmXCKzruJuIJOf0=
-github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1/go.mod h1:QPszyfa/JRwoEGeD4zEJE7jQA8Biw3hCJFC/NZfzS5M=
+github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.2 h1:rtUTq8TVU0rrygK5eYMiiabgaQkqawGmhd7irJstXF8=
+github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.2/go.mod h1:Lcn1W4sCq3JZ0W38eR7Kk7H6LuZhK8vnRXzUsk0bwVQ=
 github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.22.0 h1:iYJi3ONHVhVMBfkuc51TnTcXhiaVkqCjmzlBN7wTEVQ=
 github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.22.0/go.mod h1:tHkC2aU/gmIMooTn+oj2Syfi9gMEc+f8lZgkRyWEuFY=
 github.com/larsartmann/cqrs-htmx/usermgmt/webauthn/v4 v4.13.0 h1:l/ZL4GmWl/wvj3cCpe+eC2CsAdRaLJIsNgyPEmNfTOc=
