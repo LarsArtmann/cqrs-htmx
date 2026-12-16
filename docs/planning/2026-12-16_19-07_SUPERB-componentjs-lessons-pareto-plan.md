@@ -221,8 +221,8 @@ flowchart TD
 ## 9. Verification battery and landing protocol
 
 Per step, inside the worktree with `source scripts/lib/go-cache-env.sh`:
-`GOEXPERIMENT=jsonv2 go test . -count=1 -race -run TestCqrsHTMXSuite` (then the whole root
-package), `GOEXPERIMENT=jsonv2 go vet ./... && GOEXPERIMENT=jsonv2 go build ./...`.
+`GOEXPERIMENT=jsonv2 go test . -count=1 -race -run TestCQRSHTMX -ginkgo.focus=LoadReport`
+(then the whole root package without the focus), `GOEXPERIMENT=jsonv2 go vet ./... && GOEXPERIMENT=jsonv2 go build ./...`.
 
 Before landing, in this order (hermetic runs add go.sum lines, so tidy is last, gotcha 78):
 
@@ -260,18 +260,26 @@ One line per coarse task, written as the task closes. Every number is taken by c
 
 | Coarse | State   | Receipt                                                                                                                                                                                                                                                                                     |
 | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C1     | written | Plan written at 19:07 CET on `d61a4952`; sections 1 and 2 re-derive the report's corrections by command; tail 25 and corpus 80792 green in the worktree before any edit                                                                                                                      |
-| C2     | done    | Worktree `/home/lars/.cache/ch-componentjs/wt` on `study/componentjs-lessons`; `GOEXPERIMENT=jsonv2 go test . -count=1 -race`: `ok` in 24.987 s at 19:02; tail ratchet, corpus ratchet and conflict markers green at 19:07                                                               |
-| C3     | open    |                                                                                                                                                                                                                                                                                             |
-| C4     | open    |                                                                                                                                                                                                                                                                                             |
-| C5     | open    |                                                                                                                                                                                                                                                                                             |
-| C6     | open    |                                                                                                                                                                                                                                                                                             |
-| C7     | open    |                                                                                                                                                                                                                                                                                             |
-| C8     | open    |                                                                                                                                                                                                                                                                                             |
-| C9     | open    |                                                                                                                                                                                                                                                                                             |
-| C10    | open    |                                                                                                                                                                                                                                                                                             |
-| C11    | open    |                                                                                                                                                                                                                                                                                             |
-| C12    | open    |                                                                                                                                                                                                                                                                                             |
+| C1 | done | Plan written at 19:07 CET on `d61a4952`, commit `46626542`. The hook's first attempt failed on `type-check`: the private worktree lacked the ignored `e2e/node_modules`; a symlink to the shared tree's copy fixed the environment and the second attempt passed with warnings in 3.1 s |
+| C2 | done | Worktree `/home/lars/.cache/ch-componentjs/wt` on `study/componentjs-lessons`; baseline `GOEXPERIMENT=jsonv2 go test . -count=1 -race`: `ok` in 24.987 s at 19:02; tail ratchet (25), corpus ratchet (80792) and conflict markers green at 19:07 |
+| C3 | done | Note `docs/research/2026-12-16_componentjs-fit-analysis.md`, 130 lines; `ROADMAP.md` cites it and gains two rows (9 lines); `AGENTS.md` gains one bullet; commit `2ea0b12b` |
+| C4 | done | Pre-flight: the first candidate batch was UNSAFE (11 historical items would flip to DRIFT; tokens such as ledger, lesson, verdict and re-pin), reworded twice to SAFE with only the two intended binds (report items 16 and 22); both rewritten TODO lines SAFE; every line landed byte-exact and the formatter changed nothing. `--land-parity` then named the `AGENTS.md` line as missing because it does not scan that file (the line was verified by grep; stamp cleared). Item (f) stays in its row as a provenance note: a plain deletion flipped one historical item to DRIFT. Commit `2ea0b12b` on the third hook attempt: two starved at a 1-minute load of 180 to 210 (`samber-linter` deadline, a git timeout in `binary-check`, `go-generate`); the third passed at a load of 73 in 24.7 s |
+| C5 | done | Guide section "Four kinds of field", 19 lines after formatting; `docs/status/README.md` "Landing a new report", 12 lines; corpus 81101 to 81264; commit `2ea0b12b` |
+| C6 | done | Health payload: `readiness.go` lines 20 to 28 and 84 to 96 key every check by name, so the pending stage is already named and learning 4 is closed. Source semantics from the read-only pass; three passages re-read in the main session (`component-3-patt-9-state.js` lines 83, 181 to 188 and 494 to 506), the state table (`doc/component-api-9-states.txt` lines 41 to 46) and `CHANGES` lines 22 to 24 |
+| C7 | done | ADR-0068 amendment 4, 38 lines. Spec `query_set_report_spec_test.go`, 10 examples. RED: `go vet` exit 1 with `report.Timings undefined (type cqrshtmx.LoadReport has no field or method Timings)`, taken in a second detached worktree while the first was held by a hook |
+| C8 | done | First run failed 5 of 10 on the spec's own wrong expectations (a bare handler without a renderer answers 204; the parity example compared whole structs that hold durations); fixed, then `ok` in 1.137 s. Root with the race detector: `ok` in 24.736 s (baseline 24.987 s). Allocations: load 8 to 9 and 20 and 18 to 21 and 19; handler 25 and 31 to 26 and 32: one more per load (K3 met). Review change: the record now reuses `selectView` instead of a second copy of the decision |
+| C9 | done | CHANGELOG `## [Unreleased]`; the guide's `OnLoad` rule, the report paragraph and the cost table; the skill's example and two bullets; `TODO_LIST.md` line 224 |
+| C10 | done | golangci-lint 2.15.0: 0 issues. `gofmt`, `go vet`, `go build`: clean. Ten gate scripts exit 0 (links, conflict markers, tail ratchet, module layers, command bijection, re-export policy, skill claims, skill snippets, features claims, README unreleased). Coverage 92.6 against 90. Tidy gate: 32 modules clean. `check-cqrs-lint` is red on all 27 candidates for a locked-rule owner policy in committed configs (S002, S003, F032, D013); `.cqrs-lint.json` and `flake.nix` are untouched by this wave, so the red is not its own |
+| C11 | open |  |
+| C12 | open |  |
+
+**Deviations from the fine plan, with their reason.**
+
+- F50: item (f) stays in its TODO row as a provenance note instead of leaving it. The plain deletion was pre-flighted and flipped one historical item to DRIFT; the note keeps the archived 2026-11-27 item bound and tells a reader where the sixth item went.
+- F61: the clone is trashed at landing, after the note is on master, not before commit 3.
+- Every commit needed more than one hook attempt: the pre-commit hook starves above a 1-minute load of about 150 and passes at 73. It was warmed and retried, never skipped.
+- A second detached worktree (`/home/lars/.cache/ch-componentjs/wt2`) held the code work while the first was locked by a running hook; the changes were ported as a patch and compared file by file.
+
 
 ## 12. Harvest ledger
 

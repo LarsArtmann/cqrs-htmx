@@ -94,9 +94,13 @@ type handlerConfig struct {
 	// beforeLoad runs after the pre-dispatch checks and before any QuerySet
 	// loader starts. Views installs its routability check here, so an
 	// unroutable request is refused before its reads are paid for.
-	beforeLoad   func(*http.Request) error
-	requestGuard RequestGuardFunc
-	openapiMeta  *openapi.Operation
+	beforeLoad func(*http.Request) error
+	// viewSelection is installed by Views: it names the view that answers
+	// the request and reports whether the Default region stands in, so a
+	// LoadReport can record a selection the renderer has not made yet.
+	viewSelection func(*http.Request) (string, bool)
+	requestGuard  RequestGuardFunc
+	openapiMeta   *openapi.Operation
 }
 
 // methodAllowed reports whether the HTTP method passes the method guard:

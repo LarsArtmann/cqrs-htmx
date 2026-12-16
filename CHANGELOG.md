@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+### Added
+
+- **`LoadReport` says how long each loader took and which view answers (2026-12-16, ADR-0068 amendment 4).** The report of a `QuerySet` run named which loaders ran, which `PageOnly` skipped and which optional loaders failed. It could not answer the two questions a consumer brings to a slow or a surprising page: how long did each read take, and which view rendered. `LoadReport` gains four fields, all additive and off the wire: `Timings` (one `LoaderTiming` per loader in `Ran`, in declaration order, with its `Duration`; a failed loader has an entry, and nothing ran leaves it nil), `Scope` (the `LoadScope` the loaders ran under), `View` (the name `View.String` gives, such as `region #rows`; empty when the renderer is not a `Views` set) and `Defaulted` (true when a partial request's target matched no region and the `Default` region stood in). `OnLoad` and `OnLoadError` receive them, so a consumer exports them to metrics or logs as it pleases; the library sets no header of its own. Cost: one allocation per load for the slice; the view names are computed once per view set. The row this closes is item (f) of the Props-seam deferred tail; the comparison that prompted it is recorded in `docs/research/2026-12-16_componentjs-fit-analysis.md`.
+
 ## [v4.20.0] - 2026-12-15
 ### Added
 

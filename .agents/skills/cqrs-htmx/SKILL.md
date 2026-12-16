@@ -412,6 +412,10 @@ mux.Handle("GET /tenants", app.QuerySet(tenantsSet,
     }),
     cqrshtmx.OnLoad(func(r *http.Request, rep cqrshtmx.LoadReport) {
         metrics.ObserveLoad(r.URL.Path, len(rep.Ran), len(rep.Skipped)) // every load that did not abort
+        for _, t := range rep.Timings { // per loader, declaration order (unreleased until the next root tag)
+            metrics.ObserveLoader(r.URL.Path, t.Name, t.Duration)
+        }
+        metrics.ObserveView(r.URL.Path, rep.Scope.String(), rep.View, rep.Defaulted) // "region #tenant-rows"
     }),
 ))
 ```
@@ -438,6 +442,8 @@ tenantsSet := cqrshtmx.NewQuerySet(
 - `Optional()` is the ONLY degradation path and it is visible (`LoadReport`/`OnLoadError`); a non-optional failure aborts with the first failing loader in declaration order (never completion order).
 - `PageOnly()` loaders are skipped for targeted HTMX requests — the rule is exported as `cqrshtmx.LoadScopeFor(r)`.
 - `OnLoad` receives the account of every load that did not abort (which loaders ran, which `PageOnly` skipped) — a degraded run included, after `OnLoadError`. An aborted load never reaches it: a fatal loader error goes to `OnError` and the error path.
+- `LoadReport` also carries `Timings` (one `LoaderTiming` per loader in `Ran`, declaration order, with its `Duration`; nil when nothing ran), `Scope`, `View` (the name `View.String` gives, such as `region #tenant-rows`; empty without `Views`) and `Defaulted` (the `Default` region answered a target no region matched). Unreleased until the next root tag. Nothing goes on the wire: a consumer exports them from `OnLoad`.
+- Name props fields by kind, as the guide's "Four kinds of field" section does: request input, loaded data, derived state, one-shot flag.
 - HTMX response options apply exactly as on `App.Query`: `Trigger`, `Notify*`, `PushURL` and `Redirect` are written as headers first, then the renderer runs; a `Redirect` for a non-HTMX client is terminal (303, nothing rendered). Two `App.Query` behaviours deliberately do not apply (there is no request body): no `Accept-Query` header, and `RequestGuard` never runs.
 - `cqrshtmx.QuerySetHandler(set, opts...)` is the App-less form for a bare mux.
 - `ETagResults()` composes after `Views` (the tag hashes rendered bytes, so 304 works for all three shapes).

@@ -131,6 +131,44 @@ The root-size ratchet exists to force this decision, not to force a split.
 Revisit trigger: the v5 breaking window, when the WHOLE render family can
 move to one package with its config seam in one cut.
 
+### Amendment 4: `LoadReport` carries the timing and the selected view
+
+Decided 2026-12-16, prompted by the componentjs comparison
+(`docs/research/2026-12-16_componentjs-fit-analysis.md`) and by item (f) of
+the Props-seam deferred tail in `TODO_LIST.md`. The report named which
+loaders ran and which failed. It could not answer the two questions a
+consumer brings to a slow or a surprising page: how long did each read take,
+and which view answered. The row asks that an item opens with an ADR, not a
+patch; this amendment is that ADR. The change is additive to one exported
+struct, needs no package move and no second generic axis, and has two
+independent sources, so it does not wait for the v5 window. Items (a) to (d)
+of the row stay parked.
+
+Four fields are added:
+
+- `Timings []LoaderTiming`: one entry per loader in `Ran`, in the same
+  declaration order, each carrying the loader's name and how long its
+  function took. A failed loader has an entry too. Nothing ran, nothing is
+  recorded (the slice is nil).
+- `Scope LoadScope`: the page-or-fragment decision the loaders ran under.
+- `View string`: the name of the view that answers the request, in the form
+  `View.String` gives (`page`, `region #rows`); empty when the renderer is
+  not a `Views` set.
+- `Defaulted bool`: true when a partial request's target matched no region
+  and the `Default` region stands in.
+
+Rejected alternatives: a map from loader name to duration (no order,
+heavier, and a second lookup for the common case); recording only while a
+hook is installed (the report would then describe the handler's options, not
+the load); a `Server-Timing` header or any other default emission (the
+library never enforces a default a consumer might reject: `OnLoad` carries
+the data and the consumer picks the sink); a list of the out-of-band views
+(a property of the view set, not of the load).
+
+Cost: one allocation per load for the slice. The three selection fields are
+values, and each view's name is computed once per view set, not per request.
+The wire is unchanged.
+
 ## Alternatives considered
 
 | Alternative | Why rejected |

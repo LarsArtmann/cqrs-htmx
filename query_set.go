@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/larsartmann/cqrs-htmx/v4/httperr"
 	"github.com/larsartmann/go-cqrs-lite/query/v4"
@@ -216,12 +217,36 @@ func applyLoaded[T, V any](dst *T, value any, apply func(*T, V)) error {
 }
 
 // LoadReport is the honest account of one QuerySet run: which loaders ran,
-// which were skipped by PageOnly, and which optional loaders failed. It
-// carries no payloads, so it is safe to log and safe to hand to a UI.
+// which were skipped by PageOnly, which optional loaders failed, how long
+// each ran loader took, and which view answers the request. It carries no
+// payloads, so it is safe to log and safe to hand to a UI.
 type LoadReport struct {
 	Ran      []string
 	Skipped  []string
 	Failures []LoadFailure
+
+	// Timings holds one entry per loader in Ran, in the same order, with
+	// the time its function took. A failed loader has an entry. It is nil
+	// when no loader ran.
+	Timings []LoaderTiming
+
+	// Scope is the page-or-fragment decision the loaders ran under.
+	Scope LoadScope
+
+	// View names the view that answers the request, in the form View.String
+	// gives ("page", "region #rows"). It is empty when the renderer is
+	// not a Views set.
+	View string
+
+	// Defaulted is true when a partial request's target matched no region
+	// and the Default region stands in.
+	Defaulted bool
+}
+
+// LoaderTiming is how long one loader's function took.
+type LoaderTiming struct {
+	Name     string
+	Duration time.Duration
 }
 
 // LoadFailure names one optional loader that failed.
@@ -309,6 +334,7 @@ func (s QuerySet[T]) load(
 
 	cause := runLoaders(ctx, runs, &report, includePageOnly)
 	collectFailures(runs, &report)
+	collectTimings(runs, &report)
 
 	if fatal := firstFatalError(runs, cause); fatal != nil {
 		return props, report, fatal
@@ -368,7 +394,9 @@ func runLoaders[T any](
 		go func(run *loaderRun[T]) {
 			defer wg.Done()
 
+			started := time.Now()
 			value, err := run.loader.run(runCtx)
+			run.slot.elapsed = time.Since(started)
 			run.slot.value = value
 			run.slot.err = err
 
@@ -405,6 +433,25 @@ func collectFailures[T any](runs []loaderRun[T], report *LoadReport) {
 	}
 }
 
+// collectTimings records, in declaration order, how long each loader that
+// ran took. A loader PageOnly skipped has no entry; nothing ran leaves
+// the report's Timings nil.
+func collectTimings[T any](runs []loaderRun[T], report *LoadReport) {
+	timings := make([]LoaderTiming, 0, len(report.Ran))
+
+	for _, run := range runs {
+		if !run.slot.ran {
+			continue
+		}
+
+		timings = append(timings, LoaderTiming{Name: run.loader.name, Duration: run.slot.elapsed})
+	}
+
+	if len(timings) > 0 {
+		report.Timings = timings
+	}
+}
+
 // firstFatalError picks the reported failure: the first non-optional loader
 // failure in declaration order, skipping the context.Canceled artifacts that
 // our own fail-fast cancellation produced in the siblings.
@@ -426,9 +473,10 @@ func firstFatalError[T any](runs []loaderRun[T], cause error) error {
 
 // slotState is the per-loader outcome QuerySet.load collects.
 type slotState struct {
-	ran   bool
-	value any
-	err   error
+	ran     bool
+	value   any
+	err     error
+	elapsed time.Duration
 }
 
 // isCancellationArtifact reports whether err is the context.Canceled that our
@@ -454,14 +502,27 @@ func OnLoadError(fn func(r *http.Request, report LoadReport)) HandlerOption {
 }
 
 // OnLoad installs a hook that receives the account of every QuerySet load
-// that did not abort — which loaders ran, which PageOnly skipped — so a
-// consumer can export the cost model to metrics. It also fires on a degraded
+// that did not abort — which loaders ran, which PageOnly skipped, how long
+// each took and which view answers — so a consumer can export the cost
+// model to metrics. It also fires on a degraded
 // run (optional loaders failed); [OnLoadError] remains the failure-focused
 // hook. A load that aborts never reaches it: a fatal loader error goes to the
 // error path and to [OnError].
 func OnLoad(fn func(r *http.Request, report LoadReport)) HandlerOption {
 	return func(config *handlerConfig) {
 		config.onLoad = fn
+	}
+}
+
+// recordSelection writes onto the report which view answers the request and
+// under which scope the loaders ran, before the hooks see it. The name comes
+// from the view set, so it is right before the render: the selection depends
+// on the request alone. Without a Views renderer the view stays empty.
+func recordSelection(r *http.Request, config *handlerConfig, report *LoadReport) {
+	report.Scope = LoadScopeFor(r)
+
+	if config.viewSelection != nil {
+		report.View, report.Defaulted = config.viewSelection(r)
 	}
 }
 
@@ -562,6 +623,7 @@ func (a *App) loadAndRespond[T any](
 		return
 	}
 
+	recordSelection(r, config, &report)
 	reportLoad(r, config, report)
 
 	if renderErr := respondLoaded(w, r.WithContext(loadCtx), config, props); renderErr != nil {
@@ -598,6 +660,7 @@ func QuerySetHandler[T any](set QuerySet[T], opts ...HandlerOption) http.Handler
 			return
 		}
 
+		recordSelection(r, config, &report)
 		reportLoad(r, config, report)
 
 		if renderErr := respondLoaded(w, r, config, props); renderErr != nil {
