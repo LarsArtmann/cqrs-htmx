@@ -4,7 +4,7 @@
 > Rewrite this file when the focus changes; never append history to it (that is what
 > [CHANGELOG.md](CHANGELOG.md) and `docs/status/` are for).
 
-**As of:** 2026-12-10 12:40 CET (every number below was re-measured by command that day unless a dated receipt says otherwise) · **Owner:** Lars · **Module count:** 32 (`go.work`)
+**As of:** 2026-12-16 13:45 CET (the tag-train lines; every other number was re-measured 2026-12-10 12:40 CET) (every number below was re-measured by command that day unless a dated receipt says otherwise) · **Owner:** Lars · **Module count:** 32 (`go.work`)
 
 ## The active thread
 
@@ -17,7 +17,7 @@ Remaining in this thread, in order: (1) when 15-min load < ~30, `BUILDFLOW_NO_RE
 The [owner decision packet](docs/proposals/2026-12-04_owner-decision-packet.md) is the full list. Blocking this repo today:
 
 - **The erraudit push** (new, 2026-12-10): `erraudit` master `3daae9f3` (the v1.16.0 tidy sweep + the sibling session's `errors.AsType` migration + a one-line compile fix) is unpushed; until it lands on GitHub, BuildFlow's `errauditBin` FOD fails and `buildflow -s nix-hash-fix` carries 1 error finding in every repo that builds it. Heal recipe: TODO P2 row "Unblock BuildFlow's errauditBin".
-- **The tag train (§g1 of the 03-35 report):** identity-model v4.19.0, then usermgmt v4.22.0 (carries `OAuth2RoleMapper`, #49), then the consumer sweep — `nix run .#wave-tag` dry-run → `--execute`. Until tagged, five hermetic gates are red BY CONSTRUCTION and CI's usermgmt/setup legs fail on the unpublished symbols (run 48150903280 triage row in TODO P2).
+- **The tag train is DONE (tags pushed 2026-12-15 18:29 to 2026-12-16 13:35 CET).** Thirteen tags: identity-model v4.19.0, usermgmt/oauth2 v4.14.0, usermgmt/totp v4.12.2, root v4.20.0, legalparty-model v4.20.0 (first tag), huma v4.1.2, health v4.15.2, dashboardui v4.19.0, usermgmt v4.22.0, adminui v4.19.0, loginpage v4.19.2, systemadapter v4.14.2, setup v4.19.0 (its first release notes). Receipts: `verify-remote-tags` 13 of 13 peel to the tagged commits; every tagged module passed a hermetic build, vet, test and lint at its tag state; the strict release-train gate reads 0 unpublished and 0 lag; a fresh consumer module resolves and builds against the published tags only. What the train leaves open: read the first CI run on the tagged tip and post the proof on #49 (the TODO row "Re-read CI after the trains"), and re-true the erraudit strict total.
 - **nix-checker `stale-go-mod` misattribution (§g2):** fix the classifier in BuildFlow source (a tidy `-diff` ground-truth guard) or file it with the repro — it reported the whole 32-module workspace stale when the only real defect was the erraudit flake input's vendored go.mod.
 - **vulnix binutils CVE disposition (§g3):** record the whitelist as a documented non-fix or wait for the nixpkgs bump.
 - The standing packet rows: C403 (tag train) with C101; C406 (commit-service cause not repaired); C407 (root dependency budget, 20 direct requires against 19); C130 (`audit-all` drain-or-re-pin; last measured 697 unharvested against pin 263, 2026-12-02); C404/C405 (Dependabot updaters, Z.ai usage policy).
@@ -26,7 +26,7 @@ The [owner decision packet](docs/proposals/2026-12-04_owner-decision-packet.md) 
 
 - **BuildFlow `errauditBin` FOD** — blocked on the erraudit push (see above); everything else in BuildFlow's `nix-hash-fix` class is green.
 - **The original 11 buildflow failed steps** — pending the load-gated `--failed-only --fix` run (this thread, step 1).
-- **CI red on the train gap** — the unpublished-symbol legs named in the tag-train row; heals at the train, not before.
+- **CI red on the train gap — closed by the train on 2026-12-16** (the six jobs that failed on the two unpublished symbols); the first CI run on the tagged tip is the receipt to read (TODO row "Re-read CI after the trains"). The `e2e` job's `sync.spec.ts` boot catch-up flake is not fixed by the train.
 - **erraudit strict advisory window** — TOTAL=456 (2026-12-05 receipt, reproduced ×2); the blocking-promotion window closes 2027-01-05; re-true after the train.
 - **docs-gates `audit-all`** — the drain-or-re-pin decision sits with the owner (C130); the other gates green per the last battery receipt.
 - **Host system templ is still the unpublished v0.3.1123 poison** (gotcha 67e) — the war ends only at the owner's NixOS repin (C335).
