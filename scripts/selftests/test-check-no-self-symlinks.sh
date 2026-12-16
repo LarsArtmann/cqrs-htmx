@@ -47,7 +47,7 @@ expect_named() {
   shift 2
   local out
   out="$("$@" 2>&1)"
-  if grep -q -- "$link" <<< "$out"; then
+  if grep -q -- "$link" <<<"$out"; then
     pass=$((pass + 1))
     echo "ok $pass - $desc"
   else
@@ -60,14 +60,14 @@ expect_named() {
 # 1 — clean tree passes.
 f="$(new_fixture)"
 mkdir -p "$f/a"
-printf 'x\n' > "$f/a/file.txt"
+printf 'x\n' >"$f/a/file.txt"
 git -C "$f" add -A
 expect_rc 0 "clean tree passes" "$f" env SELF_SYMLINKS_ROOT="$f" bash "$GATE"
 
 # 2 — absolute-path self-cycle fails and names the link (the committed class).
 f="$(new_fixture)"
 mkdir -p "$f/usermgmt"
-printf 'x\n' > "$f/usermgmt/f.go"
+printf 'x\n' >"$f/usermgmt/f.go"
 ln -s "$f/usermgmt" "$f/usermgmt/usermgmt"
 expect_rc 1 "absolute self-cycle fails" "$f" env SELF_SYMLINKS_ROOT="$f" bash "$GATE"
 expect_named "usermgmt/usermgmt" "absolute self-cycle names the link" env SELF_SYMLINKS_ROOT="$f" bash "$GATE"
@@ -75,14 +75,14 @@ expect_named "usermgmt/usermgmt" "absolute self-cycle names the link" env SELF_S
 # 3 — relative self-cycle (link -> .) fails too.
 f="$(new_fixture)"
 mkdir -p "$f/adminui"
-printf 'x\n' > "$f/adminui/f.go"
+printf 'x\n' >"$f/adminui/f.go"
 ln -s . "$f/adminui/adminui"
 expect_rc 1 "relative self-cycle fails" "$f" env SELF_SYMLINKS_ROOT="$f" bash "$GATE"
 
 # 4 — a sibling link passes.
 f="$(new_fixture)"
 mkdir -p "$f/x" "$f/z"
-printf 'x\n' > "$f/z/real.txt"
+printf 'x\n' >"$f/z/real.txt"
 ln -s ../z "$f/x/y"
 git -C "$f" add -A
 expect_rc 0 "sibling link passes" "$f" env SELF_SYMLINKS_ROOT="$f" bash "$GATE"
@@ -121,7 +121,7 @@ expect_rc 1 "nested grandparent cycle fails" "$f" env SELF_SYMLINKS_ROOT="$f" ba
 # 10 — --staged mode: a staged cycle fails (link still in the working tree).
 f="$(new_fixture)"
 mkdir -p "$f/usermgmt"
-printf 'x\n' > "$f/usermgmt/f.go"
+printf 'x\n' >"$f/usermgmt/f.go"
 ln -s "$f/usermgmt" "$f/usermgmt/usermgmt"
 git -C "$f" add -A
 expect_rc 1 "staged mode catches a staged cycle" "$f" env SELF_SYMLINKS_ROOT="$f" bash "$GATE" --staged
@@ -129,7 +129,7 @@ expect_rc 1 "staged mode catches a staged cycle" "$f" env SELF_SYMLINKS_ROOT="$f
 # 11 — --staged mode: clean index passes.
 f="$(new_fixture)"
 mkdir -p "$f/a"
-printf 'x\n' > "$f/a/file.txt"
+printf 'x\n' >"$f/a/file.txt"
 git -C "$f" add -A
 expect_rc 0 "staged mode passes on a clean index" "$f" env SELF_SYMLINKS_ROOT="$f" bash "$GATE" --staged
 
