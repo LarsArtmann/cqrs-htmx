@@ -1,10 +1,10 @@
 # Status: the componentjs comparison is answered in chat; two of its five learnings were already parked, one is retracted, nothing is harvested
 
-**Session:** the owner's question "What can cqrs-htmx learn from `rse/componentjs`?", answered in chat before 14:45 CET, and this report, written on 2026-12-16 at 14:55 CET on the owner's request. **Tip at writing:** `b86a4a12`; the tree is not clean: another session's report of 14:44 and its ledger and baseline edits are staged and uncommitted. **Verdict:** the study of the other library is sound; the answer I gave contains one wrong claim and two overstated ones, all corrected here; none of it has reached a living document.
+**Session:** the owner's question "What can cqrs-htmx learn from `rse/componentjs`?", answered in chat before 14:45 CET, and this report, written on 2026-12-16 at 14:55 CET on the owner's request. **Tip at writing:** `0be161f2`. At 14:45 the tip was `b86a4a12` with another session's report of 14:44 and its ledger and baseline edits staged and uncommitted; the commit daemon landed them as `0be161f2` at 14:53, while this report was being written, so the tree held only this report at the end. **Verdict:** the study of the other library is sound; the answer I gave contains one wrong claim and two overstated ones, all corrected here; none of it has reached a living document.
 
 ## Scope line
 
-**Verified by command in this session (the study before 14:45 CET, the corrections from 14:45 to 14:55):**
+**Verified by command in this session (the study before 14:45 CET, the corrections and the report landing from 14:45 to 15:05):**
 
 - componentjs, by `gh api`: 85 stars, 11 forks, created 2012-06-02, last push 2023-07-20, default branch `master`. The full file tree and the README by the same route.
 - componentjs, from a clone at `~/.cache/componentjs-study/componentjs` (HEAD `c2de041c`, "update copyright", 2023-07-20; `VERSION` 1.6.4 of 20230720): the API docs for API management, debugging, structuring (lines 1 to 200 of a longer file), creation, lookup, tree, states, spools, markers, properties, sockets, events, services and the Vue plugin, read whole; models (lines 9 to 200) and test-driving (lines 9 to 292), read in part.
@@ -18,7 +18,7 @@
 - `CHANGES`, the issue list, and the state of the project beyond the star and fork counts.
 - This repository's own `cqrs-htmx` skill, 1,044 lines: not loaded before the study. One `rg` over it afterwards found no research procedure, so nothing prescribed was skipped, but the check came after the answer.
 - No build, test or gate of this repository ran before this report, because no code changed.
-- CI state, and the work of the other session in this tree beyond `git status` and its staged diff.
+- CI state, and the other session's work in this tree beyond `git status`, its staged diff and the one commit that landed it.
 
 ## What the session delivered
 
@@ -73,7 +73,7 @@ Of five learnings, two are corroboration, one is retracted in part, and two are 
 2. **The prior-mention check.** No tracked file names componentjs or its author (empty `rg` output over the whole tree).
 3. **The evidence clone.** `~/.cache/componentjs-study/componentjs`, outside the repository, as the session-evidence rule asks.
 4. **The corrections of this report**, each by command: `setup/mount.go` lines 150 to 182, `setup/config.go` lines 256 to 265, `views.go`, `TODO_LIST.md` line 224.
-5. **This report, its ledger paragraph in [`README.md`](README.md) and the two baseline bumps.** GATES_PLACEHOLDER
+5. **This report, its ledger paragraph in [`README.md`](README.md) and the two baseline bumps.** Gates run after the writing: `check-docs-tail-budget.sh --ratchet` and `check-docs-corpus-budget.sh --ratchet` green after the bumps (25 live reports; the corpus baseline raised by the 174 lines of this report and the 2 of the ledger paragraph); `check-conflict-markers.sh`, `check-status-rows.py` and `check-docs-links.sh` green before them; `nix run .#fmt` scoped to this file changed nothing, because `docs/status/**` is excluded from every formatter.
 
 ## b) PARTIALLY DONE
 
@@ -93,7 +93,7 @@ Of five learnings, two are corroboration, one is retracted in part, and two are 
 2. **Two parked rows were presented as new.** Severity: low. Root cause: no backlog check. The risk was a duplicate TODO row and a wrong impression of what the study found.
 3. **One evidence link and one claim are overstated** (the blanking bug; "cannot"). Severity: low. Same cause: writing from impression after the checks, not from the checks.
 4. **The live status tail, observed.** This report is the twenty-sixth live report against a budget of 3. `TAIL_BASELINE` was 22 yesterday evening and goes 23, 24, 25 today, each bump legal and done by hand. The ratchet stops silent growth; it does not stop a habit. An archive round is due, and this report adds to the debt.
-5. **Two sessions in one tree, observed.** The 14:44 report and its three edits are staged and uncommitted while this session edits the same three files on top. Not verified what the commit daemon does with the mixture.
+5. **Two sessions in one tree, observed.** At 14:45 the 14:44 report and its three edits were staged and uncommitted, and this report was about to edit the same three files. The daemon committed them as `0be161f2` at 14:53, before my edits, so the two never met in one index. The risk was real; the order was luck.
 
 ## e) WHAT WE SHOULD IMPROVE
 
@@ -153,7 +153,7 @@ Impact first. Nothing here is started; items 1 to 5 need only a go.
 
 21. An archive round for the status tail: 26 live reports against 3; `nix run .#archive-status -- <spec.tsv>` with a successor per report, and `TAIL_BASELINE` down in the same commit. (High, M, Cleanup)
 22. The report-landing helper of section e, item 5, after a check of `scripts/tools/`. (Medium, M, Cleanup)
-23. Watch that the daemon commits the staged 14:44 report together with this report's edits to the same three files. (Medium, S, Cleanup)
+23. Watch that the daemon commits this report's ledger and baseline edits; the 14:44 report's landed as `0be161f2` before mine, and mine are unstaged at the time of writing. (Medium, S, Cleanup)
 24. Keep or trash the clone under `~/.cache/componentjs-study/` once the note exists. (Low, S, Cleanup)
 
 Twenty-four items. More would be padding: the session was one question and one answer.
