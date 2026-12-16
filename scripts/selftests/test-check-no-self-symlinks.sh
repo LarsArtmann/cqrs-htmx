@@ -10,6 +10,13 @@ GATE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../checks" && pwd)/check-no-self-syml
 pass=0
 fail=0
 
+indent() {
+  local line
+  while IFS= read -r line; do
+    printf '    %s\n' "$line"
+  done
+}
+
 new_fixture() {
   local dir
   dir="$(mktemp -d)"
@@ -31,7 +38,7 @@ expect_rc() {
   else
     fail=$((fail + 1))
     echo "FAIL $desc: want rc=$want got rc=$rc" >&2
-    echo "$out" | sed 's/^/    /' >&2
+    echo "$out" | indent >&2
   fi
 }
 
@@ -40,13 +47,13 @@ expect_named() {
   shift 2
   local out
   out="$("$@" 2>&1)"
-  if printf '%s\n' "$out" | grep -q "$link"; then
+  if grep -q -- "$link" <<< "$out"; then
     pass=$((pass + 1))
     echo "ok $pass - $desc"
   else
     fail=$((fail + 1))
     echo "FAIL $desc: output does not name $link:" >&2
-    echo "$out" | sed 's/^/    /' >&2
+    echo "$out" | indent >&2
   fi
 }
 
