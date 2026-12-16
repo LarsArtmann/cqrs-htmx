@@ -206,8 +206,8 @@ github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0 h1:w9fuAvTyhE/OwIQB7k
 github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0/go.mod h1:SvBH672FLZ62rI0XoA6uuviXw7ko1nYKejZx1O4rpuY=
 github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.2 h1:rtUTq8TVU0rrygK5eYMiiabgaQkqawGmhd7irJstXF8=
 github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.2/go.mod h1:Lcn1W4sCq3JZ0W38eR7Kk7H6LuZhK8vnRXzUsk0bwVQ=
-github.com/larsartmann/cqrs-htmx/setup/v4 v4.18.1 h1:rc89qKytBREp5tPwyNU7KDFG2FvoVRdWhthP+R1YE2Q=
-github.com/larsartmann/cqrs-htmx/setup/v4 v4.18.1/go.mod h1:jeI5lUmZrf55WrBA2AFZAa7RJBtLJIoohv6zZGp23SY=
+github.com/larsartmann/cqrs-htmx/setup/v4 v4.19.0 h1:c78Fcqzd+npxxXKvA1A4NBTX733VcrIupQD754muTtI=
+github.com/larsartmann/cqrs-htmx/setup/v4 v4.19.0/go.mod h1:VtKO3rCpdGu6S+2uUYC5unTjrcSB/CEPBEJ7+AD02RU=
 github.com/larsartmann/cqrs-htmx/systemadapter/v4 v4.14.2 h1:j8gcn7vC8oXsE4s+7tCn5mqGvTPRV4i6mFBCKwuQcQU=
 github.com/larsartmann/cqrs-htmx/systemadapter/v4 v4.14.2/go.mod h1:HPwslCUrP48SsAtgULweHAmUNpBlF8n+RhUl0N+2XeY=
 github.com/larsartmann/cqrs-htmx/usermgmt/oauth2/v4 v4.14.0 h1:rIjzMLc4/G3PT2cNu7y3ycicBBD3HsJT0USMWgz8rlU=
