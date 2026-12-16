@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/larsartmann/cqrs-htmx/datastar/v4 v4.13.1
 	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0
-	github.com/larsartmann/cqrs-htmx/setup/v4 v4.18.1
+	github.com/larsartmann/cqrs-htmx/setup/v4 v4.19.0
 	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.22.0
 	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-sse v0.7.0
