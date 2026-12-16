@@ -151,8 +151,8 @@ github.com/larsartmann/cqrs-htmx/datastar/v4 v4.13.1 h1:1tj3Bwx9A4Jw+54fnpoVmQyU
 github.com/larsartmann/cqrs-htmx/datastar/v4 v4.13.1/go.mod h1:Q2yCubqRJqyAcJaFu2LJwXh9bXFGvoaCK1dGvwqhdW8=
 github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0 h1:w9fuAvTyhE/OwIQB7kUiG9wBjwmDGqWi4qyqvgWmsY0=
 github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0/go.mod h1:SvBH672FLZ62rI0XoA6uuviXw7ko1nYKejZx1O4rpuY=
-github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1 h1:wOStvWI6LgF8eaVugLwjPcpjUJp6fmXCKzruJuIJOf0=
-github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1/go.mod h1:QPszyfa/JRwoEGeD4zEJE7jQA8Biw3hCJFC/NZfzS5M=
+github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.2 h1:rtUTq8TVU0rrygK5eYMiiabgaQkqawGmhd7irJstXF8=
+github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.2/go.mod h1:Lcn1W4sCq3JZ0W38eR7Kk7H6LuZhK8vnRXzUsk0bwVQ=
 github.com/larsartmann/cqrs-htmx/setup/v4 v4.18.1 h1:rc89qKytBREp5tPwyNU7KDFG2FvoVRdWhthP+R1YE2Q=
 github.com/larsartmann/cqrs-htmx/setup/v4 v4.18.1/go.mod h1:jeI5lUmZrf55WrBA2AFZAa7RJBtLJIoohv6zZGp23SY=
 github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.22.0 h1:iYJi3ONHVhVMBfkuc51TnTcXhiaVkqCjmzlBN7wTEVQ=
