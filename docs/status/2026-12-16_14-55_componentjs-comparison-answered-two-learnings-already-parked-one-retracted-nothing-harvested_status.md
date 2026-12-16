@@ -1,5 +1,12 @@
 # Status: the componentjs comparison is answered in chat; two of its five learnings were already parked, one is retracted, nothing is harvested
 
+> **ANNOTATED 2026-12-16** — verified against the tree after the componentjs lessons wave, whose plan of record is [`2026-12-16_19-07_SUPERB-componentjs-lessons-pareto-plan.md`](../planning/2026-12-16_19-07_SUPERB-componentjs-lessons-pareto-plan.md).
+> **Record, items 1 to 4: DONE-SHIPPED** at `2ea0b12b` and `7ff3c94a`. **Learning 1, items 5 to 10:** items 5, 6, 7, 9 and 10 are DONE-SHIPPED at `7ff3c94a` (ADR-0068 amendment 4; `Timings`, `Scope`, `View` and `Defaulted` on `LoadReport`; the spec; the docs); item 8 is WON'T, because the library sets no default a consumer might reject.
+> **Learning 2, items 11 to 15: OPEN-TRACKED** in `TODO_LIST.md`, line 224 item (e), the "Props-seam deferred tail" row. **Item 16: OPEN-TRACKED** in `ROADMAP.md`, the "Named slots at the layout hook" bullet. **Item 17: DONE-SHIPPED** at `2ea0b12b`.
+> **Learning 4 and the study depth, items 18 to 20: DONE**, evidence inline.
+> **Hygiene, items 21 to 24:** item 21 is OPEN-TRACKED in the "Archive round for the live tail" row of `TODO_LIST.md`; item 22 is OPEN-TRACKED in `ROADMAP.md`, the "Report-landing helper" subsection; items 23 and 24 are DONE, evidence inline.
+> **Count corrected:** section d item 4 and section f item 21 say 26 live reports. The tail gate counted 25 when this report landed, this report included; the correction stands inline at section d item 4.
+
 **Session:** the owner's question "What can cqrs-htmx learn from `rse/componentjs`?", answered in chat before 14:45 CET, and this report, written on 2026-12-16 at 14:55 CET on the owner's request. **Tip at writing:** `0be161f2`. At 14:45 the tip was `b86a4a12` with another session's report of 14:44 and its ledger and baseline edits staged and uncommitted; the commit daemon landed them as `0be161f2` at 14:53, while this report was being written, so the tree held only this report at the end. **Verdict:** the study of the other library is sound; the answer I gave contains one wrong claim and two overstated ones, all corrected here; none of it has reached a living document.
 
 ## Scope line
@@ -92,7 +99,7 @@ Of five learnings, two are corroboration, one is retracted in part, and two are 
 1. **The delivered answer states a gap that does not exist** (consumer readiness waiters). Severity: low, nothing was built on it; a reader could have planned a duplicate. Root cause: a grep of call sites instead of reading the function. Mitigation: corrected in this report.
 2. **Two parked rows were presented as new.** Severity: low. Root cause: no backlog check. The risk was a duplicate TODO row and a wrong impression of what the study found.
 3. **One evidence link and one claim are overstated** (the blanking bug; "cannot"). Severity: low. Same cause: writing from impression after the checks, not from the checks.
-4. **The live status tail, observed.** This report is the twenty-sixth live report against a budget of 3. `TAIL_BASELINE` was 22 yesterday evening and goes 23, 24, 25 today, each bump legal and done by hand. The ratchet stops silent growth; it does not stop a habit. An archive round is due, and this report adds to the debt.
+4. **The live status tail, observed.** This report is the twenty-sixth live report against a budget of 3. `TAIL_BASELINE` was 22 yesterday evening and goes 23, 24, 25 today, each bump legal and done by hand. The ratchet stops silent growth; it does not stop a habit. An archive round is due, and this report adds to the debt. **→ corrected 2026-12-16, the tail gate counted 25 live reports when this report landed, this report included**
 5. **Two sessions in one tree, observed.** At 14:45 the 14:44 report and its three edits were staged and uncommitted, and this report was about to edit the same three files. The daemon committed them as `0be161f2` at 14:53, before my edits, so the two never met in one index. The risk was real; the order was luck.
 
 ## e) WHAT WE SHOULD IMPROVE
@@ -113,48 +120,48 @@ Impact first. Nothing here is started; items 1 to 5 need only a go.
 
 **Record**
 
-1. Write the research note `docs/research/2026-12-16_componentjs-fit-analysis.md` on the iroh precedent: the five learnings with their corrected verdicts, the retraction, the library's health. (High, S, Documentation)
-2. Cite the note from `ROADMAP.md` so that it is load-bearing. (Medium, S, Documentation)
-3. Add a dated corroboration clause to items (e) and (f) of `TODO_LIST.md` line 224. (Medium, S, Documentation)
-4. Add ROADMAP rows for the selection record, the request kit, the Props field vocabulary and the named-slot trigger, or a written won't-do for each. (Medium, S, Documentation)
+1. ~~Write the research note `docs/research/2026-12-16_componentjs-fit-analysis.md` on the iroh precedent: the five learnings with their corrected verdicts, the retraction, the library's health. (High, S, Documentation)~~ done at `2ea0b12b`
+2. ~~Cite the note from `ROADMAP.md` so that it is load-bearing. (Medium, S, Documentation)~~ done at `2ea0b12b`
+3. ~~Add a dated corroboration clause to items (e) and (f) of `TODO_LIST.md` line 224. (Medium, S, Documentation)~~ done at `2ea0b12b`, `7ff3c94a`
+4. ~~Add ROADMAP rows for the selection record, the request kit, the Props field vocabulary and the named-slot trigger, or a written won't-do for each. (Medium, S, Documentation)~~ done at `2ea0b12b`
 
 **Learning 1, only if the owner schedules line 224 item (f)**
 
-5. An ADR-0068 amendment first, as the row demands ("each item opens with an ADR, not a patch"): the shape of the additions to `LoadReport`. (Medium, M, Quality)
-6. Per-loader duration in `LoadReport`. (Medium, M, Feature)
-7. The selection record in `LoadReport`: load scope, matched selector, whether the default was used, the out-of-band views. (Medium, M, Feature)
-8. An opt-in per-request emission of both, as `Server-Timing` metrics or one debug header; reuse the `ServerTiming` option (`app.go` line 81). (Medium, M, Feature)
-9. A spec in the root Ginkgo suite for the new fields, and a golden update if a header changes the wire bytes. (High, S, Quality)
-10. CHANGELOG entry under Unreleased, the "What it costs" section of the Props guide, the skill and README rows under the unreleased rule of `check-readme-unreleased`. (Medium, S, Documentation)
+5. ~~An ADR-0068 amendment first, as the row demands ("each item opens with an ADR, not a patch"): the shape of the additions to `LoadReport`. (Medium, M, Quality)~~ done at `7ff3c94a`
+6. ~~Per-loader duration in `LoadReport`. (Medium, M, Feature)~~ done at `7ff3c94a`
+7. ~~The selection record in `LoadReport`: load scope, matched selector, whether the default was used, the out-of-band views. (Medium, M, Feature)~~ done at `7ff3c94a`
+8. ~~An opt-in per-request emission of both, as `Server-Timing` metrics or one debug header; reuse the `ServerTiming` option (`app.go` line 81). (Medium, M, Feature)~~ **Won't implement — the library never enforces a default a consumer might reject (ADR-0068 amendment 4); a consumer exports the record from the OnLoad hooks.**
+9. ~~A spec in the root Ginkgo suite for the new fields, and a golden update if a header changes the wire bytes. (High, S, Quality)~~ done at `7ff3c94a`
+10. ~~CHANGELOG entry under Unreleased, the "What it costs" section of the Props guide, the skill and README rows under the unreleased rule of `check-readme-unreleased`. (Medium, S, Documentation)~~ done at `7ff3c94a`
 
 **Learning 2, the kit**
 
-11. Decide home and visibility: an exported package in the root module, or a test-only helper. (Medium, S, Quality)
-12. The request builder: `HX-Request`, `HX-Target`, `HX-Trigger`, `HX-Boosted`, `HX-Current-URL`, `Last-Event-ID`. (Medium, M, Feature)
-13. The assertions: selected region, page or fragment scope (gotcha 83), out-of-band targets, the `unroutable_view` rejection. (Medium, M, Feature)
-14. Prove the kit on one example or guide with a test that pins a `Views` selection without a browser. (High, M, Quality)
-15. If it is a new package: API surface pin, README and skill rows, coverage. (Medium, S, Documentation)
+11. Decide home and visibility: an exported package in the root module, or a test-only helper. (Medium, S, Quality) **→ routed to TODO_LIST P3 section, the "Props-seam deferred tail (recorded, not scheduled)" row**
+12. The request builder: `HX-Request`, `HX-Target`, `HX-Trigger`, `HX-Boosted`, `HX-Current-URL`, `Last-Event-ID`. (Medium, M, Feature) **→ routed to TODO_LIST P3 section, the "Props-seam deferred tail (recorded, not scheduled)" row**
+13. The assertions: selected region, page or fragment scope (gotcha 83), out-of-band targets, the `unroutable_view` rejection. (Medium, M, Feature) **→ routed to TODO_LIST P3 section, the "Props-seam deferred tail (recorded, not scheduled)" row**
+14. Prove the kit on one example or guide with a test that pins a `Views` selection without a browser. (High, M, Quality) **→ routed to TODO_LIST P3 section, the "Props-seam deferred tail (recorded, not scheduled)" row**
+15. If it is a new package: API surface pin, README and skill rows, coverage. (Medium, S, Documentation) **→ routed to TODO_LIST P3 section, the "Props-seam deferred tail (recorded, not scheduled)" row**
 
 **Learnings 3 and 5**
 
-16. The ROADMAP trigger row for named slots. (Low, S, Documentation)
-17. One paragraph of Props field vocabulary in [`docs/guides/query-set-to-templ.md`](../guides/query-set-to-templ.md), with one example. (Medium, S, Documentation)
+16. The ROADMAP trigger row for named slots. (Low, S, Documentation) **→ routed to ROADMAP, the "Named slots at the layout hook" row**
+17. ~~One paragraph of Props field vocabulary in [`docs/guides/query-set-to-templ.md`](../guides/query-set-to-templ.md), with one example. (Medium, S, Documentation)~~ done at `2ea0b12b`
 
 **Learning 4, the remainder**
 
-18. Read what the health payload reports today (projection drain, hub, consumer checks) before deciding whether a stage name adds anything; the guard helper is dropped. (Low, S, Quality)
+18. ~~Read what the health payload reports today (projection drain, hub, consumer checks) before deciding whether a stage name adds anything; the guard helper is dropped. (Low, S, Quality)~~ done — the readiness payload keys every check by name already (readiness.go lines 20 to 28 and 84 to 96); the verdict is in the note
 
 **Study depth, only if a learning is pursued**
 
-19. Read the componentjs source for the guards, the awaiting and the state ladder, to replace documented semantics with observed ones. (Low, M, Quality)
-20. Read `CHANGES` for why the ladder and the guards were added. (Low, S, Documentation)
+19. ~~Read the componentjs source for the guards, the awaiting and the state ladder, to replace documented semantics with observed ones. (Low, M, Quality)~~ done — the source-verified semantics are in the note, section 5, read at commit c2de041c
+20. ~~Read `CHANGES` for why the ladder and the guards were added. (Low, S, Documentation)~~ done — same as item 19, CHANGES lines 22 to 24
 
 **Hygiene noticed on the way**
 
-21. An archive round for the status tail: 26 live reports against 3; `nix run .#archive-status -- <spec.tsv>` with a successor per report, and `TAIL_BASELINE` down in the same commit. (High, M, Cleanup)
-22. The report-landing helper of section e, item 5, after a check of `scripts/tools/`. (Medium, M, Cleanup)
-23. Watch that the daemon commits this report's ledger and baseline edits; the 14:44 report's landed as `0be161f2` before mine, and mine are unstaged at the time of writing. (Medium, S, Cleanup)
-24. Keep or trash the clone under `~/.cache/componentjs-study/` once the note exists. (Low, S, Cleanup)
+21. An archive round for the status tail: 26 live reports against 3; `nix run .#archive-status -- <spec.tsv>` with a successor per report, and `TAIL_BASELINE` down in the same commit. (High, M, Cleanup) **→ routed to TODO_LIST P2 section, the "Archive round for the live tail (§f14)" row**
+22. The report-landing helper of section e, item 5, after a check of `scripts/tools/`. (Medium, M, Cleanup) **→ routed to ROADMAP, the "Report-landing helper" row**
+23. ~~Watch that the daemon commits this report's ledger and baseline edits; the 14:44 report's landed as `0be161f2` before mine, and mine are unstaged at the time of writing. (Medium, S, Cleanup)~~ done at `44e7d223`
+24. ~~Keep or trash the clone under `~/.cache/componentjs-study/` once the note exists. (Low, S, Cleanup)~~ done — the clone is in the trash; the note names the studied commit c2de041c and the paths it read
 
 Twenty-four items. More would be padding: the session was one question and one answer.
 
