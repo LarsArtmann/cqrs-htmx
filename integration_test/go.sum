@@ -196,12 +196,12 @@ github.com/larsartmann/cqrs-htmx/adminui/v4 v4.18.1 h1:Dti3c88baC7k2HiMEzIIUZoWs
 github.com/larsartmann/cqrs-htmx/adminui/v4 v4.18.1/go.mod h1:s9ennVScfqBKdTkJlpRIi/LDSjluaoxC7rWRPLXvmSE=
 github.com/larsartmann/cqrs-htmx/auditlog/v4 v4.13.0 h1:NRJkZNZkqlBU1Qr+31Mw8E0k/KAJGIg4JKfmMIX2On0=
 github.com/larsartmann/cqrs-htmx/auditlog/v4 v4.13.0/go.mod h1:7Nbg5gd4eE57IZICKVMqXNSuPnKw6XF7YxVZfmGhn8M=
-github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.18.1 h1:tpKVU7V9zhlUby+2mLKwyHrvrxoYAGptLKhcl1L7lU8=
-github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.18.1/go.mod h1:kP4HmH0ahVDZ9a96vn1/jPcJ+69BbhmOovy1jQBb6yI=
+github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.19.0 h1:QDaB+ajTdp24YRT06znSIesFbz0F+Tgv5gOi8h0Y6Og=
+github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.19.0/go.mod h1:ZZdPHRaNOvVo/KZ9+8r84jpPG7fSxujURMbH1YXOim8=
 github.com/larsartmann/cqrs-htmx/datastar/v4 v4.13.1 h1:1tj3Bwx9A4Jw+54fnpoVmQyUjjq64zIfRSyBZgveLJ0=
 github.com/larsartmann/cqrs-htmx/datastar/v4 v4.13.1/go.mod h1:Q2yCubqRJqyAcJaFu2LJwXh9bXFGvoaCK1dGvwqhdW8=
-github.com/larsartmann/cqrs-htmx/health/v4 v4.15.1 h1:ibd2olY0rKoPJjBRqTnquYcICrgsI7yZATbHK4BEMYU=
-github.com/larsartmann/cqrs-htmx/health/v4 v4.15.1/go.mod h1:ULWLlOtSRSNT37tG+MqmQes/8e5ar2H0D63erMdVsDw=
+github.com/larsartmann/cqrs-htmx/health/v4 v4.15.2 h1:7SO/VCUgT4YJub1ZPHT1wxHapPEKGUS97xDBmfBCSvU=
+github.com/larsartmann/cqrs-htmx/health/v4 v4.15.2/go.mod h1:t1p1M96mkLpW4kJ5T4kJFa3JDXdJu9lBCimf9mlijcE=
 github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0 h1:w9fuAvTyhE/OwIQB7kUiG9wBjwmDGqWi4qyqvgWmsY0=
 github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0/go.mod h1:SvBH672FLZ62rI0XoA6uuviXw7ko1nYKejZx1O4rpuY=
 github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1 h1:wOStvWI6LgF8eaVugLwjPcpjUJp6fmXCKzruJuIJOf0=
