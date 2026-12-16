@@ -11,7 +11,7 @@ require (
 	github.com/larsartmann/cqrs-htmx/datastar/v4 v4.13.1
 	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0
 	github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1
-	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1
+	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.22.0
 	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-appkit v0.14.0
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
@@ -31,7 +31,7 @@ require (
 	github.com/larsartmann/httputil v1.9.1
 	github.com/onsi/ginkgo/v2 v2.34.0
 	github.com/onsi/gomega v1.44.0
-	modernc.org/sqlite v1.61.1
+	modernc.org/sqlite v1.64.0
 )
 
 require (
@@ -131,14 +131,14 @@ require (
 	github.com/tidwall/sjson v1.2.6 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
-	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
-	go.opentelemetry.io/otel v1.47.0 // indirect
-	go.opentelemetry.io/otel/exporters/stdout/stdouttrace v1.47.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
-	go.opentelemetry.io/otel/sdk/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
+	go.opentelemetry.io/otel v1.48.0 // indirect
+	go.opentelemetry.io/otel/exporters/stdout/stdouttrace v1.48.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
+	go.opentelemetry.io/otel/sdk/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/exp v0.0.0-20261014143641-f0251eb4aa3e // indirect
