@@ -1329,19 +1329,22 @@ jobs:
     # (net/http/internal/http2) and GO-2026-7038 (encoding/json/v2) are fixed
     # in go1.27.5 only. setup-go resolves the MAJOR.MINOR of go.mod to the
     # newest patch of its own manifest, which was still 1.27.4 on 2026-12-14,
-    # so the job pins the patch here instead of a go-version pin: every step
-    # downloads go1.27.5 through the toolchain switch. The check-go-toolchain
-    # gate compares the go.work directive with the ambient Go: 1.27 <= 1.27.5.
-    # Drop GOTOOLCHAIN when the fleet rev and the manifest ship >= 1.27.5
-    # (tracked in TODO_LIST).
-    env:
-      GOTOOLCHAIN: go1.27.5
+    # and it exports GOTOOLCHAIN=local, which wins over a job-level env and
+    # pinned the scan to 1.27.4 in run 49762935860. The step after setup-go
+    # therefore writes GOTOOLCHAIN=go1.27.5 to GITHUB_ENV: every later step
+    # downloads go1.27.5 through the toolchain switch. The
+    # check-go-toolchain gate compares the go.work directive with the ambient
+    # Go: 1.27 <= 1.27.5. Drop that step when the fleet rev and the manifest
+    # ship >= 1.27.5 (tracked in TODO_LIST).
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+
+      - name: Pin the Go patch of the security scan
+        run: echo "GOTOOLCHAIN=go1.27.5" >> "$GITHUB_ENV"
 
       # Canonical zero-pseudo scan (scripts/checks/check-require-tags.sh) replaces
       # the former inline grep copy in this job.
