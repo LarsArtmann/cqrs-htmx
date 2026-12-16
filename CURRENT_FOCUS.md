@@ -27,7 +27,7 @@ The [owner decision packet](docs/proposals/2026-12-04_owner-decision-packet.md) 
 - **BuildFlow `errauditBin` FOD** — blocked on the erraudit push (see above); everything else in BuildFlow's `nix-hash-fix` class is green.
 - **The original 11 buildflow failed steps** — pending the load-gated `--failed-only --fix` run (this thread, step 1).
 - **CI red on the train gap — closed by the train on 2026-12-16** (the six jobs that failed on the two unpublished symbols); the first CI run on the tagged tip is the receipt to read (TODO row "Re-read CI after the trains"). The `e2e` job's `sync.spec.ts` boot catch-up flake is not fixed by the train.
-- **erraudit strict advisory window** — TOTAL=456 (2026-12-05 receipt, reproduced ×2); the blocking-promotion window closes 2027-01-05; re-true after the train.
+- **erraudit strict advisory window** — TOTAL=458 (2026-12-16 post-train receipt, reproduced ×2; 456 on 2026-12-05, the +2 are the 2026-12-06 search-page commits in root); the blocking-promotion window restarts and closes 2027-01-16.
 - **docs-gates `audit-all`** — the drain-or-re-pin decision sits with the owner (C130); the other gates green per the last battery receipt.
 - **Host system templ is still the unpublished v0.3.1123 poison** (gotcha 67e) — the war ends only at the owner's NixOS repin (C335).
 - **Green (latest receipts):** both docs ratchets rc=0 (2026-12-10); `check-todo-hygiene` rc=0 (199 rows, 2026-12-10); CSS bundle gates rc=0 (2026-12-10); `nix build .` + `nix build .#tools --no-link` in BuildFlow exit 0 (2026-12-10); chromium battery 154 passed (2026-12-06 02:28).
