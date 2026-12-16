@@ -3,7 +3,7 @@ module github.com/larsartmann/cqrs-htmx/examples/dashboard-demo
 go 1.27
 
 require (
-	github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.18.1
+	github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.19.0
 	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
