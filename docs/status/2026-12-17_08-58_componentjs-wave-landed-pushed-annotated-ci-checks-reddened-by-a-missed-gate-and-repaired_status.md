@@ -176,3 +176,5 @@ Impact first. Items 1 to 3 close what is red now; items 4 to 7 stop the red from
 ## Self-review, the remaining questions
 
 Forgotten: nothing of the order is open; the red CI job was found by reading CI this morning, not by a gate of mine, and that is the lesson. Late: the repair came 8 h 45 minutes after the red, and would have come with the first push had the battery been the job's own list. Still wrong: six commit messages, a red `module-architecture` job I have not read, and a composite gate I have never run in this session.
+
+> **ADDENDUM 2026-12-17 09:05.** Read after the report was written: CI run 50005207170 on `5cbf6d3c` finished the job `checks` with success, beside `test`, `build`, `mod-tidy`, `security` and every lint job; `module-architecture` failed again at its known step, and `e2e` was still running. The first item of the scope line's "NOT verified" list and item 1 of section f are settled by this reading.
