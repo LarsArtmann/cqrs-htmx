@@ -137,8 +137,7 @@ func TestReplaySeam_NilRingMeansNoReplay(t *testing.T) {
 func TestServeDomainEvents_ReplayLiveSeam_NoDuplicateDelivery(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &blockingSSEStore{
 		events: []sse.Event{

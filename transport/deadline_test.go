@@ -94,8 +94,7 @@ func TestClearWriteDeadline_ReachesUnderlyingWriter(t *testing.T) {
 func TestServeDomainEvents_ClearsWriteDeadline(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 0)
 
@@ -149,8 +148,7 @@ func TestSSESurvivesServerWriteTimeout(t *testing.T) {
 		deliverAfter = 200 * time.Millisecond
 	)
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	mux := http.NewServeMux()
 	mux.Handle("GET /events", ServeDomainEvents(b, nil, 0))
