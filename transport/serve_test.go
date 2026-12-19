@@ -26,6 +26,15 @@ type failingSSEStore struct {
 	err error
 }
 
+func newBroadcaster(t *testing.T) *sse.Broadcaster[sse.Event] {
+	t.Helper()
+
+	b := sse.NewBroadcaster[sse.Event]()
+	t.Cleanup(b.Close)
+
+	return b
+}
+
 func (s *failingSSEStore) EventsAfter(sse.EventID) ([]sse.Event, error) {
 	return nil, s.err
 }
@@ -83,8 +92,7 @@ func TestServeDomainEvents_NilBroadcaster_CustomMessage(t *testing.T) {
 func TestServeDomainEvents_RetryHintFirstOnWire(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 0)
 
@@ -119,8 +127,7 @@ func TestServeDomainEvents_RetryHintFirstOnWire(t *testing.T) {
 func TestServeDomainEvents_ConnectedAndLivePump(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 0)
 
@@ -161,8 +168,7 @@ func TestServeDomainEvents_ConnectedAndLivePump(t *testing.T) {
 func TestServeDomainEvents_ReplayFromStore(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &fakeSSEStore{events: []sse.Event{
 		{Event: "replayed", Data: "old-event", ID: sse.NewEventID("evt-1")},
@@ -210,8 +216,7 @@ func TestServeDomainEvents_ReplayFailureLogsCursor(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(logBuf, &slog.HandlerOptions{Level: slog.LevelWarn})))
 	t.Cleanup(func() { slog.SetDefault(prevLog) })
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, failing, 0)
 
@@ -267,8 +272,7 @@ func TestServeDomainEvents_ReplayFailureLogsCursor_FilteredPath(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(logBuf, &slog.HandlerOptions{Level: slog.LevelWarn})))
 	t.Cleanup(func() { slog.SetDefault(prevLog) })
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, failing, 0, WithSSEFilter(func(sse.Event) bool { return true }))
 
@@ -312,8 +316,7 @@ func TestServeDomainEvents_ReplayFailureLogsCursor_FilteredPath(t *testing.T) {
 func TestServeDomainEvents_HeartbeatEmission(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 10*time.Millisecond)
 
@@ -380,8 +383,7 @@ func heartbeatFrames(body string) int {
 func TestServeDomainEvents_ReplayCursored(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &fakeSSEStore{events: []sse.Event{
 		{Event: "a", Data: "one", ID: sse.NewEventID("1")},
@@ -430,8 +432,7 @@ func TestServeDomainEvents_ReplayCursored(t *testing.T) {
 func TestServeDomainEvents_FilteredLive(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	match := func(evt sse.Event) bool { return strings.Contains(evt.Data, `"streamType":"user"`) }
 	h := ServeDomainEvents(b, nil, 0, WithSSEFilter(match))
@@ -474,8 +475,7 @@ func TestServeDomainEvents_FilteredLive(t *testing.T) {
 func TestServeDomainEvents_FilteredReplay(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &fakeSSEStore{events: []sse.Event{
 		{ID: sse.NewEventID("1"), Event: "domain", Data: `{"streamType":"user","version":1}`},
@@ -546,8 +546,7 @@ func (s *blockingSSEStore) EventsAfter(lastID sse.EventID) ([]sse.Event, error) 
 func TestServeDomainEvents_ReplayBeforeSubscribe_Ordering(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &blockingSSEStore{
 		events: []sse.Event{
@@ -603,8 +602,7 @@ func TestServeDomainEvents_ReplayBeforeSubscribe_Ordering(t *testing.T) {
 func TestServeDomainEvents_HeartbeatJoinOnExit(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 5*time.Millisecond)
 
@@ -679,8 +677,7 @@ const fanoutBroadcastMarker = "to-everyone"
 func TestServeDomainEvents_ConcurrentClients(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 0)
 
@@ -877,8 +874,7 @@ func (b *lockedBuffer) String() string {
 func TestServeDomainEvents_MaxReplayCapsBackfill(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	events := make([]sse.Event, 0, 10)
 	for i := range 10 {
@@ -929,8 +925,7 @@ func TestServeDomainEvents_MaxReplayCapsBackfill(t *testing.T) {
 func TestServeDomainEvents_ReplayedEventsCarryRetry(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &fakeSSEStore{events: []sse.Event{
 		{Event: "replayed", Data: "backfill", ID: sse.NewEventID("r-1")},
@@ -1025,8 +1020,7 @@ func TestSSEOptions_MatchesFunctionalOptions(t *testing.T) {
 func TestServeDomainEvents_FilterCapCountsMatchesOnly(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	// A burst of 8 non-matching events, then 3 matching ones. With a cap of 3
 	// applied BEFORE the filter, the entire budget would be consumed by the
@@ -1088,8 +1082,7 @@ func TestServeDomainEvents_FilterCapCountsMatchesOnly(t *testing.T) {
 func TestServeDomainEvents_PanickingFilterPredicateDoesNotKillReplay(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	events := []sse.Event{
 		{Event: "boom", Data: "panics-the-predicate", ID: sse.NewEventID("id-1")},
@@ -1138,8 +1131,7 @@ func TestServeDomainEvents_PanickingFilterPredicateDoesNotKillReplay(t *testing.
 func TestServeDomainEvents_RequestFilter_PerRequestScoping(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	derive := func(r *http.Request) (func(sse.Event) bool, error) {
 		typ := r.URL.Query().Get("type")
@@ -1206,8 +1198,7 @@ func TestServeDomainEvents_RequestFilter_PerRequestScoping(t *testing.T) {
 func TestServeDomainEvents_RequestFilter_LiveDuringReplayExactlyOnce(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &blockingSSEStore{
 		events: []sse.Event{
@@ -1277,8 +1268,7 @@ func TestServeDomainEvents_RequestFilter_LiveDuringReplayExactlyOnce(t *testing.
 func TestServeDomainEvents_RequestFilter_DerivationError_BadRequest(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	derive := func(r *http.Request) (func(sse.Event) bool, error) {
 		if r.URL.Query().Get("bad") != "" {
@@ -1307,8 +1297,7 @@ func TestServeDomainEvents_RequestFilter_DerivationError_BadRequest(t *testing.T
 func TestServeDomainEvents_RequestFilter_NilFallsBackToConstructionFilter(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	derive := func(_ *http.Request) (func(sse.Event) bool, error) { return nil, nil }
 	match := func(evt sse.Event) bool { return evt.Event == "wanted" }
@@ -1376,8 +1365,7 @@ func (s *gatedSSEStore) EventsAfter(lastID sse.EventID) ([]sse.Event, error) {
 func TestServeDomainEvents_ReplayLiveSeamNoDuplicate(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	e1 := sse.Event{Event: "domain", Data: "one", ID: sse.NewEventID("id-1")}
 	e2 := sse.Event{Event: "domain", Data: "two", ID: sse.NewEventID("id-2")}
