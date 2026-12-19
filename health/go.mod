@@ -38,10 +38,10 @@ require (
 	github.com/larsartmann/httputil v1.9.1 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/templ-components v1.29.0 // indirect
-	github.com/larsartmann/templ-components/datastar v1.29.0 // indirect
+	github.com/larsartmann/templ-components/datastar v1.30.0 // indirect
 	github.com/larsartmann/templ-components/htmx v1.29.0 // indirect
 	github.com/larsartmann/templ-components/icons v1.29.0 // indirect
-	github.com/larsartmann/templ-components/utils v1.29.0 // indirect
+	github.com/larsartmann/templ-components/utils v1.30.0 // indirect
 	github.com/oklog/ulid/v2 v2.1.2 // indirect
 	github.com/samber/go-type-to-string v1.8.0 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
