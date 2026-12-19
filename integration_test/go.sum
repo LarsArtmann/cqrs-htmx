@@ -390,12 +390,12 @@ github.com/larsartmann/templ-components v1.29.0 h1:LXRub5GwfiSMxzXGxqYZ3RnbUwCdf
 github.com/larsartmann/templ-components v1.29.0/go.mod h1:QlmiVTfFHiF/IbOpVclE0hYb2HKgFh4zMlB5zrK7zcA=
 github.com/larsartmann/templ-components/datastar v1.30.0 h1:nUEs5/OGItCMzPGL3hSS6WH2e5xNs+ByJfGJJW2l1S0=
 github.com/larsartmann/templ-components/datastar v1.30.0/go.mod h1:hInvlCjZXFnIaQjGByPjncrOS/f5+L6L1XZTXk8Jevg=
-github.com/larsartmann/templ-components/errorpage v1.29.0 h1:A/RwvNLu+CApdEoTT24rMYbQB6NjChPShkB2oHV4CLw=
-github.com/larsartmann/templ-components/errorpage v1.29.0/go.mod h1:dwdVtR684ogkUVc+z9p0MyeOLEwQZ3CWlACJoeUcBgQ=
+github.com/larsartmann/templ-components/errorpage v1.30.0 h1:HzGqeqRn51Anm1O5iK+ePI/54ImCLPBhhPRn+bfVJU8=
+github.com/larsartmann/templ-components/errorpage v1.30.0/go.mod h1:KZAq5N8BIvyu7WaIpQpgA/BAabZCL06qxgA2NnBrrwg=
 github.com/larsartmann/templ-components/htmx v1.29.0 h1:uNCjftohYa6j8gaVyOX6HhzPVn6a6/Ve+42OIDbBZE4=
 github.com/larsartmann/templ-components/htmx v1.29.0/go.mod h1:qkZdF5s3hnq0nmDOjtFLg047S5F/vMFhIz/93hB0nSc=
-github.com/larsartmann/templ-components/icons v1.29.0 h1:VNMIK7h7O000kY66p0Dnge45Ot63sdnaK4T0jEXmSsc=
-github.com/larsartmann/templ-components/icons v1.29.0/go.mod h1:bY4GOP5n3zQXvdkUF+1pm7trOgbigBSh+J0SyWKiUeE=
+github.com/larsartmann/templ-components/icons v1.30.0 h1:U0OZfvr22Y4skEIR4GZ0/rL9ZKjZzyVLF4pSz8FylgQ=
+github.com/larsartmann/templ-components/icons v1.30.0/go.mod h1:X/sXuIwjFL2jjMraHOZIpoKqD6zA3XQuQxHnlD5VYCM=
 github.com/larsartmann/templ-components/utils v1.30.0 h1:4vy6P6I37wL1H2Ow9VfqMBCyiToKHKFONGIo0XZhuXY=
 github.com/larsartmann/templ-components/utils v1.30.0/go.mod h1:hbCf9jm6gftnXF+Ko6fv1NgAKCMqDdexppi9p292f+4=
 github.com/lithammer/shortuuid/v3 v3.0.7 h1:trX0KTHy4Pbwo/6ia8fscyHoGA+mf1jWbPJVuvyJQQ8=
