@@ -87,7 +87,7 @@ require (
 	github.com/larsartmann/go-ndjson v0.1.0 // indirect
 	github.com/larsartmann/go-output v0.39.1 // indirect
 	github.com/larsartmann/go-output/d2 v0.39.1 // indirect
-	github.com/larsartmann/go-output/daghtml v0.38.7 // indirect
+	github.com/larsartmann/go-output/daghtml v0.39.1 // indirect
 	github.com/larsartmann/go-output/delimited v0.38.7 // indirect
 	github.com/larsartmann/go-output/escape v0.39.1 // indirect
 	github.com/larsartmann/go-output/graph v0.38.7 // indirect
