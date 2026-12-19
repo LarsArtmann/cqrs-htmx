@@ -134,7 +134,7 @@ func (m *TenantReadModel) handleTenantMerged(aggID id.StreamID, evt event.Event)
 		return nil
 	}
 	for _, loser := range p.LoserIDs {
-		if !tenantRowContains(t.MergedTenantIDs, loser) {
+		if !containsTenant(t.MergedTenantIDs, loser) {
 			t.MergedTenantIDs = append(t.MergedTenantIDs, loser)
 		}
 	}
@@ -159,15 +159,6 @@ func (m *TenantReadModel) handleTenantMergedInto(aggID id.StreamID, evt event.Ev
 	delete(m.tenants, aggID)
 	m.mergedInto[aggID] = survivor
 	return nil
-}
-
-func tenantRowContains(haystack []TenantID, needle TenantID) bool {
-	for _, candidate := range haystack {
-		if candidate.Get() == needle.Get() {
-			return true
-		}
-	}
-	return false
 }
 
 // FindByID follows the merge chain from a stream to the live tenant at its
