@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -51,6 +52,26 @@ func assertStatusCode(t *testing.T, w *httptest.ResponseRecorder, expected int) 
 	if w.Code != expected {
 		t.Errorf("expected %d, got %d: %s", expected, w.Code, w.Body.String())
 	}
+}
+
+func mustOAuth2State(t *testing.T, mux *http.ServeMux) string {
+	t.Helper()
+
+	beginReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/begin", nil)
+	beginW := httptest.NewRecorder()
+	mux.ServeHTTP(beginW, beginReq)
+	assertStatusCode(t, beginW, http.StatusFound)
+
+	parsedURL, err := url.Parse(beginW.Header().Get("Location"))
+	if err != nil {
+		t.Fatalf("parse redirect URL: %v", err)
+	}
+	state := parsedURL.Query().Get("state")
+	if state == "" {
+		t.Fatal("redirect URL missing state")
+	}
+
+	return state
 }
 
 func decodeJSON[T any](t *testing.T, w *httptest.ResponseRecorder) T {
