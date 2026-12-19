@@ -275,12 +275,7 @@ func TestRender_AuditChangeIsHonestWhenPayloadAbsent(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	ada, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-change"), Email: "change@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	ada := mustRegister(t, svc, "u-change", "change@example.com")
 	if err := svc.ChangeEmail(ctx, ada.User.ID, "changed@example.com"); err != nil {
 		t.Fatal(err)
 	}
@@ -309,12 +304,7 @@ func TestFlow_UserActivityLoadMore(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-activity"), Email: "activity@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-activity", "activity@example.com")
 	for i := 1; i <= 10; i++ {
 		if err := svc.ChangeDisplayName(ctx, target.User.ID, fmt.Sprintf("Name-%d", i)); err != nil {
 			t.Fatal(err)

@@ -33,13 +33,7 @@ func TestPanel_RenderDiverseUser(t *testing.T) {
 	h, svc := newTestPanel(t, user)
 
 	// Register a user with display name
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID:    identitymodel.SyntheticUserID("u-diverse"),
-		Email: "diverse@test.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-diverse", "diverse@test.com")
 	userID := target.User.ID
 
 	// Set display name
