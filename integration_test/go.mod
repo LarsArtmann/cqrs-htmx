@@ -143,7 +143,7 @@ require (
 	github.com/larsartmann/templ-components v1.29.0 // indirect
 	github.com/larsartmann/templ-components/datastar v1.30.0 // indirect
 	github.com/larsartmann/templ-components/errorpage v1.30.0 // indirect
-	github.com/larsartmann/templ-components/htmx v1.29.0 // indirect
+	github.com/larsartmann/templ-components/htmx v1.30.0 // indirect
 	github.com/larsartmann/templ-components/icons v1.30.0 // indirect
 	github.com/larsartmann/templ-components/utils v1.30.0 // indirect
 	github.com/lithammer/shortuuid/v3 v3.0.7 // indirect
