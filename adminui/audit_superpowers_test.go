@@ -55,18 +55,8 @@ func TestFilterAuditEntries_Omnibox(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ada, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-omni1"), Email: "omni1@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	bob, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-omni2"), Email: "omni2@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	ada := mustRegister(t, svc, "u-omni1", "omni1@example.com")
+	bob := mustRegister(t, svc, "u-omni2", "omni2@example.com")
 	if err := svc.ChangeDisplayName(ctx, bob.User.ID, "Bob"); err != nil {
 		t.Fatal(err)
 	}
@@ -100,12 +90,7 @@ func TestFlow_AuditFilterAndPartial(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	ada, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-audit1"), Email: "audit1@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	ada := mustRegister(t, svc, "u-audit1", "audit1@example.com")
 	if err := svc.ChangeDisplayName(ctx, ada.User.ID, "Renamed"); err != nil {
 		t.Fatal(err)
 	}
@@ -197,16 +182,10 @@ func TestRender_DashboardAdoptionStatsAndBanner(t *testing.T) {
 }
 
 func TestRender_DashboardEntityLinks(t *testing.T) {
-	ctx := context.Background()
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-link"), Email: "link@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-link", "link@example.com")
 
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/", nil))
@@ -221,12 +200,7 @@ func TestRender_UserTimelineCard(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-timeline"), Email: "timeline@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-timeline", "timeline@example.com")
 	if err := svc.ChangeDisplayName(ctx, target.User.ID, "Timeline User"); err != nil {
 		t.Fatal(err)
 	}
