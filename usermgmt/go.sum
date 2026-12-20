@@ -142,8 +142,8 @@ github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2 h1:1CbDwBAPSnQrNzz0Rv+/8m
 github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2/go.mod h1:sBuHorL+NTkjEDDIuEkWfAwrW5PjuLG/cjqI8rT/Mjk=
 github.com/larsartmann/go-cqrs-lite/commandlifecycle/v4 v4.3.2 h1:Bcloxpxp74Mii9shoypTMi2HRVnV1aSy7xdn9IdfxiQ=
 github.com/larsartmann/go-cqrs-lite/commandlifecycle/v4 v4.3.2/go.mod h1:ThKSebYxLqJ+FvG63COexI1DjlyFS1fBjEqvFxG1fmg=
-github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0 h1:wedLRUReekM48vc4cNi2s3+iHziVGIG1iOAwxaaJEFY=
-github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0/go.mod h1:7l6iPlJomlmj/25CHxdai6fa3rhYWFOeDOY/na33++8=
+github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.1 h1:o0RLGBKhRU+mLhhWo0YU4WcE6FCJ06ixgJVpjXEkIBo=
+github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.1/go.mod h1:7k9z85cBP/kIhEcY8v7YAyW7SEs5gTKUQnJHVKfONCM=
 github.com/larsartmann/go-cqrs-lite/dedup/v4 v4.3.0 h1:p5wGOfVWc+lqEi1yVM4/rfH1pDxNg6Vmb/zys15d0kM=
 github.com/larsartmann/go-cqrs-lite/dedup/v4 v4.3.0/go.mod h1:AbQjMKQWyXaz0lDe4/9Xryvmq6FzwlfuQNaCKR5KizI=
 github.com/larsartmann/go-cqrs-lite/dispatcher/v4 v4.5.2 h1:19mLTKKDCLrwUDWYVBQptOAai+AOs9/2HzzuO/Gchy0=
