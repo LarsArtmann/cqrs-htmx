@@ -20,16 +20,11 @@ import (
 func TestBundleHandler_DashboardExtraNavRendersVerbatim(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:             "Dashboard Extra Nav E2E",
 		DashboardPath:     "/dash",
 		DashboardExtraNav: []dashboardui.NavEntry{{Label: "Event Catalog", Href: "/event-catalog"}},
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-
-	defer func() { _ = bundle.Close() }()
 
 	reg, err := bundle.Service.Register(context.Background(), usermgmt.RegisterRequest{
 		ID: usermgmt.SyntheticUserID("dashnav1"), Email: "dashnav1@test.com",

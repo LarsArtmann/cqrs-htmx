@@ -267,10 +267,7 @@ func (b *opBuilder) Response(status int, description string, content ...*MediaTy
 			"use ResponseWithContent to name each content type")
 	}
 
-	b.op.Responses[status] = resp
-	b.lastResp = resp
-
-	return b
+	return b.addResponse(status, resp)
 }
 
 // ResponseWithContent adds a response with EXPLICIT media-type keys, e.g.
@@ -282,7 +279,12 @@ func (b *opBuilder) Response(status int, description string, content ...*MediaTy
 //
 // The map is used as given; JSON(schema) remains the application/json helper.
 func (b *opBuilder) ResponseWithContent(status int, description string, content map[string]*MediaType) *opBuilder {
-	resp := &Response{Description: description, Content: content}
+	return b.addResponse(status, &Response{Description: description, Content: content})
+}
+
+// addResponse registers resp under status and makes it the response the
+// decorators that follow (RespHeader) address.
+func (b *opBuilder) addResponse(status int, resp *Response) *opBuilder {
 	b.op.Responses[status] = resp
 	b.lastResp = resp
 

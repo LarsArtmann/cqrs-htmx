@@ -491,16 +491,25 @@ type tenantRow struct {
 	MemberCount int
 }
 
-// matchesTenantSearch reports whether q occurs in the tenant's slug or display
-// name (case-insensitive). An empty q matches every tenant.
-func matchesTenantSearch(t *usermgmt.Tenant, q string) bool {
+// matchesSearch reports whether q occurs (case-insensitively) in any of the
+// fields. An empty q matches every row.
+func matchesSearch(q string, fields ...string) bool {
 	if q == "" {
 		return true
 	}
 	needle := strings.ToLower(q)
+	for _, field := range fields {
+		if strings.Contains(strings.ToLower(field), needle) {
+			return true
+		}
+	}
+	return false
+}
 
-	return strings.Contains(strings.ToLower(t.Name), needle) ||
-		strings.Contains(strings.ToLower(t.DisplayName), needle)
+// matchesTenantSearch reports whether q occurs in the tenant's slug or display
+// name (case-insensitive). An empty q matches every tenant.
+func matchesTenantSearch(t *usermgmt.Tenant, q string) bool {
+	return matchesSearch(q, t.Name, t.DisplayName)
 }
 
 // tenantDetailData drives a single tenant's page with its members. It is also
@@ -802,8 +811,9 @@ func revokeRolesConfirm(labels map[string]string, d userDetailData) string {
 	return labelf(labels, labelConfirmUsersRevokeBody, d.User.Email)
 }
 
-// userFilterChip is one rendered status chip on the users index.
-type userFilterChip struct {
+// filterChip is one rendered filter chip on a list page: a user status
+// or an audit actor kind.
+type filterChip struct {
 	Label  string
 	Href   string
 	Active bool
@@ -816,7 +826,7 @@ const labelVerified = "Verified"
 // userFilterChipsList builds the chip row, preserving an active search: the
 // active chip toggles the filter OFF (keeps q), the others toggle their own
 // filter ON (also keeping q).
-func userFilterChipsList(d usersListData) []userFilterChip {
+func userFilterChipsList(d usersListData) []filterChip {
 	base := d.BasePath + "/users"
 	type spec struct {
 		filter userFilter
@@ -829,7 +839,7 @@ func userFilterChipsList(d usersListData) []userFilterChip {
 		{userFilterExternal, "Has provider"},
 		{userFilterAdmin, "Administrators"},
 	}
-	chips := make([]userFilterChip, 0, len(specs))
+	chips := make([]filterChip, 0, len(specs))
 	for _, s := range specs {
 		href := base
 		params := make([]string, 0, 2)
@@ -842,7 +852,7 @@ func userFilterChipsList(d usersListData) []userFilterChip {
 		if len(params) > 0 {
 			href += "?" + strings.Join(params, "&")
 		}
-		chips = append(chips, userFilterChip{Label: s.label, Href: href, Active: s.filter == d.Filter})
+		chips = append(chips, filterChip{Label: s.label, Href: href, Active: s.filter == d.Filter})
 	}
 	return chips
 }

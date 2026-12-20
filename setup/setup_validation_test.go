@@ -154,15 +154,10 @@ func TestNew_ConfigValidation_InvalidLoginRedirect(t *testing.T) {
 func TestNew_ConfigValidation_ValidLoginRedirect_HTTPS(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	_ = mustNewBundle(t, setup.Config{
 		Title:         "HTTPS Redirect",
 		LoginRedirect: "https://example.com/dashboard",
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-
-	defer func() { _ = bundle.Close() }()
 }
 
 // --- Cross-field validation: tenant mode requires TenantID ---
@@ -293,16 +288,11 @@ func TestNew_AdminExtraNav_RejectsEmptyLabel(t *testing.T) {
 func TestNew_AdminExtraNavAndDashboardURL_Accepted(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	_ = mustNewBundle(t, setup.Config{
 		Title:             "Extra Nav OK",
 		AdminExtraNav:     []adminui.NavEntry{{Label: "Support", Href: "/support"}},
 		AdminDashboardURL: "/dashboard/",
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-
-	defer func() { _ = bundle.Close() }()
 }
 
 // --- DashboardExtraNav passthrough to dashboardui ---

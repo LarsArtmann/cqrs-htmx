@@ -41,7 +41,7 @@ func TestBundle_SSEHandlerFilterScopesReplay(t *testing.T) {
 		t.Fatalf("Save: %v", err)
 	}
 
-	bundle, err := New(Config{
+	bundle := mustNewBundle(t, Config{
 		Title:      "Filtered",
 		SSEPath:    "/sse",
 		EventStore: store,
@@ -53,10 +53,6 @@ func TestBundle_SSEHandlerFilterScopesReplay(t *testing.T) {
 			return strings.Contains(e.Data, `"type":"user.created"`)
 		},
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -114,16 +110,12 @@ func TestBundle_SSEHandlerReplay(t *testing.T) {
 		t.Fatalf("Save: %v", err)
 	}
 
-	bundle, err := New(Config{
+	bundle := mustNewBundle(t, Config{
 		Title:      "Replay",
 		SSEPath:    "/sse",
 		EventStore: store,
 		EventBus:   bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.sseStore == nil {
 		t.Fatal("sseStore must be built when EventStore implements event.Journal")
@@ -182,16 +174,12 @@ func TestBundle_SSEHandlerInitialBackfill(t *testing.T) {
 		t.Fatalf("Save: %v", err)
 	}
 
-	bundle, err := New(Config{
+	bundle := mustNewBundle(t, Config{
 		Title:      "Backfill",
 		SSEPath:    "/sse",
 		EventStore: store,
 		EventBus:   bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -229,17 +217,13 @@ func TestBundle_SSEHeartbeatEmission(t *testing.T) {
 	store := memorystorage.NewMemoryStore()
 	bus := eventtest.NewFakeBus()
 
-	bundle, err := New(Config{
+	bundle := mustNewBundle(t, Config{
 		Title:                "Heartbeat",
 		SSEPath:              "/sse",
 		SSEHeartbeatInterval: 10 * time.Millisecond,
 		EventStore:           store,
 		EventBus:             bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

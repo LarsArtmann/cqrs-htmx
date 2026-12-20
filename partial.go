@@ -122,24 +122,9 @@ func writeOOBEnvelope(
 	id, swap string,
 	body func(io.Writer) error,
 ) error {
-	if _, err := io.WriteString(w, `<div id="`); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
-	}
-
-	if _, err := io.WriteString(w, stdhtml.EscapeString(id)); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
-	}
-
-	if _, err := io.WriteString(w, `" hx-swap-oob="`); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
-	}
-
-	if _, err := io.WriteString(w, swap); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
-	}
-
-	if _, err := io.WriteString(w, `">`); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
+	opening := []string{`<div id="`, stdhtml.EscapeString(id), `" hx-swap-oob="`, swap, `">`}
+	if err := writeStrings(w, opening...); err != nil {
+		return err
 	}
 
 	if err := body(w); err != nil {
@@ -149,6 +134,18 @@ func writeOOBEnvelope(
 	_, err := io.WriteString(w, `</div>`)
 
 	return err //nolint:wrapcheck // writer error passthrough
+}
+
+// writeStrings writes the parts in order and stops at the first write error,
+// so a short write leaves the prefix on the wire and nothing after it.
+func writeStrings(w io.Writer, parts ...string) error {
+	for _, part := range parts {
+		if _, err := io.WriteString(w, part); err != nil {
+			return err //nolint:wrapcheck // writer error passthrough
+		}
+	}
+
+	return nil
 }
 
 // oobSwapAttribute resolves the hx-swap-oob attribute value: "true" by

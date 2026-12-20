@@ -160,3 +160,107 @@ production internals would defeat its purpose.
   accepted groups (generic zero-value returns, 404 error-page flow).
 - `GOEXPERIMENT=jsonv2 go test ./... -count=1 -race` → all 7+ tested modules pass
   (root, openapi, usermgmt, dashboardui, adminui, webauthn, totp, oauth2).
+
+## Refactors applied 2026-12-19 (two dedup waves, `-t 2`)
+
+Wave 1 touched test helpers (record: `docs/status/2026-12-19_08-10_art-dupl-clone-triage-extraction-wave.md`).
+Wave 2 extracted production twins; every helper below is unexported and
+behavior-preserving (module suites green with `-race`, pinned lint at 0 issues).
+
+- root: `App.resolveHandlerConfig` (app.go; the option fold every handler
+  kind repeated), `writeStrings` (partial.go), the openapi clone family
+  (`opBuilder.addResponse`, `marshalCanonObject`, `clonedSchema`,
+  `cloneEntryMap`, `cloneHeaders`, `cloneHeader`, `cloneMediaType`), and
+  `LoadScope` now derives its values and `String` from `htmx.LoadScope`
+  instead of restating them.
+- usermgmt: `mergePointers` (es_merge_pointers.go; the retired-stream and
+  survivor-chain logic the user read model, the tenant read model and the SQL
+  hydrate each carried), `payloadFieldsOf` (es_event_catalog.go; the payload
+  reflection walk the three event families repeated).
+- usermgmt/webauthn: `Provider.finishCeremony` (the registration and login
+  finish twins).
+- dashboardui: `auditJournal[T, C]` (handlers_audit.go; the command and query
+  audit pages and exports over one cursor-typed seam; a zero cursor addresses
+  the journal head by construction), `fateFromPayload[P]`
+  (core/command_fates.go; the five fate builders keep only their field maps),
+  `auditedDetail` (audit.templ; command and query detail pages).
+- adminui handlers: `parseUserTenantPath`, `matchesSearch`, `renderHTML`.
+- adminui templates: `compactTable`, `filterChipLink` (one chip type, the
+  users and audit pages; `auditChip` deleted), `sortLink`, `roleEditorCell`,
+  `mergeSurvivorFields` (three merge forms), `primaryLoadingSubmit`,
+  `auditChangeMark`, `auditEmailCell`, `auditWhenCell`.
+- authztest: `GrantSuite.arrange` (verify, grant, prove the grant; the
+  isolation and revocation proofs).
+- setup tests: `mustNewBundle` (one per test package; 40 sites, plus
+  `newBundleServer`, `newAuthSeamBundle`, `bundleForGateTest` now call it);
+  `newLivenessBundleServer` deleted (a byte-level twin of `newBundleServer`).
+
+## Accepted at `-t 2` (2026-12-19)
+
+- adminui and dashboardui page furniture: `@display.Table`, `@display.Card`,
+  `@empty(...)`, `@display.PageHeader`, `@forms.Input`, `@display.Button`,
+  `@htmx.CSRFToken`, the pager buttons (`adminui/components.templ`), stat
+  cards, sort-link and chip call rows, single `<td>` cells. The same library
+  component with per-page props; a wrapper would only move the props.
+- adminui list search bars (`members_directory.templ`, `tenants.templ`): the
+  route literals sit on `hx-get` attribute lines, where `check-adminui-surface`
+  validates them; a parameterized component would take them off the gate's
+  radar.
+- adminui empty-note-or-table cards (`users.templ`, 4 sites): the copy and the
+  padding differ per panel; three lines each.
+- dashboardui POST forms (`dlq.templ`, `snapshots.templ`): one library
+  component per form with a per-action label, confirm text and button kind.
+- dashboardui `commandsIndexHandler`/`queriesIndexHandler` skeletons and the
+  detail loaders: a generic handler needs about ten callbacks, more machinery
+  than the mirrored lines save (the `//nolint:dupl` directives stay).
+- Event-handler skeletons: `usermgmt/es_readmodel.go` and the tenant read
+  model (decode, find the aggregate, mutate, stamp `UpdatedAt`),
+  `sql_readmodel_extra.go` tombstone handlers (the shared part is already
+  `deleteViewOnTombstone`). The user read model's six sites are a named
+  follow-up in TODO_LIST.md: the stamp is a per-handler convention today.
+- Constructor and manifest idioms: `app.go`/`setup/setup.go` `MustNew`,
+  `setup/route_postures.go` (three declarative posture tables),
+  `setup/config_validate.go` (table loops that append),
+  `setup/run.go`/`run_appkit.go` (two server lifecycles over different
+  servers), `setup/setup.go` and `usermgmt/es_setup.go` default-store
+  fallbacks (cross-module), `usermgmt/es_setup.go` fail-fast cleanup chain.
+- Filter and walk idioms across modules: the `out := make; for; append` loop
+  (`adminui/audit_labels.go`, `handler_bulk.go`, `handler_tenants.go`,
+  `usermgmt/es_bot_readmodel.go`, `es_membership_readmodel.go`,
+  `es_tenant_decide.go`), the merge-chain walks (`service_merge.go`,
+  `service_tenant_merge.go`), `identity-model`/`legalparty-model` accessor
+  and ID idioms, `datastar`/`usermgmt/oauth2` option folds.
+- `identity-model/authz_roles.go` `RolesForActor`/`ImplicitRolesForActor`: a
+  helper would add more lines than the two statements it removes, and the
+  three actor-to-user functions return deliberately different verdicts
+  (nil, error, false).
+- `usermgmt/service_oauth2_extracted.go` begin login: two protocol paths
+  (nonce-capable and plain) that share only the error wrap.
+- `adminui/accent_color.go` and `dashboardui/accent_color.go`: the CSS color
+  literal validator is a byte-level twin in two modules. Accepted for this
+  wave only because a shared home is a cross-module (or upstream) decision;
+  it is the first TODO_LIST.md row below, since a bypass fixed in one copy
+  stays open in the other.
+- Test preamble: `t.Parallel()` plus a constructor call, create-fatal-defer
+  over different resources (`usermgmt/service_infrastructure_accessors_test.go`,
+  `sql_session_store_test.go`).
+
+## Verification 2026-12-19 (wave 2)
+
+- `art-dupl --sort total-tokens -t 2 --suggest-generics --type-aware`: shown
+  groups 154 before the wave, 130 after (wave 1 had taken 160 to 154).
+- `GOEXPERIMENT=jsonv2 go test ./... -count=1 -race` in root, usermgmt,
+  usermgmt/webauthn, dashboardui, adminui, setup and authztest: all `ok`.
+- golangci-lint 2.15.0 (the pinned devShell binary) in root, usermgmt,
+  dashboardui, adminui and setup: 0 issues.
+- Coverage thresholds: root 92.8 (90), usermgmt 83.2 (74), webauthn 91.7 (80),
+  adminui 68.7 (67), dashboardui 74.7 (60), dashboardui/core 89.7 (80),
+  setup 94.7 (80).
+- Template extractions were proven byte-for-byte: 76 adminui captures (every
+  GET surface as a page and as an HTMX fragment, in both panel modes, plus
+  the two duplicates pages rendered from constructed clusters) and 4
+  dashboardui audit pages, captured before and after and compared with ULIDs,
+  timestamps and random element ids normalized. Two differences were reviewed
+  and kept: a whitespace text node between two inline elements inside a flex
+  container disappeared on the audit chip row and on the tenant merge form,
+  which now match their sibling pages.

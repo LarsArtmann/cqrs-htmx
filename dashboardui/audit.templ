@@ -96,21 +96,26 @@ templ commandDetailPage(p pageData, cmd *command.PersistedCommand) {
 	@layout(p, commandDetailContent(p, cmd))
 }
 
-templ commandDetailContent(p pageData, cmd *command.PersistedCommand) {
+templ commandDetailContent(p pageData, cmd *command.PersistedCommand) {@auditedDetail(string(cmd.Type()), cmd.ID().String(), cmd.Payload(), commandMetaItems(cmd, p.Nonce), p.Nonce)}
+
+// auditedDetail is the shared shape of a command and a query detail page: the
+// type as the title, the ID with its copy button, the metadata list and the
+// raw payload.
+templ auditedDetail(typ, auditedID string, payload []byte, meta []display.DefinitionItem, nonce string) {
 	<div class="page-header">
-		<h2><code>{ string(cmd.Type()) }</code></h2>
-		<div class="page-subtitle mono">{ cmd.ID().String() } @copyButton(cmd.ID().String(), "", p.Nonce)
+		<h2><code>{ typ }</code></h2>
+		<div class="page-subtitle mono">{ auditedID } @copyButton(auditedID, "", nonce)
 </div>
 	</div>
 	<div class="two-col-grid">
 		<div>
 			<h3>Metadata</h3>
-			@definitionList(commandMetaItems(cmd, p.Nonce))
+			@definitionList(meta)
 		</div>
 		<div>
 			<h3>Payload</h3>
-			if len(cmd.Payload()) > 0 {
-				<pre class="code-block"><code>{ prettyJSON(cmd.Payload()) }</code></pre>
+			if len(payload) > 0 {
+				<pre class="code-block"><code>{ prettyJSON(payload) }</code></pre>
 			} else {
 				<p class="muted">No payload</p>
 			}
@@ -123,24 +128,4 @@ templ queryDetailPage(p pageData, q *query.PersistedQuery) {
 	@layout(p, queryDetailContent(p, q))
 }
 
-templ queryDetailContent(p pageData, q *query.PersistedQuery) {
-	<div class="page-header">
-		<h2><code>{ string(q.Type()) }</code></h2>
-		<div class="page-subtitle mono">{ q.ID().String() } @copyButton(q.ID().String(), "", p.Nonce)
-</div>
-	</div>
-	<div class="two-col-grid">
-		<div>
-			<h3>Metadata</h3>
-			@definitionList(queryMetaItems(q, p.Nonce))
-		</div>
-		<div>
-			<h3>Payload</h3>
-			if len(q.Payload()) > 0 {
-				<pre class="code-block"><code>{ prettyJSON(q.Payload()) }</code></pre>
-			} else {
-				<p class="muted">No payload</p>
-			}
-		</div>
-	</div>
-}
+templ queryDetailContent(p pageData, q *query.PersistedQuery) {@auditedDetail(string(q.Type()), q.ID().String(), q.Payload(), queryMetaItems(q, p.Nonce), p.Nonce)}

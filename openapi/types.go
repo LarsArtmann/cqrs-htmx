@@ -1,5 +1,7 @@
 package openapi
 
+import "slices"
+
 // omitBool is a bool that serializes to `null` when false, so that `omitempty`
 // (which omits null in encoding/json/v2) drops it entirely. OpenAPI consumers
 // treat absent booleans as false, so this produces clean specs without leaking
@@ -123,7 +125,7 @@ type Operation struct {
 // cqrshtmx.App.OpenAPIRoutes) use this to keep their internal state isolated.
 func (o *Operation) Clone() Operation {
 	c := *o
-	c.Tags = cloneStrings(o.Tags)
+	c.Tags = slices.Clone(o.Tags)
 	c.Parameters = cloneParameters(o.Parameters)
 
 	if o.RequestBody != nil {
@@ -151,17 +153,6 @@ func (o *Operation) Clone() Operation {
 	return c
 }
 
-func cloneStrings(source []string) []string {
-	if source == nil {
-		return nil
-	}
-
-	out := make([]string, len(source))
-	copy(out, source)
-
-	return out
-}
-
 func cloneParameters(source []Parameter) []Parameter {
 	if source == nil {
 		return nil
@@ -170,10 +161,7 @@ func cloneParameters(source []Parameter) []Parameter {
 	out := make([]Parameter, len(source))
 	for i, p := range source {
 		paramCopy := p
-		if p.Schema != nil {
-			sc := p.Schema.Clone()
-			paramCopy.Schema = &sc
-		}
+		paramCopy.Schema = clonedSchema(p.Schema)
 
 		out[i] = paramCopy
 	}
@@ -181,54 +169,57 @@ func cloneParameters(source []Parameter) []Parameter {
 	return out
 }
 
-func cloneHeaders(source map[string]*Header) map[string]*Header {
+// cloneEntryMap deep-copies a map of entries through cloneOne. A nil map
+// stays nil and a nil entry stays a nil entry, so a clone keeps the shape of
+// its source.
+func cloneEntryMap[V comparable](source map[string]V, cloneOne func(V) V) map[string]V {
 	if source == nil {
 		return nil
 	}
 
-	out := make(map[string]*Header, len(source))
-	for name, header := range source {
-		if header == nil {
-			out[name] = nil
+	out := make(map[string]V, len(source))
+	for name, entry := range source {
+		var zero V
+		if entry == zero {
+			out[name] = entry
 
 			continue
 		}
 
-		headerCopy := *header
-		if header.Schema != nil {
-			sc := header.Schema.Clone()
-			headerCopy.Schema = &sc
-		}
-
-		out[name] = &headerCopy
+		out[name] = cloneOne(entry)
 	}
 
 	return out
 }
 
+func cloneHeaders(source map[string]*Header) map[string]*Header {
+	return cloneEntryMap(source, cloneHeader)
+}
+
 func cloneContent(source map[string]*MediaType) map[string]*MediaType {
+	return cloneEntryMap(source, cloneMediaType)
+}
+
+func cloneHeader(source *Header) *Header {
 	if source == nil {
 		return nil
 	}
 
-	out := make(map[string]*MediaType, len(source))
-	for contentType, mediaType := range source {
-		if mediaType == nil {
-			out[contentType] = nil
+	headerCopy := *source
+	headerCopy.Schema = clonedSchema(source.Schema)
 
-			continue
-		}
+	return &headerCopy
+}
 
-		mediaCopy := *mediaType
-		if mediaType.Schema != nil {
-			sc := mediaType.Schema.Clone()
-			mediaCopy.Schema = &sc
-		}
-
-		out[contentType] = &mediaCopy
+func cloneMediaType(source *MediaType) *MediaType {
+	if source == nil {
+		return nil
 	}
 
-	return out
+	mediaCopy := *source
+	mediaCopy.Schema = clonedSchema(source.Schema)
+
+	return &mediaCopy
 }
 
 // Parameter is a path, query, header, or cookie parameter.

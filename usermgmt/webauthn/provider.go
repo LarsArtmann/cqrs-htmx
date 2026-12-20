@@ -199,39 +199,6 @@ func (p *Provider) BeginRegistration(_ context.Context, userJSON []byte) (option
 	return marshalCeremonyResponse(creation, session)
 }
 
-// FinishRegistration completes the credential registration ceremony.
-// body is the raw attestation response from the authenticator.
-// sessionData is the opaque session returned by BeginRegistration.
-// Returns the new credential data as JSON.
-func (p *Provider) FinishRegistration(ctx context.Context, userJSON, body, sessionData []byte) ([]byte, error) {
-	user, err := parseUser(userJSON)
-	if err != nil {
-		return nil, err
-	}
-
-	session, err := parseSession(sessionData)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "/", bytes.NewReader(body))
-	if err != nil {
-		return nil, errorfamily.WrapInfrastructure(err, "webauthn.create_request", "create request")
-	}
-
-	credential, err := p.wa.FinishRegistration(&webauthnUser{data: user}, session, req)
-	if err != nil {
-		return nil, errorfamily.WrapRejection(err, "webauthn.finish_registration", "finish registration")
-	}
-
-	credJSON, err := json.Marshal(fromWebAuthnCredential(credential))
-	if err != nil {
-		return nil, errorfamily.WrapInfrastructure(err, "webauthn.marshal_credential", "marshal credential")
-	}
-
-	return credJSON, nil
-}
-
 // BeginLogin starts the authentication ceremony.
 // userJSON contains serialized user data (id, email, display_name, credentials).
 // Returns the CredentialAssertion options (as JSON) and opaque session data.
@@ -249,6 +216,17 @@ func (p *Provider) BeginLogin(_ context.Context, userJSON []byte) (options, sess
 	return marshalCeremonyResponse(assertion, session)
 }
 
+// FinishRegistration completes the credential registration ceremony.
+// body is the raw attestation response from the authenticator.
+// sessionData is the opaque session returned by BeginRegistration.
+// Returns the new credential data as JSON.
+func (p *Provider) FinishRegistration(ctx context.Context, userJSON, body, sessionData []byte) ([]byte, error) {
+	return p.finishCeremony(
+		ctx, userJSON, body, sessionData, p.wa.FinishRegistration,
+		"webauthn.finish_registration", "finish registration",
+	)
+}
+
 // FinishLogin completes the authentication ceremony and returns the credential
 // state the assertion produced (signature counter + flags) as JSON.
 // body is the raw assertion response from the authenticator.
@@ -260,6 +238,19 @@ func (p *Provider) BeginLogin(_ context.Context, userJSON []byte) (options, sess
 // leaves every assertion compared against the registration-time counter, so
 // clone detection never fires.
 func (p *Provider) FinishLogin(ctx context.Context, userJSON, body, sessionData []byte) ([]byte, error) {
+	return p.finishCeremony(ctx, userJSON, body, sessionData, p.wa.FinishLogin, "webauthn.finish_login", "finish login")
+}
+
+// finishCeremony runs the second half: it parses the stored user and the
+// ceremony session, wraps the authenticator's raw response body in the request
+// go-webauthn reads, lets finish verify it, and answers the credential as
+// JSON. A failed finish is the client's rejection; code and message name it.
+func (p *Provider) finishCeremony(
+	ctx context.Context,
+	userJSON, body, sessionData []byte,
+	finish func(webauthn.User, webauthn.SessionData, *http.Request) (*webauthn.Credential, error),
+	code, message string,
+) ([]byte, error) {
 	user, err := parseUser(userJSON)
 	if err != nil {
 		return nil, err
@@ -275,14 +266,14 @@ func (p *Provider) FinishLogin(ctx context.Context, userJSON, body, sessionData 
 		return nil, errorfamily.WrapInfrastructure(err, "webauthn.create_request", "create request")
 	}
 
-	credential, err := p.wa.FinishLogin(&webauthnUser{data: user}, session, req)
+	credential, err := finish(&webauthnUser{data: user}, session, req)
 	if err != nil {
-		return nil, errorfamily.WrapRejection(err, "webauthn.finish_login", "finish login")
+		return nil, errorfamily.WrapRejection(err, code, message)
 	}
 
 	credJSON, err := json.Marshal(fromWebAuthnCredential(credential))
 	if err != nil {
-		return nil, errorfamily.WrapInfrastructure(err, "webauthn.marshal_credential", "marshal logged-in credential")
+		return nil, errorfamily.WrapInfrastructure(err, "webauthn.marshal_credential", "marshal credential")
 	}
 
 	return credJSON, nil

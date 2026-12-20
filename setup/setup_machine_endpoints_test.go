@@ -35,11 +35,7 @@ func stubDocsHandler(body string) http.Handler {
 func newBundleServer(t *testing.T, cfg setup.Config) *httptest.Server {
 	t.Helper()
 
-	bundle, err := setup.New(cfg)
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	t.Cleanup(func() { _ = bundle.Close() })
+	bundle := mustNewBundle(t, cfg)
 
 	mux := http.NewServeMux()
 	bundle.Mount(mux)

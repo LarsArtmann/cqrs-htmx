@@ -182,7 +182,7 @@ type userIndex struct {
 	users            map[id.StreamID]*User
 	emails           map[string]id.StreamID
 	externalAccounts map[externalAccountKey]id.StreamID
-	mergedInto       map[id.StreamID]id.StreamID
+	mergedInto       mergePointers
 	// live holds the live rows in row order; the claimant searches walk it.
 	live   []liveUserRow
 	merges []mergeRecord
@@ -207,7 +207,7 @@ func newUserIndex(size int) *userIndex {
 		users:            make(map[id.StreamID]*User, size),
 		emails:           make(map[string]id.StreamID, size),
 		externalAccounts: make(map[externalAccountKey]id.StreamID),
-		mergedInto:       make(map[id.StreamID]id.StreamID),
+		mergedInto:       make(mergePointers),
 		live:             make([]liveUserRow, 0, size),
 		merges:           make([]mergeRecord, 0),
 	}
@@ -434,7 +434,7 @@ func (m *SQLTenantReadModel) Hydrate(ctx context.Context) error {
 	}
 
 	tenants := make(map[id.StreamID]*Tenant, len(views))
-	mergedInto := make(map[id.StreamID]id.StreamID)
+	mergedInto := make(mergePointers)
 
 	for _, view := range views {
 		tenant, err := unmarshalViewJSON[Tenant](

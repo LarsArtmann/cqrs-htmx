@@ -195,27 +195,19 @@ func parseAuditActorChip(raw string) string {
 	return ""
 }
 
-// auditChip is one rendered filter chip on the audit page (the users index
-// chip shape).
-type auditChip struct {
-	Label  string
-	Href   string
-	Active bool
-}
-
 // auditActorChipList renders the actor-kind chip list: All + one chip per
 // kind. The active chip toggles OFF (keeping q and the date range), the
 // others toggle their own kind ON.
-func auditActorChipList(d auditView) []auditChip {
+func auditActorChipList(d auditView) []filterChip {
 	kinds := auditActorKinds()
-	chips := make([]auditChip, 0, len(kinds)+1)
-	chips = append(chips, auditChip{
+	chips := make([]filterChip, 0, len(kinds)+1)
+	chips = append(chips, filterChip{
 		Label:  "All actors",
 		Href:   auditFilterURL(d.BasePath+"/audit", d.Search, d.From, d.To, ""),
 		Active: d.Actor == "",
 	})
 	for _, kind := range auditActorKinds() {
-		chips = append(chips, auditChip{
+		chips = append(chips, filterChip{
 			Label:  auditActorChipLabel(kind),
 			Href:   auditFilterURL(d.BasePath+"/audit", d.Search, d.From, d.To, kind),
 			Active: d.Actor == kind,

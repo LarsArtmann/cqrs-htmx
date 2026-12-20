@@ -66,13 +66,7 @@ func parseDirectorySort(raw string) string {
 // matchesDirectorySearch reports whether q occurs in the member's email or
 // display name (case-insensitive). An empty q matches every row.
 func matchesDirectorySearch(row membersDirectoryRow, q string) bool {
-	if q == "" {
-		return true
-	}
-	needle := strings.ToLower(q)
-
-	return strings.Contains(strings.ToLower(row.Email), needle) ||
-		strings.Contains(strings.ToLower(row.Name), needle)
+	return matchesSearch(q, row.Email, row.Name)
 }
 
 // parseDirectoryRoleFilter normalizes the role chip: only an assignable role

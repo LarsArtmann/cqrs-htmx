@@ -38,7 +38,7 @@ type TenantReadModel struct {
 	// growth is bounded by tenant-merge operations (an admin action, at most
 	// one per tenant stream).
 	//cqrs-lint:ignore(P011) bounded by tenant-merge count; eviction would lose a retired stream's merge trace
-	mergedInto map[id.StreamID]id.StreamID
+	mergedInto mergePointers
 }
 
 // NewTenantReadModel creates an empty TenantReadModel.
@@ -55,7 +55,7 @@ func NewTenantReadModel() *TenantReadModel {
 			eventTenantMergedInto:  (*TenantReadModel).handleTenantMergedInto,
 		},
 		tenants:    make(map[id.StreamID]*Tenant),
-		mergedInto: make(map[id.StreamID]id.StreamID),
+		mergedInto: make(mergePointers),
 	}
 }
 
@@ -213,8 +213,7 @@ func (m *TenantReadModel) All() []*Tenant {
 func (m *TenantReadModel) Retired(aggID id.StreamID) bool {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	_, retired := m.mergedInto[aggID]
-	return retired
+	return m.mergedInto.isRetired(aggID)
 }
 
 // MergeTarget names the survivor a merged-away tenant stream points at,
@@ -228,23 +227,10 @@ func (m *TenantReadModel) MergeTarget(aggID id.StreamID) (id.StreamID, bool) {
 	return survivor, merged
 }
 
-// tenantMergeChainLimit bounds the pointer walk like the user model's: a
-// walk longer than the pointer map found a cycle, and no tenant is live.
-func (m *TenantReadModel) tenantMergeChainLimit() int {
-	return len(m.mergedInto) + 1
-}
-
-// resolve follows the merge chain from a stream to the live survivor at its
-// end. Callers hold at least a read lock.
+// resolve follows the merge chain to the live survivor, or to the zero ID on
+// a cycle, where no tenant is live. Callers hold at least a read lock.
 func (m *TenantReadModel) resolve(aggID id.StreamID) id.StreamID {
-	for range m.tenantMergeChainLimit() {
-		survivor, merged := m.mergedInto[aggID]
-		if !merged {
-			return aggID
-		}
-		aggID = survivor
-	}
-	return id.StreamID{}
+	return m.mergedInto.resolve(aggID)
 }
 
 // live returns the stored tenant row on aggID. Callers hold at least a read
@@ -260,8 +246,7 @@ func (m *TenantReadModel) live(aggID id.StreamID) (*Tenant, bool) {
 func (m *TenantReadModel) tenantRow(aggID id.StreamID) (*Tenant, bool) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	t, ok := m.tenants[aggID]
-	return t, ok
+	return m.live(aggID)
 }
 
 var _ projection.Projection = (*TenantReadModel)(nil)

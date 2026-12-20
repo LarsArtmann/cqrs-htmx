@@ -53,16 +53,11 @@ func dashboardAuditStatus(t *testing.T, bundle *setup.Bundle, user, path string)
 func TestNew_AuditStores_MountTheDashboardAuditPanels(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:        "Audit Panels",
 		CommandStore: memorystorage.NewMemoryCommandStore(),
 		QueryStore:   memorystorage.NewMemoryQueryStore(),
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-
-	defer func() { _ = bundle.Close() }()
 
 	for path, user := range map[string]string{
 		"/commands": "auditcommands",
@@ -77,12 +72,7 @@ func TestNew_AuditStores_MountTheDashboardAuditPanels(t *testing.T) {
 func TestNew_WithoutAuditStores_MountsNoAuditPanel(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{Title: "No Audit Panels"})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-
-	defer func() { _ = bundle.Close() }()
+	bundle := mustNewBundle(t, setup.Config{Title: "No Audit Panels"})
 
 	for path, user := range map[string]string{
 		"/commands": "noauditcommands",

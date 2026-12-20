@@ -576,10 +576,7 @@ func logOptionalFailures(r *http.Request, report LoadReport) {
 func (a *App) QuerySet[T any](set QuerySet[T], opts ...HandlerOption) http.HandlerFunc {
 	set.validate()
 
-	config := buildHandlerConfig(opts)
-	if config.maxBodySize == 0 {
-		config.maxBodySize = a.maxBodySize
-	}
+	config := a.resolveHandlerConfig(opts)
 
 	a.collectOpenAPI("query", config)
 

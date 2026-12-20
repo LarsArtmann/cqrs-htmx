@@ -23,11 +23,7 @@ import (
 func TestDatastarDisabledByDefault(t *testing.T) {
 	t.Parallel()
 
-	b, err := setup.New(setup.Config{Title: "Default", DisableLogin: true})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = b.Close() }()
+	b := mustNewBundle(t, setup.Config{Title: "Default", DisableLogin: true})
 
 	if b.DataStarBroadcaster != nil {
 		t.Error("DataStarBroadcaster must be nil when DataStarPath is not set")
@@ -50,11 +46,7 @@ func TestDatastarDisabledByDefault(t *testing.T) {
 func TestDatastarScript_ServesETagAnd304(t *testing.T) {
 	t.Parallel()
 
-	b, err := setup.New(setup.Config{Title: "ETag", DataStarPath: "/ds/events"})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = b.Close() }()
+	b := mustNewBundle(t, setup.Config{Title: "ETag", DataStarPath: "/ds/events"})
 
 	mux := http.NewServeMux()
 	b.Mount(mux)
@@ -91,16 +83,12 @@ func TestDatastarScriptPath_OptOut(t *testing.T) {
 
 	// Login disabled so the "/" catch-all cannot mask route absence: the
 	// assertions below need 404 to mean "pattern not registered".
-	b, err := setup.New(setup.Config{
+	b := mustNewBundle(t, setup.Config{
 		Title:              "OptOut",
 		DataStarPath:       "/ds/events",
 		DataStarScriptPath: "-",
 		DisableLogin:       true,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = b.Close() }()
 
 	mux := http.NewServeMux()
 	b.Mount(mux)
@@ -123,11 +111,7 @@ func TestDatastarScriptPath_OptOut(t *testing.T) {
 func TestDatastarFeed_SessionGated(t *testing.T) {
 	t.Parallel()
 
-	b, err := setup.New(setup.Config{Title: "Gate", DataStarPath: "/ds/events"})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = b.Close() }()
+	b := mustNewBundle(t, setup.Config{Title: "Gate", DataStarPath: "/ds/events"})
 
 	mux := http.NewServeMux()
 	b.Mount(mux)
@@ -150,11 +134,7 @@ func TestDatastarFeed_SessionGated(t *testing.T) {
 func TestDatastarFeed_SharedHubBroadcast(t *testing.T) {
 	t.Parallel()
 
-	b, err := setup.New(setup.Config{Title: "SharedHub", DataStarPath: "/ds/events"})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = b.Close() }()
+	b := mustNewBundle(t, setup.Config{Title: "SharedHub", DataStarPath: "/ds/events"})
 
 	if b.Broadcaster == nil {
 		t.Fatal("Broadcaster must exist when only DataStarPath is set (hub backs the feed)")
@@ -184,11 +164,7 @@ func TestDatastarFeed_SharedHubBroadcast(t *testing.T) {
 func TestDatastarOnly_NoSSERoute(t *testing.T) {
 	t.Parallel()
 
-	b, err := setup.New(setup.Config{Title: "DsOnly", DataStarPath: "/ds/events", DisableLogin: true})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = b.Close() }()
+	b := mustNewBundle(t, setup.Config{Title: "DsOnly", DataStarPath: "/ds/events", DisableLogin: true})
 
 	if b.Broadcaster == nil {
 		t.Fatal("Broadcaster must exist when DataStarPath is set")
@@ -212,16 +188,12 @@ func TestDatastarEventsFromBus(t *testing.T) {
 	store := memorystorage.NewMemoryStore()
 	bus := eventtest.NewFakeBus()
 
-	b, err := setup.New(setup.Config{
+	b := mustNewBundle(t, setup.Config{
 		Title:        "BusBridge",
 		DataStarPath: "/ds/events",
 		EventStore:   store,
 		EventBus:     bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = b.Close() }()
 
 	aggID := id.NewStreamID()
 	ref := id.NewStreamRef("User", aggID)

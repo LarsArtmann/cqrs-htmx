@@ -560,14 +560,8 @@ func (h *Handler) userGrantTenantAccess(w http.ResponseWriter, r *http.Request, 
 // counterpart of the grant: a membership is ADDED once (the decider refuses a
 // duplicate), so changing an existing membership is its own command.
 func (h *Handler) userUpdateTenantRole(w http.ResponseWriter, r *http.Request, _ *identitymodel.User) {
-	target, back, ok := h.parseTargetUser(w, r)
+	target, back, tenantRaw, ok := h.parseUserTenantPath(w, r)
 	if !ok {
-		return
-	}
-	tenantRaw := strings.TrimSpace(r.PathValue("tenant"))
-	if tenantRaw == "" {
-		triggerToast(w, "err", "Missing tenant")
-		redirect(w, r, back)
 		return
 	}
 	if err := r.ParseForm(); err != nil {
@@ -605,14 +599,8 @@ func (h *Handler) userUpdateTenantRole(w http.ResponseWriter, r *http.Request, _
 // userRevokeTenantAccess removes one membership from the user page, dispatching
 // the same durable RemoveMember command the tenant roster uses.
 func (h *Handler) userRevokeTenantAccess(w http.ResponseWriter, r *http.Request, _ *identitymodel.User) {
-	target, back, ok := h.parseTargetUser(w, r)
+	target, back, tenantRaw, ok := h.parseUserTenantPath(w, r)
 	if !ok {
-		return
-	}
-	tenantRaw := strings.TrimSpace(r.PathValue("tenant"))
-	if tenantRaw == "" {
-		triggerToast(w, "err", "Missing tenant")
-		redirect(w, r, back)
 		return
 	}
 	tenantID := identitymodel.NewTenantID(tenantRaw)
@@ -641,6 +629,26 @@ func (h *Handler) parseTargetUser(w http.ResponseWriter, r *http.Request) (ident
 		return identitymodel.UserID{}, "", false
 	}
 	return target, h.config.BasePath + "/users/" + target.Get().String(), true
+}
+
+// parseUserTenantPath parses the {id} and {tenant} path values of a user
+// page's per-tenant action: the user, the user's detail URL as the safe
+// return path, and the raw tenant segment. A malformed id answers 400; a
+// blank tenant answers the "Missing tenant" toast and redirects back.
+func (h *Handler) parseUserTenantPath(
+	w http.ResponseWriter, r *http.Request,
+) (target identitymodel.UserID, back, tenantRaw string, ok bool) {
+	target, back, ok = h.parseTargetUser(w, r)
+	if !ok {
+		return identitymodel.UserID{}, "", "", false
+	}
+	tenantRaw = strings.TrimSpace(r.PathValue("tenant"))
+	if tenantRaw == "" {
+		triggerToast(w, "err", "Missing tenant")
+		redirect(w, r, back)
+		return identitymodel.UserID{}, "", "", false
+	}
+	return target, back, tenantRaw, true
 }
 
 func (h *Handler) userDelete(w http.ResponseWriter, r *http.Request, _ *identitymodel.User) {

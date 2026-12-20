@@ -183,3 +183,58 @@
 | `validateValue[T]` | 2 wrappers delegate | huma/options.go:187 | wrappers keep their pipeline-contract doc comments |
 
 **Numbers:** shown groups 160 → 154 · total clones 402 → 371 · duplicated tokens 1086 → 932 · test clones 54 → 27 · production clones 348 → 344 · new groups introduced: **0**.
+
+## Wave 2 (same day, 17:00 to 19:30): production twins
+
+Second pass over the same report, same command, after the user repeated
+"deduplicate it!". Worked in a private worktree (`~/.cache/dedup-wave2/wt`,
+landed as one patch) so the daemon never saw a half-edited tree. HEAD at wave
+start: `87fd950e`.
+
+**What changed** (the durable list is `docs/analysis/dedup-acceptance.md`,
+"Refactors applied 2026-12-19"):
+
+- Production extractions in root (handler options, partial writer, the openapi
+  clone family, `LoadScope` derived from `htmx.LoadScope`), usermgmt
+  (`mergePointers`, `payloadFieldsOf`, webauthn `finishCeremony`), dashboardui
+  (one cursor-typed audit journal seam, a generic fate builder, one shared
+  detail template), adminui (three handler helpers, nine template components,
+  one chip type where two identical types and renderers stood), authztest
+  (`GrantSuite.arrange`).
+- Setup tests: `mustNewBundle` replaced the 40 exact "New, fatal, defer Close"
+  scaffolds; four older helpers now call it; one byte-level twin helper was
+  deleted.
+- Two preview-only verdicts of wave 1 (d-7) were re-read in full: the webauthn
+  finish twins were extracted (the preview verdict was wrong), the SQL
+  tombstone handlers stand (the shared part was already a helper).
+
+**Verified in wave 2** (closes c-1, c-2, d-3 and d-7 of wave 1):
+
+- `-race` on root, usermgmt, webauthn, dashboardui, adminui, setup, authztest:
+  all `ok`.
+- golangci-lint 2.15.0 (pinned) on the five touched modules: 0 issues.
+- Coverage thresholds all pass: root 92.8, usermgmt 83.2, webauthn 91.7,
+  adminui 68.7 (floor 67), dashboardui 74.7, dashboardui/core 89.7, setup 94.7.
+- Template extractions proven byte-for-byte with a before/after capture harness
+  (76 adminui pages, 4 dashboardui pages); the harness was removed before
+  landing (copies under `~/.cache/dedup-wave2/harness/`).
+- art-dupl: shown groups 154 before, 130 after.
+
+**Still open after wave 2:**
+
+- e2e battery (`nix run .#e2e-firefox`) and the `check-modules` composite were
+  not run on the shared tree after landing (the composite cannot see a
+  worktree's untracked files); both are the first thing the next session
+  should run.
+- Two follow-ups are TODO_LIST.md rows: one accent-color validator instead of
+  two byte-level twins (a CSS injection guard that can drift), and the user
+  read model's event-handler skeleton (the `UpdatedAt` stamp is a per-handler
+  convention).
+- Wave 1's open items c-5 to c-9 (harvest, acceptance baseline gate, recurring
+  audit) are unchanged.
+
+**Lesson:** the Z.ai subagent limit ran out mid-wave (resets 22:58); two
+agents died before editing, which cost nothing, and the remaining steps were
+done in-session. A byte-capture harness built before the first template edit
+turned "should be identical" into a diff of 80 files: cheap, and it found the
+two whitespace-only differences a test suite would never show.

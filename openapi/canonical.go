@@ -18,6 +18,13 @@ import (
 // public types themselves, so recursion needs no shadow copies and the wire
 // shape stays defined by the public structs' tags.
 
+// canonEntry is what the canonical object writer needs from one entry: the
+// key in the JSON string form it is written as, and the value.
+type canonEntry[V any] interface {
+	jsonKey() string
+	jsonValue() V
+}
+
 // canonPair is one sorted-key entry of a canonical object.
 type canonPair[V any] struct {
 	key string
@@ -27,22 +34,11 @@ type canonPair[V any] struct {
 // canonMap is a string-keyed map serialized in sorted key order.
 type canonMap[V any] []canonPair[V]
 
+func (p canonPair[V]) jsonKey() string { return p.key }
+func (p canonPair[V]) jsonValue() V    { return p.val }
+
 func (m canonMap[V]) MarshalJSONTo(enc *jsontext.Encoder) error {
-	if err := enc.WriteToken(jsontext.BeginObject); err != nil {
-		return err //nolint:wrapcheck // passthrough encoder error; openapi is dependency-free
-	}
-
-	for _, p := range m {
-		if err := enc.WriteToken(jsontext.String(p.key)); err != nil {
-			return err //nolint:wrapcheck
-		}
-
-		if err := json.MarshalEncode(enc, p.val); err != nil {
-			return err //nolint:wrapcheck
-		}
-	}
-
-	return enc.WriteToken(jsontext.EndObject) //nolint:wrapcheck
+	return marshalCanonObject(enc, m)
 }
 
 // canonIntPair is one sorted entry of a canonical int-keyed object.
@@ -55,17 +51,26 @@ type canonIntPair[V any] struct {
 // in ascending numeric key order, keys rendered as JSON strings ("200").
 type canonIntMap[V any] []canonIntPair[V]
 
+func (p canonIntPair[V]) jsonKey() string { return strconv.Itoa(p.key) }
+func (p canonIntPair[V]) jsonValue() V    { return p.val }
+
 func (m canonIntMap[V]) MarshalJSONTo(enc *jsontext.Encoder) error {
+	return marshalCanonObject(enc, m)
+}
+
+// marshalCanonObject writes the entries as one JSON object in slice order,
+// which the constructors have already sorted, each value encoded recursively.
+func marshalCanonObject[V any, E canonEntry[V]](enc *jsontext.Encoder, entries []E) error {
 	if err := enc.WriteToken(jsontext.BeginObject); err != nil {
-		return err //nolint:wrapcheck
+		return err //nolint:wrapcheck // passthrough encoder error; openapi is dependency-free
 	}
 
-	for _, p := range m {
-		if err := enc.WriteToken(jsontext.String(strconv.Itoa(p.key))); err != nil {
+	for _, entry := range entries {
+		if err := enc.WriteToken(jsontext.String(entry.jsonKey())); err != nil {
 			return err //nolint:wrapcheck
 		}
 
-		if err := json.MarshalEncode(enc, p.val); err != nil {
+		if err := json.MarshalEncode(enc, entry.jsonValue()); err != nil {
 			return err //nolint:wrapcheck
 		}
 	}

@@ -3,7 +3,9 @@ package adminui
 import (
 	"strconv"
 	"strings"
+	"time"
 
+	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
 	"github.com/larsartmann/templ-components/display"
 	"github.com/larsartmann/templ-components/feedback"
 	"github.com/larsartmann/templ-components/forms"
@@ -109,18 +111,7 @@ templ auditFilterBar(p pageData, d auditView) {
 	// others toggle ON, both keeping q and the date range.
 	<div class="mb-4 flex flex-wrap items-center gap-1.5">
 		for _, chip := range auditActorChipList(d) {
-			if chip.Active {
-				<a
-					class="rounded-full bg-gray-900 px-2.5 py-1 text-xs font-medium text-white no-underline dark:bg-white dark:text-gray-900"
-					href={ chip.Href }
-					aria-current="true"
-				>{ chip.Label }</a>
-			} else {
-				<a
-					class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 no-underline hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-					href={ chip.Href }
-				>{ chip.Label }</a>
-			}
+			@filterChipLink(chip)
 		}
 		<span class="text-gray-300" aria-hidden="true">|</span>
 		// Window exports: the buttons carry the CURRENT filter set
@@ -197,30 +188,48 @@ templ auditRows(p pageData, d auditView) {
 				if e.Detail != "" {
 					<span class={ "ml-1 text-xs " + metadataTextXSClass }>{ e.Detail }</span>
 				}
-				{{ change, hasChange := auditChangeFor(e) }}
-				if hasChange {
-					<span class="ml-2">
-						@auditDiff(change)
-					</span>
-				} else if auditChangeApplies(e.Action) {
-					<span class="ml-2">
-						@auditChangeNote()
-					</span>
-				}
+				@auditChangeMark(e)
 			</td>
-			<td class="px-4 py-2">
-				if e.Email != "" {
-					<span class="font-medium">{ e.Email }</span>
-				} else {
-					<span class={ "text-gray-600 dark:text-gray-400" } aria-hidden="true">—</span>
-				}
-			</td>
+			@auditEmailCell(e.Email)
 			<td class="px-4 py-2 font-mono text-xs">{ e.AggregateID.Get() }</td>
-			<td class="px-4 py-2 text-gray-500" title={ p.dateTime(e.OccurredAt) }>
-				@display.RelativeTime(display.RelativeTimeProps{Time: e.OccurredAt})
-			</td>
+			@auditWhenCell(p, e.OccurredAt)
 		</tr>
 	}
+}
+
+// auditChangeMark renders the change an audit entry recorded: the diff when
+// the entry carries one, the honest note when its action could have one.
+templ auditChangeMark(e usermgmt.AuditEntry) {
+	{{ change, hasChange := auditChangeFor(e) }}
+	if hasChange {
+		<span class="ml-2">
+			@auditDiff(change)
+		</span>
+	} else if auditChangeApplies(e.Action) {
+		<span class="ml-2">
+			@auditChangeNote()
+		</span>
+	}
+}
+
+// auditEmailCell names the actor behind an audit entry. An entry without an
+// email (a bot or the system) renders a dash that screen readers skip.
+templ auditEmailCell(email string) {
+	<td class="px-4 py-2">
+		if email != "" {
+			<span class="font-medium">{ email }</span>
+		} else {
+			<span class={ "text-gray-600 dark:text-gray-400" } aria-hidden="true">—</span>
+		}
+	</td>
+}
+
+// auditWhenCell shows when an entry occurred: the relative time in the cell,
+// the exact timestamp on hover.
+templ auditWhenCell(p pageData, at time.Time) {
+	<td class="px-4 py-2 text-gray-500" title={ p.dateTime(at) }>
+		@display.RelativeTime(display.RelativeTimeProps{Time: at})
+	</td>
 }
 
 // auditDiff renders one before/after pair: the old value struck through, the
@@ -251,27 +260,10 @@ templ userActivityFragment(p pageData, d userActivityPage) {
 		<tr>
 			<td class="px-4 py-2">
 				@badge(auditLabel(e.Action), auditActionBadge(e.Action))
-				{{ change, hasChange := auditChangeFor(e) }}
-				if hasChange {
-					<span class="ml-2">
-						@auditDiff(change)
-					</span>
-				} else if auditChangeApplies(e.Action) {
-					<span class="ml-2">
-						@auditChangeNote()
-					</span>
-				}
+				@auditChangeMark(e)
 			</td>
-			<td class="px-4 py-2">
-				if e.Email != "" {
-					<span class="font-medium">{ e.Email }</span>
-				} else {
-					<span class={ "text-gray-600 dark:text-gray-400" } aria-hidden="true">—</span>
-				}
-			</td>
-			<td class="px-4 py-2 text-gray-500" title={ p.dateTime(e.OccurredAt) }>
-				@display.RelativeTime(display.RelativeTimeProps{Time: e.OccurredAt})
-			</td>
+			@auditEmailCell(e.Email)
+			@auditWhenCell(p, e.OccurredAt)
 		</tr>
 	}
 	if d.Done {

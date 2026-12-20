@@ -220,7 +220,7 @@ func TestPanel_UsersSortPartialRoundTrip(t *testing.T) {
 func TestUserChipWithSort(t *testing.T) {
 	t.Parallel()
 
-	base := userFilterChip{Label: "Verified", Href: "/admin/users?q=ada", Active: false}
+	base := filterChip{Label: "Verified", Href: "/admin/users?q=ada", Active: false}
 	if got := userChipWithSort(base, ""); got.Href != base.Href {
 		t.Errorf("empty sort must leave the href alone, got %q", got.Href)
 	}
@@ -228,7 +228,7 @@ func TestUserChipWithSort(t *testing.T) {
 	if withSort.Href != "/admin/users?q=ada&sort=created" {
 		t.Errorf("query-carrying href must append with &: got %q", withSort.Href)
 	}
-	bare := userFilterChip{Label: "Verified", Href: "/admin/users", Active: false}
+	bare := filterChip{Label: "Verified", Href: "/admin/users", Active: false}
 	if got := userChipWithSort(bare, "email"); got.Href != "/admin/users?sort=email" {
 		t.Errorf("bare href must append with ?: got %q", got.Href)
 	}

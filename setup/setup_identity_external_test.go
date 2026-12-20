@@ -41,15 +41,11 @@ func newShellConfig() setup.Config {
 func TestNew_DisableAuth_AuthNilServicePresent(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:        "Own Login",
 		DisableAuth:  true,
 		DisableLogin: true,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Auth != nil {
 		t.Error("DisableAuth must leave Bundle.Auth nil — Mount registers no /auth/* routes")
@@ -63,15 +59,11 @@ func TestNew_DisableAuth_AuthNilServicePresent(t *testing.T) {
 func TestMount_DisableAuth_AuthRoutes404HealthServed(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:        "Own Login",
 		DisableAuth:  true,
 		DisableLogin: true,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	mux := http.NewServeMux()
 	bundle.Mount(mux)

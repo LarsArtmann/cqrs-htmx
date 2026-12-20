@@ -143,14 +143,10 @@ func TestSyncPull_OffByDefault(t *testing.T) {
 func TestSyncClientScriptTag_FollowsTheConfiguredPath(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		SyncPullPath:   "/sync/pull",
 		SyncPullFilter: func(*http.Request, event.Event) bool { return false },
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	want := cqrshtmx.SyncClientScriptTag("/sync-client.js")
 	if got := bundle.SyncClientScriptTag(); got != want {
@@ -181,15 +177,11 @@ func TestSyncPull_Validation(t *testing.T) {
 func TestRoutePostures_SyncPullRows(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		SyncPullPath:   "/sync/pull",
 		SyncPullFilter: func(*http.Request, event.Event) bool { return false },
 		SyncWorkerPath: "-",
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	got := map[string]string{}
 	for _, row := range bundle.RoutePostures() {

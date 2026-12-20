@@ -365,5 +365,11 @@ var _ = Describe("Views", func() {
 			Expect(cqrshtmx.ScopeFragment.String()).To(Equal("fragment"))
 			Expect(cqrshtmx.LoadScopeFor(viewsRequest(nil)).String()).To(Equal("page"))
 		})
+
+		It("mirrors the htmx spelling of the scope", func() {
+			Expect(int(cqrshtmx.ScopePage)).To(Equal(int(htmx.ScopePage)))
+			Expect(int(cqrshtmx.ScopeFragment)).To(Equal(int(htmx.ScopeFragment)))
+			Expect(cqrshtmx.LoadScope(htmx.ScopeFragment).String()).To(Equal(htmx.ScopeFragment.String()))
+		})
 	})
 })

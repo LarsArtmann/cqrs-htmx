@@ -435,24 +435,25 @@ func selectorsMatch(selector, target string) bool {
 }
 
 // LoadScope tells a [QuerySet] which loaders a request actually needs.
+//
+// It is the QuerySet spelling of [htmx.LoadScope]: the same two values as a
+// distinct type, so a caller never converts between them inside this package.
+// The values and the String form derive from htmx, the owner of the decision,
+// which keeps the two spellings from drifting before v5 collapses them.
 type LoadScope int
 
 const (
 	// ScopePage is a full-page render: every loader runs, including the
 	// page-only ones.
-	ScopePage LoadScope = iota
+	ScopePage LoadScope = LoadScope(htmx.ScopePage)
 	// ScopeFragment is a region or out-of-band render: page-only loaders are
 	// skipped.
-	ScopeFragment
+	ScopeFragment LoadScope = LoadScope(htmx.ScopeFragment)
 )
 
 // String names the scope for logs and test failure messages.
 func (s LoadScope) String() string {
-	if s == ScopeFragment {
-		return "fragment"
-	}
-
-	return "page"
+	return htmx.LoadScope(s).String()
 }
 
 // LoadScopeFor derives the load scope from the request, using the same rules

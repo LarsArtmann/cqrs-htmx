@@ -35,14 +35,10 @@ func TestNew_AdoptedService(t *testing.T) {
 	}
 	defer func() { _ = svc.Close() }()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:   "Adopted",
 		Service: svc,
 	})
-	if err != nil {
-		t.Fatalf("setup.New with adopted service: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Service != svc {
 		t.Fatal("bundle.Service must be the adopted instance, not a new one")
@@ -166,16 +162,12 @@ func TestNew_AdoptedService_LoggerRejected(t *testing.T) {
 func TestNew_ServiceConfigEscapeHatch(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title: "Escape Hatch",
 		ServiceConfig: &usermgmt.ServiceConfig{
 			MaxUsers: 1,
 		},
 	})
-	if err != nil {
-		t.Fatalf("setup.New with ServiceConfig override: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Service == nil {
 		t.Fatal("bundle.Service must be set")
@@ -266,14 +258,10 @@ func TestNew_ServiceAndServiceConfig_MutuallyExclusive(t *testing.T) {
 func TestNew_SSEEndpoint(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:   "SSE",
 		SSEPath: "/sse",
 	})
-	if err != nil {
-		t.Fatalf("setup.New with SSEPath: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Broadcaster == nil {
 		t.Fatal("Broadcaster must be non-nil when SSEPath is set")
@@ -323,11 +311,7 @@ func TestNew_SSEEndpoint(t *testing.T) {
 func TestNew_SSEEndpoint_DisabledByDefault(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{})
-	if err != nil {
-		t.Fatalf("setup.New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
+	bundle := mustNewBundle(t, setup.Config{})
 
 	if bundle.Broadcaster != nil {
 		t.Error("Broadcaster must be nil when SSEPath is unset")

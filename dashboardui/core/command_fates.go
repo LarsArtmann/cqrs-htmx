@@ -226,86 +226,72 @@ func payloadCommandID(payloadID commandlifecycle.CommandKey, fallback string) st
 	return fallback
 }
 
-func failedFate(evt event.Event) CommandFate {
-	row := newCommandFateRow(evt, FateFailed)
+// fateFromPayload decodes the lifecycle payload of evt into P and lets fill
+// copy what the payload carries onto a row of the fate. A payload this build
+// cannot decode leaves the bare row, which still names the fate and the
+// command.
+func fateFromPayload[P any](
+	evt event.Event,
+	fate string,
+	fill func(row *CommandFate, payload P),
+) CommandFate {
+	row := newCommandFateRow(evt, fate)
 
-	var p commandlifecycle.FailedPayload
-	if decodeLifecyclePayload(evt.Payload(), evt.Encoding(), &p) != nil {
+	var payload P
+	if decodeLifecyclePayload(evt.Payload(), evt.Encoding(), &payload) != nil {
 		return row
 	}
 
-	row.CommandType = p.CommandType
-	row.Attempt = p.Attempt
-	row.Error = p.Error
-	row.Time = p.FailedAt
-	row.CommandID = payloadCommandID(p.CommandID, row.CommandID)
+	fill(&row, payload)
 
 	return row
+}
+
+func failedFate(evt event.Event) CommandFate {
+	return fateFromPayload(evt, FateFailed, func(row *CommandFate, p commandlifecycle.FailedPayload) {
+		row.CommandType = p.CommandType
+		row.Attempt = p.Attempt
+		row.Error = p.Error
+		row.Time = p.FailedAt
+		row.CommandID = payloadCommandID(p.CommandID, row.CommandID)
+	})
 }
 
 func rejectedFate(evt event.Event) CommandFate {
-	row := newCommandFateRow(evt, FateRejected)
-
-	var p commandlifecycle.RejectedPayload
-	if decodeLifecyclePayload(evt.Payload(), evt.Encoding(), &p) != nil {
-		return row
-	}
-
-	row.CommandType = p.CommandType
-	row.Attempt = p.Attempt
-	row.Error = p.Error
-	row.Family = p.Family
-	row.ErrorCode = p.ErrorCode
-	row.Time = p.RejectedAt
-	row.CommandID = payloadCommandID(p.CommandID, row.CommandID)
-
-	return row
+	return fateFromPayload(evt, FateRejected, func(row *CommandFate, p commandlifecycle.RejectedPayload) {
+		row.CommandType = p.CommandType
+		row.Attempt = p.Attempt
+		row.Error = p.Error
+		row.Family = p.Family
+		row.ErrorCode = p.ErrorCode
+		row.Time = p.RejectedAt
+		row.CommandID = payloadCommandID(p.CommandID, row.CommandID)
+	})
 }
 
 func retriedFate(evt event.Event) CommandFate {
-	row := newCommandFateRow(evt, FateRetried)
-
-	var p commandlifecycle.RetriedPayload
-	if decodeLifecyclePayload(evt.Payload(), evt.Encoding(), &p) != nil {
-		return row
-	}
-
-	row.CommandType = p.CommandType
-	row.Attempt = p.Attempt
-	row.Time = p.RetriedAt
-
-	return row
+	return fateFromPayload(evt, FateRetried, func(row *CommandFate, p commandlifecycle.RetriedPayload) {
+		row.CommandType = p.CommandType
+		row.Attempt = p.Attempt
+		row.Time = p.RetriedAt
+	})
 }
 
 func deadLetteredFate(evt event.Event) CommandFate {
-	row := newCommandFateRow(evt, FateDeadLettered)
-
-	var p commandlifecycle.DeadLetteredPayload
-	if decodeLifecyclePayload(evt.Payload(), evt.Encoding(), &p) != nil {
-		return row
-	}
-
-	row.CommandType = p.CommandType
-	row.Attempt = p.Attempts
-	row.Error = p.Error
-	row.Time = p.DeadLetteredAt
-
-	return row
+	return fateFromPayload(evt, FateDeadLettered, func(row *CommandFate, p commandlifecycle.DeadLetteredPayload) {
+		row.CommandType = p.CommandType
+		row.Attempt = p.Attempts
+		row.Error = p.Error
+		row.Time = p.DeadLetteredAt
+	})
 }
 
 func completedFate(evt event.Event) CommandFate {
-	row := newCommandFateRow(evt, FateCompleted)
-
-	var p commandlifecycle.CompletedPayload
-	if decodeLifecyclePayload(evt.Payload(), evt.Encoding(), &p) != nil {
-		return row
-	}
-
-	row.CommandType = p.CommandType
-	row.Time = p.CompletedAt
-	row.CommandID = payloadCommandID(p.CommandID, row.CommandID)
-
-	return row
+	return fateFromPayload(evt, FateCompleted, func(row *CommandFate, p commandlifecycle.CompletedPayload) {
+		row.CommandType = p.CommandType
+		row.Time = p.CompletedAt
+		row.CommandID = payloadCommandID(p.CommandID, row.CommandID)
+	})
 }
 
 // decodeLifecyclePayload decodes a lifecycle payload by the event's
