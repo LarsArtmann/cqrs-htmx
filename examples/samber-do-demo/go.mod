@@ -90,7 +90,7 @@ require (
 	github.com/larsartmann/go-output/daghtml v0.39.1 // indirect
 	github.com/larsartmann/go-output/delimited v0.39.1 // indirect
 	github.com/larsartmann/go-output/escape v0.39.1 // indirect
-	github.com/larsartmann/go-output/graph v0.38.7 // indirect
+	github.com/larsartmann/go-output/graph v0.39.1 // indirect
 	github.com/larsartmann/go-output/markdown v0.38.7 // indirect
 	github.com/larsartmann/go-output/markup v0.38.7 // indirect
 	github.com/larsartmann/go-output/plantuml v0.38.7 // indirect
