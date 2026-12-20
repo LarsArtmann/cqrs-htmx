@@ -57,7 +57,7 @@ func DecodeSearch(r *http.Request) (search.Request, error) {
 // The handler reads it back by type assertion:
 //
 //	req := qry.(cqrshtmx.SearchQuery).Request
-type SearchQuery struct {
+type SearchQuery struct { //cqrs-lint:ignore(E007) runtime envelope: consumers register handlers under q.Name on their own dispatcher, so the registration is invisible to a per-module walk while the envelope itself IS dispatched
 	search.Request
 
 	Name query.Type

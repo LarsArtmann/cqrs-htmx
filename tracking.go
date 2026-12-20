@@ -87,7 +87,7 @@ type TrackedEvent struct {
 	Name      string           `json:"name,omitempty"`
 	Target    string           `json:"target,omitempty"`
 	VisibleMS int64            `json:"visibleMs,omitzero"`
-	At        time.Time        `json:"at"`
+	At        time.Time        `json:"at"` //cqrs-lint:ignore(C013) analytics record, not a CQRS event payload: JSON on the wire, server-stamped receive time, never CBOR-encoded in this library; event.Instant stays the v5-class migration if a payload use appears
 	UserID    id.UserID        `json:"userId,omitzero"`
 	ActorID   id.ActorID       `json:"actorId,omitzero"`
 	ClientID  id.ClientID      `json:"clientId,omitzero"`
