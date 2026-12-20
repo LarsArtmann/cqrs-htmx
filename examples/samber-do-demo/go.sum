@@ -262,8 +262,8 @@ github.com/larsartmann/go-output/d2 v0.39.1 h1:m0Z9kxRhl7byrf+FhnXwKmBCHjbDQMUXS
 github.com/larsartmann/go-output/d2 v0.39.1/go.mod h1:3n0hZ3x/M3gpKJJWurznbFVidDLSlQQO5/bCV2/ZXtM=
 github.com/larsartmann/go-output/daghtml v0.39.1 h1:pwmHQpHhwHlU1krMeOmeeslqnikQhqifEQ9tthY4olE=
 github.com/larsartmann/go-output/daghtml v0.39.1/go.mod h1:ChzcZ9uK8ihxayAMRG0c+3OhhTfom5IrVxZWuwHUHxw=
-github.com/larsartmann/go-output/delimited v0.38.7 h1:SGi7W2FfS9tWDBTfrH2Ct2SjdfBeO4xDQLMwBJ/iHA4=
-github.com/larsartmann/go-output/delimited v0.38.7/go.mod h1:+x9e2XpduyXEgjjpUy3YSwtMFLo0dhsl6VUS5E32RzA=
+github.com/larsartmann/go-output/delimited v0.39.1 h1:JqzOysFqdS7YN788DHx3FIX0gSt29cmKrze93Aw8O8c=
+github.com/larsartmann/go-output/delimited v0.39.1/go.mod h1:veii2O2/zNfcxk6Lw3JTo6PzvhicMvR9PG9VxuY6G/Y=
 github.com/larsartmann/go-output/escape v0.39.1 h1:F9ktH8MU8XHeQj95FNuBM708PeakJqYWv/8CkoUdzk4=
 github.com/larsartmann/go-output/escape v0.39.1/go.mod h1:0iTFd6fhBaMPWf0vtY4fIqTC6K/zpkK8yvVA8gYDck0=
 github.com/larsartmann/go-output/graph v0.38.7 h1:04wN7bSic9zfEZQgAIeHOrMZi6kpHyMRQGkA0auRBi0=
