@@ -264,3 +264,11 @@ behavior-preserving (module suites green with `-race`, pinned lint at 0 issues).
   and kept: a whitespace text node between two inline elements inside a flex
   container disappeared on the audit chip row and on the tenant merge form,
   which now match their sibling pages.
+- After landing, `nix run .#check-modules` on the shared tree: 123 of 128 legs
+  pass; the CSS class leg passed on a re-run after `dashboardui/assets/dashboard-tw.css`
+  was rebuilt (it lacked one templ-components v1.30.0 class). The four red
+  legs predate the wave: the root dependency budget (22 of 19), four upstream
+  pins behind latest, and the agents-notes "uniform at v1.29.0" claim against
+  the partial v1.30.0 sweep.
+- The chromium battery on the landed tree
+  (`nix run .#e2e-firefox -- --project=chromium`): 156 passed.

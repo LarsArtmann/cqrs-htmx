@@ -222,10 +222,19 @@ start: `87fd950e`.
 
 **Still open after wave 2:**
 
-- e2e battery (`nix run .#e2e-firefox`) and the `check-modules` composite were
-  not run on the shared tree after landing (the composite cannot see a
-  worktree's untracked files); both are the first thing the next session
-  should run.
+- After landing, on the shared tree: the chromium battery
+  (`nix run .#e2e-firefox -- --project=chromium`) passed 156 of 156, and
+  `nix run .#check-modules` passed 123 of 128 legs. The CSS class leg passed on
+  a re-run after `dashboardui/assets/dashboard-tw.css` was rebuilt (it lacked
+  one templ-components v1.30.0 class). The four legs still red have three
+  causes, none from this wave: the root module's dependency budget (22 direct
+  requires against 19), four upstream pins behind their latest release, and
+  the agents-notes claim "uniform at v1.29.0" against the 2026-12-19 sweep
+  that moved four templ-components submodules to v1.30.0 and left the root
+  module at v1.29.0.
+- The daemon committed the 27 screenshots the battery re-captures (`3a9a8921`)
+  before a restore was possible: same render, data-only differences (one pair
+  inspected, three compared by pixel count).
 - Two follow-ups are TODO_LIST.md rows: one accent-color validator instead of
   two byte-level twins (a CSS injection guard that can drift), and the user
   read model's event-handler skeleton (the `UpdatedAt` stamp is a per-handler
