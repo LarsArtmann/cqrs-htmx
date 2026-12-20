@@ -497,9 +497,8 @@ func buildHandlerConfig(opts []HandlerOption) *handlerConfig {
 	return config
 }
 
-// resolveHandlerConfig builds the option set of one handler and applies the
-// App-level default where an option set none: a zero max body size means the
-// App's limit.
+// resolveHandlerConfig builds one handler's option set; a zero max body size
+// means the App's limit.
 func (a *App) resolveHandlerConfig(opts []HandlerOption) *handlerConfig {
 	config := buildHandlerConfig(opts)
 	if config.maxBodySize == 0 {

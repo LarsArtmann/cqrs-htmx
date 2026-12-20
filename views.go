@@ -434,12 +434,9 @@ func selectorsMatch(selector, target string) bool {
 	return strings.TrimPrefix(selector, "#") == strings.TrimPrefix(target, "#")
 }
 
-// LoadScope tells a [QuerySet] which loaders a request actually needs.
-//
-// It is the QuerySet spelling of [htmx.LoadScope]: the same two values as a
-// distinct type, so a caller never converts between them inside this package.
-// The values and the String form derive from htmx, the owner of the decision,
-// which keeps the two spellings from drifting before v5 collapses them.
+// LoadScope tells a [QuerySet] which loaders a request actually needs. It is
+// the QuerySet spelling of [htmx.LoadScope]: a distinct type over the same
+// values, derived from htmx so the two cannot drift before v5 merges them.
 type LoadScope int
 
 const (
