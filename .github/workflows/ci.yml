@@ -557,6 +557,10 @@ jobs:
         working-directory: e2e
         env:
           GOEXPERIMENT: jsonv2
+          # Loaded-runner boot catch-up (TODO row, CI triage 2026-12-09): the
+          # SharedWorker pull can race machine load; 30s burned the ceiling on
+          # sync.spec.ts while the retry landed in under a second.
+          E2E_CATCHUP_CEILING_MS: "60000"
           PLAYWRIGHT_JSON_OUTPUT_NAME: pw-chromium-report.json
 
       # The bug-#7 lesson as a gate: a battery that silently runs fewer tests
