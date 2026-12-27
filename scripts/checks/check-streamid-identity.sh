@@ -37,6 +37,7 @@ allowlist=(
   # slog display sites: deriver failure logs and the demo saga's derive log
   # carry the stream identity for human correlation only, never for lookup.
   "systemadapter/tenant_deletion_deriver.go:1"
+  "systemadapter/user_deletion_deriver.go:1"
   "examples/catalog-demo/ordersaga/ordersaga.go:1"
 )
 
