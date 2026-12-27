@@ -26,7 +26,7 @@ cd "$REPO_ROOT" || exit 1
 # Key = module directory, Value = max direct production deps (excluding test-only).
 # These are CURRENT counts + 20% headroom. Adjust when intentionally adding deps.
 declare -A DEP_BUDGET=(
-  ["."]=19                # Root: 17 current (casbin, form, nosurf, branded-id, cqrs-lite x6, httputil, ulid, ginkgo, gomega, x/time + go-codec [direct since the 2026-09-20 DecodePayload re-exports in payload.go])
+  ["."]=22                # Root: 17 current (casbin, form, nosurf, branded-id, cqrs-lite x6, httputil, ulid, ginkgo, gomega, x/time + go-codec [direct since the 2026-09-20 DecodePayload re-exports in payload.go]; budget 19 → 22 same-change 2026-12-27: the module gained go-cqrs-lite/search/v4 (search page wave 2026-12-06), go-etag/server, go-htmx, go-idempotency, httputil/server_timing and the test-only ginkgo/gomega pair since the 2026-11 budget comment])
   ["identity-model"]=10   # identity-model: 8 current (casbin, branded-id, cqrs-lite event/id/codec/metadata, ulid, rapid)
   ["usermgmt"]=32         # usermgmt: 29 current (cqrs-htmx + identity-model, cqrs-lite x17 [command, commandlifecycle, decider, dedup, event, id, kv, middleware, projectionhost, projection, query, scenario, snapshot, stack, storage, storage/memory, watermill], go-error-family, go-idempotency, httputil, go-codec, mysql driver + testcontainers-mysql, sqlite, rapid, watermill, maypok86/otter/v2 [R9 opt-in FindByID view cache, 2026-11-04]; bumped 28→32 same day — the R9 wave landed otter without the budget edit)
   ["usermgmt/totp"]=3     # totp: 1 current (pquerna/otp)
