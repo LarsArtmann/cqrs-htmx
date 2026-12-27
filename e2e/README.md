@@ -38,6 +38,8 @@ bun install   # or: pnpm install
 # Loaded machine or CI-like parallel run: raise the sync catch-up ceiling
 # (default 30000 ms) — the offline-sync waits race machine load
 E2E_CATCHUP_CEILING_MS=60000 ./node_modules/.bin/playwright test sync.spec.ts
+# CI pins this to 60000 at the e2e-job level, so all three browser lanes
+# (chromium, firefox, webkit) run with the raised ceiling there.
 
 # Both engines (chromium + firefox) — builds the nixpkgs lib forest the
 # prebuilt firefox needs on NixOS, locates the cached Playwright firefox

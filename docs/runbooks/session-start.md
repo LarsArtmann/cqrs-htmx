@@ -17,6 +17,12 @@ bash scripts/checks/check-docs-tail-budget.sh --ratchet && bash scripts/checks/c
 > `PREFLIGHT_EXPECTED_BRANCH=master bash scripts/tools/preflight-tree-check.sh` — it aborts
 > on a dirty tree / foreign in-flight commits and WARNS on a sibling's branch or a
 > dependency sweep in flight (round-45 M17).
+> **A push that hangs is a credential prompt, not a slow remote.** `origin` is SSH
+> (`git@github.com`), but a stray HTTPS remote or helper (the configured
+> `credential.helper` names libsecret; the `gh` helper is absent from PATH) can sit
+> on a hidden prompt for minutes. Fail it fast and read the real error:
+> `GIT_ASKPASS=/bin/false GIT_TERMINAL_PROMPT=0 git push ...` (observed 2026-12-27,
+> closeout of the morning report §f9).
 > Sibling-lane input check: a sibling session may have modified shared gate inputs —
 > `flake.lock`, gate baselines under `scripts/checks/*.baseline*` and `docs/analysis/`,
 > configs — before your run. `nix run` consumes the WORKING TREE's flake.lock, so a green
