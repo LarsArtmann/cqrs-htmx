@@ -78,8 +78,15 @@ func (b *Bundle) runWithAppkit(
 	// The bundle's whole handler (its own middleware included) mounts under
 	// appkit's catch-all: appkit's generic stack runs outside, the bundle's
 	// domain chain inside. Health endpoints stay appkit's own so the drain
-	// probe and ReadyCheck govern them.
-	svc.Mux.Handle("/", handler)
+	// probe and ReadyCheck govern them. Service.Handle records the row for
+	// the endpoint listing (Config.AppkitEndpoints); Mux.Handle would serve
+	// the same bytes but hide it from GET /endpoints.
+	if err := svc.Handle("/", handler, "cqrs-htmx bundle: login, admin, dashboard and custom routes"); err != nil {
+		//cqrs-lint:ignore(C023) error path: the route rejection is primary; Close is secondary
+		_ = b.Close()
+
+		return errorfamily.WrapRejection(err, "setup.run_appkit", "failed to mount bundle routes")
+	}
 
 	errChan, err := svc.Start()
 	if err != nil {
@@ -122,8 +129,8 @@ const appkitDefaultDrainDelay = 2 * time.Second
 
 // appkitServiceConfig assembles the appkit.ServiceConfig for the bundle's
 // serve path: the SSE-safe timeout policy, the bundle readiness probe, and the
-// consumer-facing extras (Metrics, Version, ServerTiming, and the three
-// lifecycle-hook seams forwarded from Config).
+// consumer-facing extras (Metrics, Version, ServerTiming, Endpoints, and the
+// three lifecycle-hook seams forwarded from Config).
 //
 //nolint:exhaustruct // optional appkit fields default sensibly inside appkit
 func (b *Bundle) appkitServiceConfig(
@@ -143,6 +150,7 @@ func (b *Bundle) appkitServiceConfig(
 		ReadyCheck:        b.bundleReadyCheck(),
 		RegisterHealth:    nil, // default: appkit serves /health, /health/live, /health/ready (see doc above)
 		Metrics:           b.config.Metrics,
+		Endpoints:         b.config.AppkitEndpoints,
 		Version:           b.config.Version,
 		ServerTiming:      b.config.AppkitServerTiming,
 		StartHooks:        b.config.AppkitStartHooks,
