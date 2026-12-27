@@ -61,8 +61,8 @@ github.com/kylelemons/godebug v1.1.0 h1:RPNrshWIDI6G2gRW9EHilWtl7Z6Sb1BR0xunSBf0
 github.com/kylelemons/godebug v1.1.0/go.mod h1:9/0rRGxNHcop5bhtWyNeEfOS8JIWk580+fNqagV/RAw=
 github.com/larsartmann/cqrs-htmx/v4 v4.20.0 h1:ACt+ZoZqubkcN3Ru0tUhPlCmp2eSK0n3WeVl316/+JU=
 github.com/larsartmann/cqrs-htmx/v4 v4.20.0/go.mod h1:Up7LEdUwozIfMoTwJKhyY0MUFUO8reDa9HLDlx6ABa0=
-github.com/larsartmann/go-atomic-write v0.7.0 h1:SSnclXDZybKrooR3WRwTSlCSajdnh1ZRpIOqIOPv3DA=
-github.com/larsartmann/go-atomic-write v0.7.0/go.mod h1:rIkglf/MmsaEMMWykVE6wFwvDHtfcYm5t2qb4m9C+VU=
+github.com/larsartmann/go-atomic-write v0.8.0 h1:o0q8WpntbrHBRtKw/Sg7m1VUy0QhCiA6Cx2Yc+VZHVU=
+github.com/larsartmann/go-atomic-write v0.8.0/go.mod h1:rIkglf/MmsaEMMWykVE6wFwvDHtfcYm5t2qb4m9C+VU=
 github.com/larsartmann/go-branded-id v0.8.0 h1:ih8Va3I2PNEU/+OES8GWU+P0BLhcKqeculL1jJaBqwY=
 github.com/larsartmann/go-branded-id v0.8.0/go.mod h1:7krhiG2aDC6tFPA6I0Fqbx3DlEtzJL/mOuX3Rbzd9bc=
 github.com/larsartmann/go-codec v0.3.4 h1:lnUHCVyZOvuXjiund2mNG6erB8RlX4geZ8g3hCORlPg=

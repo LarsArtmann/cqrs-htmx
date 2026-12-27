@@ -14,7 +14,7 @@ require (
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/httputil v1.9.1
 	github.com/larsartmann/httputil/server_timing v1.0.3
-	github.com/larsartmann/templ-components/icons v1.30.0
+	github.com/larsartmann/templ-components/icons v1.30.1
 )
 
 require (
@@ -40,7 +40,7 @@ require (
 	github.com/gofrs/flock v0.13.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/justinas/nosurf v1.2.0 // indirect
-	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
+	github.com/larsartmann/go-atomic-write v0.8.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
 	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1 // indirect
@@ -72,10 +72,10 @@ require (
 	github.com/larsartmann/go-flightrecorder v0.2.2 // indirect
 	github.com/larsartmann/go-retry v0.9.0 // indirect
 	github.com/larsartmann/go-sqlitestore v0.1.2 // indirect
-	github.com/larsartmann/templ-components v1.29.0 // indirect
-	github.com/larsartmann/templ-components/errorpage v1.30.0 // indirect
-	github.com/larsartmann/templ-components/htmx v1.30.0 // indirect
-	github.com/larsartmann/templ-components/utils v1.30.0 // indirect
+	github.com/larsartmann/templ-components v1.30.1 // indirect
+	github.com/larsartmann/templ-components/errorpage v1.30.1 // indirect
+	github.com/larsartmann/templ-components/htmx v1.30.1 // indirect
+	github.com/larsartmann/templ-components/utils v1.30.1 // indirect
 	github.com/lithammer/shortuuid/v3 v3.0.7 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/maypok86/otter/v2 v2.4.0 // indirect

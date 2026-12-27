@@ -40,7 +40,7 @@ require (
 	github.com/knadh/koanf/v2 v2.4.1 // indirect
 	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.22.0 // indirect
 	github.com/larsartmann/cqrs-htmx/v4 v4.20.0 // indirect
-	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
+	github.com/larsartmann/go-atomic-write v0.8.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
 	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1 // indirect

@@ -22,11 +22,11 @@ require (
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/httputil v1.9.1
-	github.com/larsartmann/templ-components v1.29.0
-	github.com/larsartmann/templ-components/errorpage v1.30.0
-	github.com/larsartmann/templ-components/htmx v1.30.0
-	github.com/larsartmann/templ-components/icons v1.30.0
-	github.com/larsartmann/templ-components/utils v1.30.0
+	github.com/larsartmann/templ-components v1.30.1
+	github.com/larsartmann/templ-components/errorpage v1.30.1
+	github.com/larsartmann/templ-components/htmx v1.30.1
+	github.com/larsartmann/templ-components/icons v1.30.1
+	github.com/larsartmann/templ-components/utils v1.30.1
 	github.com/onsi/ginkgo/v2 v2.34.0
 	github.com/onsi/gomega v1.44.0
 )
@@ -59,7 +59,7 @@ require (
 	github.com/knadh/koanf/v2 v2.4.1 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
+	github.com/larsartmann/go-atomic-write v0.8.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/commandlifecycle/projections/v4 v4.2.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.1 // indirect
