@@ -6,7 +6,7 @@ go 1.27
 require (
 	github.com/a-h/templ v0.3.1118
 	github.com/dustin/go-humanize v1.1.0
-	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
+	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-codec v0.3.4
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/commandlifecycle/v4 v4.3.2
@@ -15,18 +15,18 @@ require (
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
 	github.com/larsartmann/go-cqrs-lite/listing/v4 v4.4.4
 	github.com/larsartmann/go-cqrs-lite/projectionhost/v4 v4.7.2
-	github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1
+	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0
 	github.com/larsartmann/go-cqrs-lite/snapshot/v4 v4.7.0
 	github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2
-	github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.1
+	github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/httputil v1.9.1
-	github.com/larsartmann/templ-components v1.28.0
-	github.com/larsartmann/templ-components/errorpage v1.28.0
-	github.com/larsartmann/templ-components/htmx v1.28.0
-	github.com/larsartmann/templ-components/icons v1.28.0
-	github.com/larsartmann/templ-components/utils v1.28.0
+	github.com/larsartmann/templ-components v1.30.1
+	github.com/larsartmann/templ-components/errorpage v1.30.1
+	github.com/larsartmann/templ-components/htmx v1.30.1
+	github.com/larsartmann/templ-components/icons v1.30.1
+	github.com/larsartmann/templ-components/utils v1.30.1
 	github.com/onsi/ginkgo/v2 v2.34.0
 	github.com/onsi/gomega v1.44.0
 )
@@ -59,23 +59,24 @@ require (
 	github.com/knadh/koanf/v2 v2.4.1 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
+	github.com/larsartmann/go-atomic-write v0.8.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/commandlifecycle/projections/v4 v4.2.3 // indirect
-	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0 // indirect
+	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.1 // indirect
 	//cqrs-lint:ignore(V006) go-cqrs-lite releases per-module version trains, not lockstep tags (indirect pin resolved by MVS; root go.mod carries the same suppression)
 	github.com/larsartmann/go-cqrs-lite/dedup/v4 v4.3.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/dispatcher/v4 v4.5.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/metaengine/projectionadapter/v4 v4.6.3 // indirect
-	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.26.1 // indirect
+	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.27.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.5 // indirect
 	github.com/larsartmann/go-cqrs-lite/projection/v4 v4.4.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/schema/v4 v4.7.2 // indirect
+	github.com/larsartmann/go-cqrs-lite/search/v4 v4.0.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.7.0 // indirect
-	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
-	github.com/larsartmann/go-etag/server v0.6.2 // indirect
+	github.com/larsartmann/go-etag/entitytag v0.7.0 // indirect
+	github.com/larsartmann/go-etag/server v0.7.0 // indirect
 	github.com/larsartmann/go-flightrecorder v0.2.2 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
@@ -105,10 +106,10 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.62.0 // indirect
+	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	golang.org/x/tools v0.52.0 // indirect
 )

@@ -57,19 +57,19 @@ B="$WORK/case1.baseline"
 printf 'README.md\ngo.mod\n' | LC_ALL=C sort >"$B"
 out=$(run "$R" "$B" --strict)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "matches the baseline"; then ok "1-match-passes"; else bad "1-match-passes" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "matches the baseline" <<<"$out"; then ok "1-match-passes"; else bad "1-match-passes" "rc=$rc $out"; fi
 
 # 2. unbaselined root file fails and names it
 printf 'x\n' >"$R/stray.json"
 git -C "$R" add stray.json
 out=$(run "$R" "$B" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "stray.json"; then ok "2-stray-fails"; else bad "2-stray-fails" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "stray.json" <<<"$out"; then ok "2-stray-fails"; else bad "2-stray-fails" "rc=$rc $out"; fi
 
 # 3. advisory mode passes on drift
 out=$(run "$R" "$B")
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "advisory"; then ok "3-advisory-passes"; else bad "3-advisory-passes" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "advisory" <<<"$out"; then ok "3-advisory-passes"; else bad "3-advisory-passes" "rc=$rc $out"; fi
 
 # 4. --update-baseline captures the stray, then passes
 out=$(run "$R" "$B" --update-baseline)
@@ -86,7 +86,7 @@ fi
 rm -f "$B"
 out=$(run "$R" "$B")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "missing baseline"; then ok "5-missing-baseline"; else bad "5-missing-baseline" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "missing baseline" <<<"$out"; then ok "5-missing-baseline"; else bad "5-missing-baseline" "rc=$rc $out"; fi
 
 # restore the baseline for the remaining cases
 run "$R" "$B" --update-baseline >/dev/null
@@ -110,7 +110,7 @@ git -C "$R" rm -q --cached stray.json
 rm -f "$R/stray.json"
 out=$(run "$R" "$B" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "stray.json"; then ok "8-removal-drifts"; else bad "8-removal-drifts" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "stray.json" <<<"$out"; then ok "8-removal-drifts"; else bad "8-removal-drifts" "rc=$rc $out"; fi
 
 echo "root-files self-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

@@ -1,6 +1,6 @@
 # Status report — CI close-out verdicts, gotcha 67, the hook-poison templ war (2026-11-18 23:40)
 
-> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md`](../2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md), which the 08-45 report receipts the standing closeout state: the hook-layering fix (template of truth + installer --force), the tidy gate live in the pre-push hook, the e2e battery green legs, and the current master-CI posture. Strike depth:
+> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md`](2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md), which the 08-45 report receipts the standing closeout state: the hook-layering fix (template of truth + installer --force), the tidy gate live in the pre-push hook, the e2e battery green legs, and the current master-CI posture. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-21 (round-48).**
 

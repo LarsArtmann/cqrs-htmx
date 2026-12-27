@@ -164,12 +164,12 @@ for file in "${policies[@]+"${policies[@]}"}"; do
       continue
     fi
 
-    if printf '%s' "$raw" | grep -q 'policy-rows-allow'; then
+    if grep -q 'policy-rows-allow' <<<"$raw"; then
       suppressed=$((suppressed + 1))
       continue
     fi
 
-    if printf '%s' "$above" | grep -q 'policy-rows-allow'; then
+    if grep -q 'policy-rows-allow' <<<"$above"; then
       suppressed=$((suppressed + 1))
       continue
     fi

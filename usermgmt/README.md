@@ -11,6 +11,75 @@ RBAC authorization via Casbin, and opt-in event signing/encryption.
 go get github.com/larsartmann/cqrs-htmx/usermgmt/v4
 ```
 
+## ServiceConfig
+
+Everything is optional; the zero value gives the documented defaults.
+
+| Field                                            | Type                                     | Default                      | Meaning                                                                         |
+| ------------------------------------------------ | ---------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| `EventStore` / `EventBus`                        | `event.Store` / `event.Bus`              | in-memory / watermill        | Event persistence and pub/sub backends                                          |
+| `Authz`                                          | `*Authz`                                 | default policies             | Authorization engine                                                            |
+| `SessionStore` / `SessionTTL`                    | `SessionStore` / `time.Duration`         | in-memory / 24h              | Session persistence and time-to-live                                            |
+| `Logger`                                         | `*slog.Logger`                           | `slog.Default()`             | Structured auth event logging                                                   |
+| `Lockout`                                        | `LockoutStore`                           | none                         | Account lockout after repeated login failures (implement it for multi-instance) |
+| `WebAuthn`                                       | `WebAuthnProvider`                       | none                         | Passkey authentication; import `usermgmt/webauthn`                              |
+| `TOTP`                                           | `TOTPProvider`                           | none                         | TOTP multi-factor; import `usermgmt/totp`                                       |
+| `OAuth2`                                         | `OAuth2Provider`                         | none                         | External OIDC login; import `usermgmt/oauth2`                                   |
+| `AuditLog`                                       | `*AuditLog`                              | none                         | Compliance projection recording all user events                                 |
+| `EmailVerification`                              | `*EmailVerificationConfig`               | none                         | Enables the email verification flow                                             |
+| `WebAuthnSessionStore` / `WebAuthnSessionTTL`    | `WebAuthnSessionStore` / `time.Duration` | in-memory / 5m               | In-flight WebAuthn challenge sessions                                           |
+| `VerificationTokenStore`                         | `VerificationTokenStore`                 | in-memory                    | Email-verification token store                                                  |
+| `PendingTOTPStore` / `TOTPPendingSecretTTL`      | `PendingTOTPStore` / `time.Duration`     | in-memory / 5m               | In-flight TOTP setup secrets                                                    |
+| `OAuth2StateStore` / `OAuth2StateTTL`            | `OAuth2StateStore` / `time.Duration`     | in-memory / 10m              | OAuth2 PKCE state tokens                                                        |
+| `ReadModelDB` / `ReadModelDialect`               | `*sql.DB` / `string`                     | nil (in-memory) / `"sqlite"` | SQL-backed read models; dialect `"sqlite"`, `"postgres"`/`"pgx"`, or `"mysql"`  |
+| `UserViewCache`                                  | `*ViewCacheConfig`                       | nil (SQL reads)              | Write-through cache fronting the SQL user read model (requires `ReadModelDB`)   |
+| `SecurityHooks` (embedded)                       | `SecurityHooks`                          | nil (unsigned/plaintext)     | Event signing + encryption — see the section above                              |
+| `CheckpointStore`                                | `event.CheckpointStore`                  | nil (full replay)            | Checkpoint-based projection replay across restarts                              |
+| `OnProjectionFailed`                             | `func(projectionName, lastError string)` | nil (logs only)              | Alerting hook when a projection exhausts restarts                               |
+| `ProjectionHostOptions`                          | `[]projectionhost.HostOption`            | nil                          | Extra projection-host options, applied last-wins (e.g. `WithCheckpointEvery`)   |
+| `SnapshotConfig` (embedded)                      | `SnapshotConfig`                         | nil (full replay)            | Aggregate snapshotting for high-event-volume aggregates                         |
+| `CommandMiddleware`                              | `[]command.Middleware`                   | nil                          | Middleware on the internal command dispatcher (inside the audit chain)          |
+| `IdempotencyStore` / `DisableCommandIdempotency` | `idempotency.Store` / `bool`             | nil (in-memory) / `false`    | Command replay dedupe; share a store across instances                           |
+| `CommandLifecycle`                               | `*commandlifecycle.Recorder`             | nil (lifecycle-silent)       | Durable retry/dead-letter events for every dispatched command                   |
+| `TokenPepper`                                    | `TokenPepper`                            | nil (bots fail)              | Server-side secret for bot token hashing                                        |
+| `UniqueTenantNames`                              | `bool`                                   | `false`                      | Refuse duplicate tenant names instead of surfacing them for merging             |
+| `DrainTimeout`                                   | `time.Duration`                          | 30s                          | Startup projection-drain budget (ignored with `AsyncStartup`)                   |
+| `AsyncStartup`                                   | `bool`                                   | `false`                      | Return before the journal drain; gate reads on a readiness check                |
+| `MaxUsers`                                       | `int`                                    | 0 (unlimited)                | Registration cap; beyond it registration answers `ErrRegistrationClosed`        |
+
+HTTP-layer knobs (per-group rate limiters, cookie `Secure`/`SessionMaxAge`,
+handler `Timeout`, OAuth2 redirect URLs, import/export authorizer) live in
+`HandlerConfig` — see `go doc github.com/larsartmann/cqrs-htmx/usermgmt/v4.HandlerConfig`.
+
+### Letting the IdP decide roles (`OAuth2RoleMapper`)
+
+An OAuth2 login authenticates a user. `ServiceConfig.OAuth2RoleMapper` lets it authorize one: the hook derives the user's global (`*`) roles from the identity provider's claims. It is opt-in; nil keeps the fixed first-login roles (`viewer`, `user`).
+
+```go
+svc, err := usermgmt.NewService(usermgmt.ServiceConfig{
+	OAuth2:       provider,
+	OAuth2RoleMapper: func(_ context.Context, claims map[string]any) ([]usermgmt.Role, error) {
+		groups, _ := claims["groups"].([]any)
+		for _, group := range groups {
+			if group == "admins" {
+				return []usermgmt.Role{usermgmt.RoleAdmin, usermgmt.RoleUser}, nil
+			}
+		}
+
+		return []usermgmt.Role{usermgmt.RoleViewer, usermgmt.RoleUser}, nil
+	},
+})
+```
+
+The contract:
+
+- **Every login, not only the first.** The result replaces the roles an earlier mapping granted, so a user removed from the IdP's admin group loses `admin` on the next login. An empty result leaves a plain user. Tenant memberships are never touched.
+- **The claims are the IdP's statement.** They come from the verified ID token or the TLS-fetched UserInfo response; nothing the client submits reaches the hook. Map from the `email` claim only when `email_verified` is true: an IdP may echo an unverified address the user typed.
+- **An error fails closed.** The roles stay as they were and the login still succeeds.
+- **`setup` consumers** pass the same hook as `setup.Config.OAuth2RoleMapper`; `setup.Config.AdminAuthorizer` then sees a user whose roles reflect the IdP.
+
+Pinned by the `TestOAuth2RoleMapper_*` tests in `service_oauth2_rolemapper_test.go` (group grant, demotion on re-login, mapper error, no mapper).
+
 ## Event Signing & Encryption (Opt-in)
 
 Signing and encryption are **zero-dependency by default** — consumers who don't

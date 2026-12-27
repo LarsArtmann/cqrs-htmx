@@ -153,17 +153,11 @@ func TestCannotSignInTruthTable(t *testing.T) {
 // TOTP details row render — and the lockout badge still fires, because a
 // freshly registered user holds no channel yet (capability ≠ credential).
 func TestAuthState_UserDetailShowsCards(t *testing.T) {
-	ctx := context.Background()
 	svc := newAuthStateService(t)
 	admin := mustUser(t, "admin@example.com")
 	h := newAuthStatePanel(t, svc, admin)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-probes"), Email: "probes@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-probes", "probes@example.com")
 	body := renderUserDetail(t, h, target.User.ID.Get().String())
 
 	for _, want := range []string{
@@ -229,12 +223,7 @@ func TestAuthState_BadgeClearsAfterCredential(t *testing.T) {
 	admin := mustUser(t, "admin@example.com")
 	h := newAuthStatePanel(t, svc, admin)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-rescue"), Email: "rescue@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-rescue", "rescue@example.com")
 	id := target.User.ID.Get().String()
 	if body := renderUserDetail(t, h, id); !contains(body, "Cannot sign in") {
 		t.Fatal("fresh user should render the lockout badge")

@@ -63,7 +63,7 @@ for rel in "${BUNDLES[@]}"; do
     continue
   fi
 
-  if ! head -c 24 "$path" | grep -q '^/\*! tailwindcss v'; then
+  if ! grep -q '^/\*! tailwindcss v' < <(head -c 24 "$path"); then
     echo "✗ $rel: missing the tailwindcss banner header — wrong producer."
     failures=$((failures + 1))
     continue

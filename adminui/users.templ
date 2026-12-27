@@ -206,7 +206,7 @@ templ usersContent(p pageData, d usersListData, sort string) {
 templ userFilterChips(d usersListData, sort string) {
 	<div class="mb-4 flex flex-wrap items-center gap-1.5">
 		for _, chip := range userFilterChipsList(d) {
-			@userChipLink(userChipWithSort(chip, sort))
+			@filterChipLink(userChipWithSort(chip, sort))
 		}
 		<span class="text-gray-300" aria-hidden="true">|</span>
 		<span class="text-gray-600 dark:text-gray-400">Sort</span>
@@ -222,35 +222,11 @@ templ userFilterChips(d usersListData, sort string) {
 	</div>
 }
 
-// userChipLink is one status chip; the active one toggles itself OFF (its
-// href points at the unfiltered list, keeping q + sort).
-templ userChipLink(chip userFilterChip) {
-	if chip.Active {
-		<a
-			class="rounded-full bg-gray-900 px-2.5 py-1 text-xs font-medium text-white no-underline dark:bg-white dark:text-gray-900"
-			href={ chip.Href }
-			aria-current="true"
-		>{ chip.Label }</a>
-	} else {
-		<a
-			class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 no-underline hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-			href={ chip.Href }
-		>{ chip.Label }</a>
-	}
-}
-
 // userSortLink is one half of the ordering toggle; current carries the
 // active styling (the tenantSortLink pattern — the active sort renders as a
 // span, the others as links, all preserving q + filter).
 templ userSortLink(d usersListData, current, sort, label string) {
-	if current == sort {
-		<span class="font-medium text-gray-900">{ label }</span>
-	} else {
-		<a
-			class="text-gray-600 no-underline hover:text-gray-900 dark:text-gray-400"
-			href={ userListURL(d.BasePath+"/users", d, d.Filter, sort) }
-		>{ label }</a>
-	}
+	@sortLink(current == sort, userListURL(d.BasePath+"/users", d, d.Filter, sort), label)
 }
 
 // newUserAction is the PageHeader action slot for the users list: the
@@ -792,13 +768,7 @@ templ passkeysCard(p pageData, d userDetailData) {
 				one from their own account page.
 			</div>
 		} else {
-			@display.Table(display.TableProps{
-				Headers:     []string{"Name", "Added", "Backup", ""},
-				Hover:       true,
-				Body:        credentialRows(p, d),
-				Flush:       true,
-				CellPadding: display.TableCellPaddingCompact,
-			})
+			@compactTable([]string{"Name", "Added", "Backup", ""}, credentialRows(p, d))
 		}
 	}
 }
@@ -1019,13 +989,7 @@ templ userTimelineCard(d userDetailData) {
 		if len(d.Timeline.Entries) == 0 {
 			<div class="px-4 py-3 text-sm text-gray-500">No recorded activity yet.</div>
 		} else {
-			@display.Table(display.TableProps{
-				Headers:     []string{"Action", "Who", "When"},
-				Hover:       true,
-				Body:        userTimelineRows(d),
-				Flush:       true,
-				CellPadding: display.TableCellPaddingCompact,
-			})
+			@compactTable([]string{"Action", "Who", "When"}, userTimelineRows(d))
 			if d.Timeline.Total > len(d.Timeline.Entries) {
 				<div class={ "px-4 py-2 text-xs " + metadataTextXSClass }>
 					<a class="no-underline hover:underline" href={ d.BasePath + "/audit?q=" + d.User.ID.Get().String() }>
@@ -1096,13 +1060,7 @@ templ tenantAccessCard(p pageData, d userDetailData) {
 				their roles to a tenant.
 			</div>
 		} else {
-			@display.Table(display.TableProps{
-				Headers:     []string{"Tenant", "Roles", ""},
-				Hover:       true,
-				Body:        tenantAccessRows(p, d),
-				Flush:       true,
-				CellPadding: display.TableCellPaddingCompact,
-			})
+			@compactTable([]string{"Tenant", "Roles", ""}, tenantAccessRows(p, d))
 		}
 		<div class="border-t border-gray-200 pt-4 mt-4">
 			if len(d.TenantOptions) == 0 {
@@ -1121,12 +1079,7 @@ templ tenantAccessCard(p pageData, d userDetailData) {
 						@suggestCombobox("admin-grant-tenant-input", "text", "tenant", "", "Pick a tenant", "Tenant", "", tenantOptionsJSON(d.TenantOptions))
 					</div>
 					@roleCheckboxGroup(d.AssignableRoles, nil, p.label(labelFormMemberRole))
-					@display.Button(display.ButtonProps{
-						Type:     display.ButtonHTMLSubmit,
-						Variant:  display.ButtonPrimary,
-						Size:     display.ButtonSizeSM,
-						Children: htmx.LoadingButton(p.label(labelActionGrantAccess), "Granting…", feedback.Spinner(feedback.SpinnerProps{Size: feedback.SpinnerSM, Color: "text-white"})),
-					})
+					@primaryLoadingSubmit(p.label(labelActionGrantAccess), "Granting…")
 				</form>
 				<div class={ "mt-2 text-xs " + metadataTextXSClass }>
 					Only tenants the user does not belong to are offered. Change an existing
@@ -1146,29 +1099,17 @@ templ tenantAccessRows(p pageData, d userDetailData) {
 					<span class={ "font-mono text-xs " + metadataTextXSClass }>{ access.Slug }</span>
 				</a>
 			</td>
-			<td class="px-4 py-2">
-				<div class="flex flex-wrap items-center gap-1.5">
-					for _, r := range access.Roles {
-						@roleBadge(string(r))
-					}
-					<form class="flex items-center gap-1.5" hx-post={ d.UpdateTenantBase + "/" + access.TenantID }>
-						@roleCheckboxGroup(d.AssignableRoles, access.Roles, p.labelf(labelAriaSetRolesIn, access.Name))
-						// Downgrade escalation (T12), same contract as the roster's
-						// role-change confirm: dropping the tenant's only admin-tier
-						// role is refused server-side, so the dialog says so first.
-						@display.Button(display.ButtonProps{
-							Type:     display.ButtonHTMLSubmit,
-							Variant:  display.ButtonSecondary,
-							Size:     display.ButtonSizeSM,
-							Children: htmx.LoadingButton("Set", "Saving…", feedback.Spinner(feedback.SpinnerProps{Size: feedback.SpinnerSM})),
-							BaseProps: utils.BaseProps{Attrs: templ.Attributes{
-								"data-confirm":       tenantRoleChangeConfirm(p.Labels, d, access),
-								"data-confirm-title": p.label(labelConfirmTenantRoles),
-							}},
-						})
-					</form>
-				</div>
-			</td>
+			// Downgrade escalation (T12), same contract as the roster's role-change
+			// confirm: dropping the tenant's only admin-tier role is refused
+			// server-side, so the dialog says so first.
+			@roleEditorCell(roleEditor{
+				Roles:        access.Roles,
+				Assignable:   d.AssignableRoles,
+				PostURL:      d.UpdateTenantBase + "/" + access.TenantID,
+				CheckboxAria: p.labelf(labelAriaSetRolesIn, access.Name),
+				Confirm:      tenantRoleChangeConfirm(p.Labels, d, access),
+				ConfirmTitle: p.label(labelConfirmTenantRoles),
+			})
 			<td class="px-4 py-2 text-right">
 				@display.Button(display.ButtonProps{
 					Variant: display.ButtonSecondary,
@@ -1207,13 +1148,7 @@ templ externalAccountsCard(p pageData, d userDetailData) {
 		if len(d.User.ExternalAccounts) == 0 {
 			<div class="px-4 py-2 text-sm text-gray-500">No external accounts linked.</div>
 		} else {
-			@display.Table(display.TableProps{
-				Headers:     []string{"Provider", "Subject", "Email", "Linked", ""},
-				Hover:       true,
-				Body:        externalAccountRows(p, d),
-				Flush:       true,
-				CellPadding: display.TableCellPaddingCompact,
-			})
+			@compactTable([]string{"Provider", "Subject", "Email", "Linked", ""}, externalAccountRows(p, d))
 		}
 		<div class="flex flex-wrap items-center gap-2 px-4 py-2">
 			<span class={ "text-xs " + metadataTextXSClass }>Linking is done via the user's own OAuth2 login flow.</span>

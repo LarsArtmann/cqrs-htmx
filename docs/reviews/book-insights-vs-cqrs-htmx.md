@@ -108,11 +108,11 @@ There's no built-in metric for "how far behind is this projection from the event
 
 **2. No published event schema contract** _(DDD: Published Language; DDIA: Encoding & Evolution)_ — ✅ CLOSED
 
-The `openapi/` package documents HTTP endpoints — but events are ALSO part of the public API surface for any consumer building custom projections. There's no `EventCatalog` or schema documentation for the 21 event types across 4 aggregates.
+The `openapi/` package documents HTTP endpoints — but events are ALSO part of the public API surface for any consumer building custom projections. There's no `EventCatalog` or schema documentation for the 21 event types (21 at the time of this review; 33 on 2026-12-06) across 4 aggregates.
 
 **Recommendation:** Generate an event catalog (similar to `OpenAPISpecHandler` but for events). Could be as simple as a Go struct registry that produces a JSON schema or markdown table of all event types + their payload shapes + current schema versions. Consumers building projections need this.
 
-**Resolution:** `cqrshtmx.EventCatalog` + `EventCatalogHandler` serve event schemas as immutable JSON. `usermgmt.DefaultEventCatalog()` pre-registers all 21 events. See `docs/guides/event-catalog-guide.md`.
+**Resolution:** `cqrshtmx.EventCatalog` + `EventCatalogHandler` serve event schemas as immutable JSON. `usermgmt.DefaultEventCatalog()` pre-registers all 21 events (21 at the time of this review; 33 on 2026-12-06). See `docs/guides/event-catalog-guide.md`.
 
 **3. No event store compaction/retention guidance** _(DDIA: Log Compaction; Joshi: Segmented Log cleanup)_ — ✅ CLOSED
 

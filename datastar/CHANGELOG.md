@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [v4.13.1] - 2026-11-24
+
 ### Changed
 
 - **Adopted upstream `datastartest` for the response tests' wire assertions (2026-11-15).** The adapter tests' hand-rolled SSE-body string fragments (`requireBodyContains`) are replaced by structured `datastartest` assertions — parsed event types, dataline-exact selector/mode/elements, exact signals JSON, script-content equality — so a wire-format drift in the response builder fails at the protocol layer, not as a missing substring. Same module pin line (go-datastar v0.7.0).

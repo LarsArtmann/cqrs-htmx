@@ -56,8 +56,8 @@ func main() {
 
 	fmt.Printf("Engine preset: %s\n", *engine)
 
-	// 2. Get the pre-wired domain config: all 4 deciders, all 20 commands,
-	//    and a TypeDecoder mapping all 21 event types to their payload structs.
+	// 2. Get the pre-wired domain config: all 4 deciders, all 27 commands,
+	//    and a TypeDecoder mapping all 33 event types to their payload structs.
 	domain := systemadapter.DomainConfig()
 
 	// 3. Create the system: auto-wires event store, command/query dispatchers,

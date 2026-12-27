@@ -4,10 +4,10 @@ go 1.27
 
 require (
 	github.com/larsartmann/cqrs-htmx/datastar/v4 v4.13.1
-	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.18.1
-	github.com/larsartmann/cqrs-htmx/setup/v4 v4.18.1
-	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1
-	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
+	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.19.0
+	github.com/larsartmann/cqrs-htmx/setup/v4 v4.19.0
+	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.22.0
+	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/httputil v1.9.1
 )
@@ -44,17 +44,17 @@ require (
 	github.com/gofrs/flock v0.13.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/justinas/nosurf v1.2.0 // indirect
-	github.com/larsartmann/cqrs-htmx/adminui/v4 v4.18.1 // indirect
-	github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.18.1 // indirect
-	github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1 // indirect
-	github.com/larsartmann/go-appkit v0.13.1 // indirect
-	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
+	github.com/larsartmann/cqrs-htmx/adminui/v4 v4.19.0 // indirect
+	github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.19.0 // indirect
+	github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.2 // indirect
+	github.com/larsartmann/go-appkit v0.14.0 // indirect
+	github.com/larsartmann/go-atomic-write v0.8.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
-	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1 // indirect
+	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1 // indirect
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/commandlifecycle/v4 v4.3.2 // indirect
-	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0 // indirect
+	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.1 // indirect
 	github.com/larsartmann/go-cqrs-lite/dedup/v4 v4.3.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/dispatcher/v4 v4.5.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3 // indirect
@@ -66,10 +66,11 @@ require (
 	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.5 // indirect
 	github.com/larsartmann/go-cqrs-lite/projection/v4 v4.4.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/projectionhost/v4 v4.7.2 // indirect
-	github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1 // indirect
+	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/scheduling/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/schema/v4 v4.7.2 // indirect
+	github.com/larsartmann/go-cqrs-lite/search/v4 v4.0.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/snapshot/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/stack/v4 v4.5.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2 // indirect
@@ -79,18 +80,19 @@ require (
 	github.com/larsartmann/go-datastar/broadcast v0.7.0 // indirect
 	github.com/larsartmann/go-datastar/static v0.8.0 // indirect
 	github.com/larsartmann/go-error-family v0.12.0 // indirect
-	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
-	github.com/larsartmann/go-etag/server v0.6.2 // indirect
+	github.com/larsartmann/go-etag/entitytag v0.7.0 // indirect
+	github.com/larsartmann/go-etag/server v0.7.0 // indirect
 	github.com/larsartmann/go-flightrecorder v0.2.2 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
 	github.com/larsartmann/go-retry v0.9.0 // indirect
 	github.com/larsartmann/go-sqlitestore v0.1.2 // indirect
+	github.com/larsartmann/httputil/endpoints v0.2.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
-	github.com/larsartmann/templ-components v1.28.0 // indirect
-	github.com/larsartmann/templ-components/errorpage v1.28.0 // indirect
-	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
-	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
-	github.com/larsartmann/templ-components/utils v1.28.0 // indirect
+	github.com/larsartmann/templ-components v1.30.1 // indirect
+	github.com/larsartmann/templ-components/errorpage v1.30.1 // indirect
+	github.com/larsartmann/templ-components/htmx v1.30.1 // indirect
+	github.com/larsartmann/templ-components/icons v1.30.1 // indirect
+	github.com/larsartmann/templ-components/utils v1.30.1 // indirect
 	github.com/lithammer/shortuuid/v3 v3.0.7 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
@@ -107,14 +109,14 @@ require (
 	github.com/sony/gobreaker v1.0.0 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xo/terminfo v1.3.1 // indirect
-	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
-	go.opentelemetry.io/otel v1.47.0 // indirect
-	go.opentelemetry.io/otel/exporters/stdout/stdouttrace v1.47.0 // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-	go.opentelemetry.io/otel/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
-	go.opentelemetry.io/otel/sdk/metric v1.47.0 // indirect
-	go.opentelemetry.io/otel/trace v1.47.0 // indirect
+	go.opentelemetry.io/auto/sdk v1.2.2 // indirect
+	go.opentelemetry.io/otel v1.48.0 // indirect
+	go.opentelemetry.io/otel/exporters/stdout/stdouttrace v1.48.0 // indirect
+	go.opentelemetry.io/otel/log v1.48.0 // indirect
+	go.opentelemetry.io/otel/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/sdk v1.48.0 // indirect
+	go.opentelemetry.io/otel/sdk/metric v1.48.0 // indirect
+	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/exp v0.0.0-20261014143641-f0251eb4aa3e // indirect
 	golang.org/x/sync v0.25.0 // indirect
@@ -123,5 +125,5 @@ require (
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
-	modernc.org/sqlite v1.61.1 // indirect
+	modernc.org/sqlite v1.64.0 // indirect
 )

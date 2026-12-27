@@ -273,3 +273,55 @@ func TestResolveByLEI_InvalidInput(t *testing.T) {
 		t.Fatal("invalid LEI must reject without an API call")
 	}
 }
+
+// TestIdentifierValidationFailures pins one wrapping rule for both identifier
+// paths: a bad LEI and a bad register reference answer with the same adapter
+// rejection (family, code) and keep the canonical rejection as their cause.
+func TestIdentifierValidationFailures(t *testing.T) {
+	tests := []struct {
+		name      string
+		call      func(*Client) error
+		wantCause string
+	}{
+		{
+			name: "LEI parse",
+			call: func(c *Client) error {
+				_, err := c.ResolveByLEI(context.Background(), legalparty.LEI("not-a-lei"))
+
+				return err
+			},
+			wantCause: "legalparty.lei.invalid",
+		},
+		{
+			name: "register reference parse",
+			call: func(c *Client) error {
+				_, err := c.ResolveByRegister(context.Background(), legalparty.RegisterRef{Registry: "de"})
+
+				return err
+			},
+			wantCause: "legalparty.register.number_required",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+				t.Error("must not call the API for an invalid identifier")
+			})
+
+			err := tt.call(client)
+			if err == nil {
+				t.Fatal("an invalid identifier must reject without an API call")
+			}
+			if code := codeOf(t, err); code != "legalparty.registry.reference_invalid" {
+				t.Errorf("error code: got %q, want the adapter's invalid-reference rejection", code)
+			}
+			if code := codeOf(t, errors.Unwrap(err)); code != tt.wantCause {
+				t.Errorf("cause code: got %q, want go-legalparty's own rejection", code)
+			}
+			if family := errorfamily.Classify(err); family != errorfamily.Rejection {
+				t.Errorf("family: got %v, want a rejection (bad input is never retried)", family)
+			}
+		})
+	}
+}

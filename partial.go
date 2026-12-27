@@ -11,9 +11,10 @@ import (
 	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 )
 
-// RenderTemplComponent renders the partial component for HTMX partial requests
-// and the full component for all other requests. It sets Content-Type to
-// text/html; charset=utf-8.
+// RenderTemplComponent renders the partial component for a targeted HTMX
+// request and the full component for everything else, a boosted navigation
+// and a history restore included (the decision is [htmx.LoadScopeFor]). It
+// sets Content-Type to text/html; charset=utf-8.
 //
 // This is the standalone helper for non-CQRS handlers — routes that don't go
 // through [App.Query] or [App.Command] but still need the partial-vs-full-page
@@ -29,7 +30,7 @@ func RenderTemplComponent(w http.ResponseWriter, r *http.Request, partial, full 
 	w.Header().Set("Content-Type", ContentTypeHTML)
 
 	c := full
-	if htmx.RenderPartial(r) {
+	if htmx.LoadScopeFor(r) == htmx.ScopeFragment {
 		c = partial
 	}
 
@@ -121,24 +122,9 @@ func writeOOBEnvelope(
 	id, swap string,
 	body func(io.Writer) error,
 ) error {
-	if _, err := io.WriteString(w, `<div id="`); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
-	}
-
-	if _, err := io.WriteString(w, stdhtml.EscapeString(id)); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
-	}
-
-	if _, err := io.WriteString(w, `" hx-swap-oob="`); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
-	}
-
-	if _, err := io.WriteString(w, swap); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
-	}
-
-	if _, err := io.WriteString(w, `">`); err != nil {
-		return err //nolint:wrapcheck // writer error passthrough
+	opening := []string{`<div id="`, stdhtml.EscapeString(id), `" hx-swap-oob="`, swap, `">`}
+	if err := writeStrings(w, opening...); err != nil {
+		return err
 	}
 
 	if err := body(w); err != nil {
@@ -148,6 +134,18 @@ func writeOOBEnvelope(
 	_, err := io.WriteString(w, `</div>`)
 
 	return err //nolint:wrapcheck // writer error passthrough
+}
+
+// writeStrings writes the parts in order and stops at the first write error,
+// so a short write leaves the prefix on the wire and nothing after it.
+func writeStrings(w io.Writer, parts ...string) error {
+	for _, part := range parts {
+		if _, err := io.WriteString(w, part); err != nil {
+			return err //nolint:wrapcheck // writer error passthrough
+		}
+	}
+
+	return nil
 }
 
 // oobSwapAttribute resolves the hx-swap-oob attribute value: "true" by

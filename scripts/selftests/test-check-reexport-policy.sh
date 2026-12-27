@@ -73,7 +73,7 @@ baseline_row pkg/htmx_reexport.go reexport 1 v5 >"$CLEAN_BASE"
 # 1. clean tree passes
 out=$(run "$CLEAN_BASE" "$CLEAN_DECLS" --strict)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "ADR-0062 holds"; then
+if [ "$rc" -eq 0 ] && grep -q "ADR-0062 holds" <<<"$out"; then
   ok "1-clean-passes"
 else
   bad "1-clean-passes" "rc=$rc $out"
@@ -86,7 +86,7 @@ BASE="$WORK/shrink.baseline"
 baseline_row pkg/htmx_reexport.go reexport 3 v5 >"$BASE"
 out=$(run "$BASE" "$DECLS" --strict)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "shrank to 1"; then
+if [ "$rc" -eq 0 ] && grep -q "shrank to 1" <<<"$out"; then
   ok "2-shrink-is-a-note"
 else
   bad "2-shrink-is-a-note" "rc=$rc $out"
@@ -117,7 +117,7 @@ decls pkg/htmx_reexport.go HTMXTarget var htmx true true false >"$DECLS"
 printf '.\tpkg/extra_reexport.go\tExtra\tvar\thtmx\ttrue\ttrue\tfalse\n' >>"$DECLS"
 out=$(run "$CLEAN_BASE" "$DECLS" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "R1 new-alias-file: pkg/extra_reexport.go"; then
+if [ "$rc" -eq 1 ] && grep -q "R1 new-alias-file: pkg/extra_reexport.go" <<<"$out"; then
   ok "5-new-alias-file"
 else
   bad "5-new-alias-file" "rc=$rc $out"
@@ -129,7 +129,7 @@ decls pkg/htmx_reexport.go HTMXTarget var htmx true true false >"$DECLS"
 printf '.\tpkg/htmx_reexport.go\tHTMXPrompt\tvar\thtmx\ttrue\ttrue\tfalse\n' >>"$DECLS"
 out=$(run "$CLEAN_BASE" "$DECLS" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "R1 alias-growth: pkg/htmx_reexport.go holds 2"; then
+if [ "$rc" -eq 1 ] && grep -q "R1 alias-growth: pkg/htmx_reexport.go holds 2" <<<"$out"; then
   ok "6-alias-growth"
 else
   bad "6-alias-growth" "rc=$rc $out"
@@ -142,7 +142,7 @@ printf 'package pkg\n' >"$ROOT/pkg/ghost_reexport.go"
 out=$(run "$CLEAN_BASE" "$DECLS" --strict)
 rc=$?
 rm -f "$ROOT/pkg/ghost_reexport.go"
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "R1 new-alias-file: pkg/ghost_reexport.go"; then
+if [ "$rc" -eq 1 ] && grep -q "R1 new-alias-file: pkg/ghost_reexport.go" <<<"$out"; then
   ok "7-empty-reexport-file"
 else
   bad "7-empty-reexport-file" "rc=$rc $out"
@@ -153,7 +153,7 @@ DECLS="$WORK/nodep.decls"
 decls pkg/htmx_reexport.go HTMXTarget var htmx false false false >"$DECLS"
 out=$(run "$CLEAN_BASE" "$DECLS" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "R2 not-deprecated: pkg/htmx_reexport.go: HTMXTarget"; then
+if [ "$rc" -eq 1 ] && grep -q "R2 not-deprecated: pkg/htmx_reexport.go: HTMXTarget" <<<"$out"; then
   ok "8-not-deprecated"
 else
   bad "8-not-deprecated" "rc=$rc $out"
@@ -164,7 +164,7 @@ DECLS="$WORK/unnamed.decls"
 decls pkg/htmx_reexport.go HTMXTarget var htmx true false false >"$DECLS"
 out=$(run "$CLEAN_BASE" "$DECLS" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "R2 unnamed-target"; then
+if [ "$rc" -eq 1 ] && grep -q "R2 unnamed-target" <<<"$out"; then
   ok "9-unnamed-target"
 else
   bad "9-unnamed-target" "rc=$rc $out"
@@ -176,7 +176,7 @@ decls pkg/htmx_reexport.go HTMXTarget var htmx true true false >"$DECLS"
 printf '.\tother/util.go\terrForbidden\tvar\tidentitymodel\tfalse\tfalse\tfalse\n' >>"$DECLS"
 out=$(run "$CLEAN_BASE" "$DECLS" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "R3 unclassified: other/util.go"; then
+if [ "$rc" -eq 1 ] && grep -q "R3 unclassified: other/util.go" <<<"$out"; then
   ok "10-unclassified-file"
 else
   bad "10-unclassified-file" "rc=$rc $out"
@@ -187,7 +187,7 @@ BASE="$WORK/unknown.baseline"
 baseline_row pkg/htmx_reexport.go vendor-facade 1 nope >"$BASE"
 out=$(run "$BASE" "$CLEAN_DECLS" --strict)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "R3 unclassified: pkg/htmx_reexport.go declares class"; then
+if [ "$rc" -eq 1 ] && grep -q "R3 unclassified: pkg/htmx_reexport.go declares class" <<<"$out"; then
   ok "11-unknown-class"
 else
   bad "11-unknown-class" "rc=$rc $out"
@@ -198,7 +198,7 @@ DECLS="$WORK/advisory.decls"
 decls pkg/htmx_reexport.go HTMXTarget var htmx false false false >"$DECLS"
 out=$(run "$CLEAN_BASE" "$DECLS")
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "advisory"; then
+if [ "$rc" -eq 0 ] && grep -q "advisory" <<<"$out"; then
   ok "12-advisory-exits-zero"
 else
   bad "12-advisory-exits-zero" "rc=$rc $out"
@@ -207,7 +207,7 @@ fi
 # 13. missing baseline exits 2
 out=$(run "$WORK/nope.baseline" "$CLEAN_DECLS" --strict)
 rc=$?
-if [ "$rc" -eq 2 ] && printf '%s' "$out" | grep -q "missing baseline"; then
+if [ "$rc" -eq 2 ] && grep -q "missing baseline" <<<"$out"; then
   ok "13-missing-baseline"
 else
   bad "13-missing-baseline" "rc=$rc $out"

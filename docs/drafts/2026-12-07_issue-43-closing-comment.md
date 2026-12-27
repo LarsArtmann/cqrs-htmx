@@ -1,0 +1,1 @@
+Done. `setup` documents `Config.AppkitServerTiming` (README and `config.go`), and `TestRunWithAppkit_ServerTimingHeaderDefaultAndOptOut` pins that `RunWithAppkit` emits the header and that the opt-out removes it. Shipped in setup v4.18.1.

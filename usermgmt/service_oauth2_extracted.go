@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/go-cqrs-lite/command/v4"
 	"github.com/larsartmann/go-cqrs-lite/event/v4"
 	"github.com/larsartmann/go-cqrs-lite/id/v4"
@@ -59,7 +60,31 @@ type OAuth2Service struct {
 	// OAuth2Service journals login outcomes and registration-closed probes
 	// through the same best-effort append path as the core Service.
 	audit authAuditor
+
+	// roleMapper, when set, derives the user's global roles from the IdP
+	// claims on every login (ServiceConfig.OAuth2RoleMapper). NewService
+	// wires it and memberships after construction; nil keeps the fixed
+	// first-login roles.
+	roleMapper  OAuth2RoleMapper
+	memberships *MembershipReadModel
 }
+
+// OAuth2RoleMapper derives the roles a user holds in the global ("*")
+// domain from the claims of a verified ID token or a TLS-fetched UserInfo
+// response. It runs on every OAuth2 login and its result REPLACES the roles
+// an earlier mapping put there. An empty result removes every global role
+// and leaves a plain user. Return an error to leave the roles untouched
+// (the login still succeeds).
+//
+// claims is nil when the provider supplied none. Nothing a client submits
+// ever reaches this function, so a mapper may trust the claims.
+//
+// Trust rule: the claims are the IdP's statement about the account, so map
+// roles from what the IdP asserts (groups, realm roles, custom claims). Map
+// from the e-mail claim only when email_verified is true: an IdP may echo an
+// unverified address the user typed (Pocket ID defaults email_verified to
+// false per user), and an unverified address identifies nobody.
+type OAuth2RoleMapper func(ctx context.Context, claims map[string]any) ([]Role, error)
 
 // dispatcher is the subset of *command.Dispatcher that sub-services need.
 type dispatcher interface {
@@ -110,13 +135,17 @@ func NewOAuth2Service(
 		maxUsers:       maxUsers,
 		registrationMu: registrationMu,
 		emailMu:        new(emailStripeLocks),
-		readModel:      readModel,
-		dispatcher:     dispatcher,
-		sessions:       sessions,
-		sessionTTL:     sessionTTL,
-		logger:         logger,
-		classifyError:  classifyError,
-		audit:          authAuditor{logger: logger, store: store, bus: bus},
+
+		roleMapper:  nil,
+		memberships: nil,
+
+		readModel:     readModel,
+		dispatcher:    dispatcher,
+		sessions:      sessions,
+		sessionTTL:    sessionTTL,
+		logger:        logger,
+		classifyError: classifyError,
+		audit:         authAuditor{logger: logger, store: store, bus: bus},
 	}
 }
 
@@ -276,6 +305,10 @@ func (o *OAuth2Service) completeLogin(
 		return nil, err
 	}
 
+	if err := o.reconcileIdPRoles(ctx, provider, user.ID, info); err != nil {
+		return nil, err
+	}
+
 	session, err := o.createSession(ctx, user.ID)
 	if err != nil {
 		return nil, withUserIDContext(
@@ -332,6 +365,117 @@ func (o *OAuth2Service) Unlink(ctx context.Context, userID UserID, provider stri
 
 	o.logAuth("oauth_unlink", userID, "provider", provider)
 	return nil
+}
+
+// reconcileIdPRoles makes the identity provider authoritative for the
+// user's mapped roles in the global ("*") domain: the mapper's result
+// REPLACES the roles an earlier mapping put there, and it runs on every
+// login, so a user removed from an IdP group is demoted at the next login.
+// The plain-user roles every account is registered with (viewer, user)
+// stay: an empty mapping yields a plain user, never a roleless account.
+// Memberships in real tenants are never touched, and an unchanged mapping
+// writes no event.
+//
+// Failure posture: a mapper error or an unknown role name leaves the roles
+// untouched and the login succeeds (logged); a failed grant command fails
+// the login, because a session issued with stale elevated roles is worse
+// than a refused login.
+// reconcileIdPRoles makes the identity provider authoritative for the
+// user's roles in the global ("*") domain: the mapper's result REPLACES
+// whatever the user held there, and it runs on every login, so a user
+// removed from an IdP group is demoted at the next login. An empty result
+// removes the global membership, which leaves a plain user (the first-login
+// roles live in the user's own domain and are untouched). Memberships in
+// real tenants are never touched, and an unchanged mapping writes no event.
+//
+// Failure posture: a mapper error or an unknown role name leaves the roles
+// untouched and the login succeeds (logged); a failed grant command fails
+// the login, because a session issued with stale elevated roles is worse
+// than a refused login.
+func (o *OAuth2Service) reconcileIdPRoles(
+	ctx context.Context,
+	provider string,
+	userID UserID,
+	info OAuth2UserInfo,
+) error {
+	if o.roleMapper == nil {
+		return nil
+	}
+	mapped, err := o.roleMapper(ctx, info.Claims)
+	if err != nil {
+		o.logger.Warn("oauth2 role mapping failed; roles left unchanged",
+			"error", err, "provider", provider, "user_id", userID.Get())
+		o.logAuth("oauth_roles_unchanged", userID, "provider", provider, "reason", "mapper_error")
+		return nil
+	}
+	roles := make([]Role, 0, len(mapped))
+	for _, role := range mapped {
+		if !role.Valid() {
+			o.logger.Warn("oauth2 role mapping returned an unknown role; roles left unchanged",
+				"role", string(role), "provider", provider, "user_id", userID.Get())
+			o.logAuth("oauth_roles_unchanged", userID, "provider", provider, "reason", "unknown_role")
+			return nil
+		}
+		roles = append(roles, role)
+	}
+
+	actorID := ActorIDFromUser(userID)
+	domain := NewTenantID(identitymodel.WildcardDomain)
+	current, exists := o.globalMembershipRoles(actorID)
+	if exists && equalRoleSets(current, roles) {
+		return nil
+	}
+
+	switch {
+	case len(roles) == 0:
+		if !exists {
+			return nil
+		}
+		err = o.dispatcher.Dispatch(ctx, identitymodel.NewRemoveMemberCmd(actorID, domain))
+	case exists:
+		err = o.dispatcher.Dispatch(ctx, identitymodel.NewUpdateMemberRolesCmd(actorID, domain, roles))
+	default:
+		err = o.dispatcher.Dispatch(ctx, identitymodel.NewAddMemberCmd(actorID, domain, roles))
+	}
+	if err != nil {
+		return classifyOAuth2DispatchError(o.classifyError, err, userID, "provider", provider)
+	}
+	o.logAuth("oauth_roles_applied", userID, "provider", provider, "roles", len(roles))
+	return nil
+}
+
+// globalMembershipRoles reports the roles the actor holds in the global
+// ("*") domain. Without a membership read model it always reports "none",
+// so the caller writes the grant unconditionally (correct, only noisier).
+func (o *OAuth2Service) globalMembershipRoles(actorID ActorID) ([]Role, bool) {
+	if o.memberships == nil {
+		return nil, false
+	}
+	membership, ok := o.memberships.FindByAggregateID(
+		identitymodel.DeriveMembershipID(actorID, NewTenantID(identitymodel.WildcardDomain)),
+	)
+	if !ok {
+		return nil, false
+	}
+	return membership.Roles, true
+}
+
+// equalRoleSets compares two role slices as sets.
+func equalRoleSets(a, b []Role) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	seen := make(map[Role]int, len(a))
+	for _, role := range a {
+		seen[role]++
+	}
+	for _, role := range b {
+		seen[role]--
+		if seen[role] < 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // matchOrCreateUser finds an existing user by provider+subject (stable ID),

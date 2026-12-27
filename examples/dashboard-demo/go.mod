@@ -3,15 +3,15 @@ module github.com/larsartmann/cqrs-htmx/examples/dashboard-demo
 go 1.27
 
 require (
-	github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.18.1
-	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
+	github.com/larsartmann/cqrs-htmx/dashboardui/v4 v4.19.0
+	github.com/larsartmann/cqrs-htmx/v4 v4.20.0
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-cqrs-lite/event/v4/eventtest v0.4.0
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
 	github.com/larsartmann/go-cqrs-lite/listing/v4 v4.4.4
 	github.com/larsartmann/go-cqrs-lite/projectionhost/v4 v4.7.2
-	github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1
+	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0
 	github.com/larsartmann/go-cqrs-lite/snapshot/v4 v4.7.0
 	github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2
 	github.com/larsartmann/httputil v1.9.1
@@ -34,7 +34,7 @@ require (
 	github.com/justinas/nosurf v1.2.0 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
+	github.com/larsartmann/go-atomic-write v0.8.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
 	github.com/larsartmann/go-cqrs-lite/commandlifecycle/v4 v4.3.2 // indirect
@@ -44,18 +44,19 @@ require (
 	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.5 // indirect
 	github.com/larsartmann/go-cqrs-lite/projection/v4 v4.4.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 // indirect
+	github.com/larsartmann/go-cqrs-lite/search/v4 v4.0.0 // indirect
 	github.com/larsartmann/go-error-family v0.12.0 // indirect
-	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
-	github.com/larsartmann/go-etag/server v0.6.2 // indirect
+	github.com/larsartmann/go-etag/entitytag v0.7.0 // indirect
+	github.com/larsartmann/go-etag/server v0.7.0 // indirect
 	github.com/larsartmann/go-flightrecorder v0.2.2 // indirect
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
 	github.com/larsartmann/go-sse v0.7.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
-	github.com/larsartmann/templ-components v1.28.0 // indirect
-	github.com/larsartmann/templ-components/errorpage v1.28.0 // indirect
-	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
-	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
-	github.com/larsartmann/templ-components/utils v1.28.0 // indirect
+	github.com/larsartmann/templ-components v1.30.1 // indirect
+	github.com/larsartmann/templ-components/errorpage v1.30.1 // indirect
+	github.com/larsartmann/templ-components/htmx v1.30.1 // indirect
+	github.com/larsartmann/templ-components/icons v1.30.1 // indirect
+	github.com/larsartmann/templ-components/utils v1.30.1 // indirect
 	github.com/maruel/natural v1.3.0 // indirect
 	github.com/oklog/ulid/v2 v2.1.2 // indirect
 	github.com/rogpeppe/go-internal v1.16.0 // indirect

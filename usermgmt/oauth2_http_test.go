@@ -83,18 +83,7 @@ func TestHandler_OAuth2Callback_RegistrationClosed_Returns403(t *testing.T) {
 	mux := http.NewServeMux()
 	h.RegisterOAuth2Routes(mux)
 
-	beginReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/begin", nil)
-	beginW := httptest.NewRecorder()
-	mux.ServeHTTP(beginW, beginReq)
-	assertStatusCode(t, beginW, http.StatusFound)
-	parsedURL, err := url.Parse(beginW.Header().Get("Location"))
-	if err != nil {
-		t.Fatalf("parse redirect URL: %v", err)
-	}
-	state := parsedURL.Query().Get("state")
-	if state == "" {
-		t.Fatal("redirect URL missing state")
-	}
+	state := mustOAuth2State(t, mux)
 
 	cbReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/callback?code=test-code&state="+state, nil)
 	cbW := httptest.NewRecorder()
@@ -111,21 +100,7 @@ func TestHandler_OAuth2Callback_Success(t *testing.T) {
 	mux := http.NewServeMux()
 	h.RegisterOAuth2Routes(mux)
 
-	// Step 1: Begin login to get a valid state
-	beginReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/begin", nil)
-	beginW := httptest.NewRecorder()
-	mux.ServeHTTP(beginW, beginReq)
-	assertStatusCode(t, beginW, http.StatusFound)
-
-	// Extract state from the Location header redirect URL
-	parsedURL, err := url.Parse(beginW.Header().Get("Location"))
-	if err != nil {
-		t.Fatalf("parse redirect URL: %v", err)
-	}
-	state := parsedURL.Query().Get("state")
-	if state == "" {
-		t.Fatal("redirect URL missing state")
-	}
+	state := mustOAuth2State(t, mux)
 
 	// Step 2: Complete callback with valid state + code
 	cbReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/callback?code=test-code&state="+state, nil)

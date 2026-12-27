@@ -1,0 +1,21 @@
+CSRFMiddleware(*Bundle) func(http.Handler) http.Handler
+Close(*Bundle) error
+DroppedEvents(sseHubStats) int64
+Handler(*Bundle, *http.ServeMux) http.Handler
+Middleware(*Bundle) func(http.Handler) http.Handler
+Mount(*Bundle, *http.ServeMux)
+MustNew(Config) *Bundle
+New(Config) (*Bundle, error)
+NewShell(Config) (*Bundle, error)
+RequireSession(http.Handler) http.Handler
+RequireSessionRedirect(string) func(http.Handler) http.Handler
+RoutePostures(*Bundle) []cqrshtmx.RoutePosture
+Run(*Bundle, context.Context, string) error
+RunHandler(*Bundle, context.Context, string, http.Handler) error
+RunWithAppkit(*Bundle, context.Context, string, http.Handler) error
+SessionMiddleware(*Bundle) func(http.Handler) http.Handler
+SubscriberCount(sseHubStats) int
+SyncClientScriptTag(*Bundle) string
+type Bundle
+type Config
+type Stores

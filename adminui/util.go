@@ -255,7 +255,7 @@ func pagerSortOf(sort []string) string {
 // toggling a status chip keeps the sort (the chip row is built by
 // userFilterChipsList in models.go, whose vocabulary predates sort; the href
 // is state, not identity, so appending the param here keeps one chip table).
-func userChipWithSort(chip userFilterChip, sort string) userFilterChip {
+func userChipWithSort(chip filterChip, sort string) filterChip {
 	if sort == "" {
 		return chip
 	}

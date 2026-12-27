@@ -37,6 +37,69 @@ type tenantDuplicatesData struct {
 	BasePath string
 }
 
+// mergeOption is one survivor choice of a merge form: the posted value and
+// its label.
+type mergeOption struct {
+	Value string
+	Label string
+}
+
+// mergeSurvivorFields is the survivor picker, the reason and the merge button
+// every merge form posts (name="survivor", name="reason", submit).
+// buttonAttrs rides on the button; the merge forms that post the surrounding
+// form element pass nil.
+templ mergeSurvivorFields(p pageData, options []mergeOption, buttonAttrs templ.Attributes) {
+	<select name="survivor" class="input" aria-label={ p.label(labelMergeAriaSurvivor) }>
+		for _, option := range options {
+			<option value={ option.Value }>{ option.Label }</option>
+		}
+	</select>
+	<input type="text" name="reason" placeholder={ p.label(labelMergePhReason) } class="input" aria-label={ p.label(labelMergeAriaReason) }/>
+	@display.Button(display.ButtonProps{
+		Text:    p.label(labelMergeActionMerge),
+		Type:    display.ButtonHTMLSubmit,
+		Variant: display.ButtonDanger,
+		BaseProps: utils.BaseProps{
+			Attrs: buttonAttrs,
+		},
+	})
+}
+
+// userMergeOptions lists the survivors a duplicate user row can merge into.
+func userMergeOptions(row duplicateUserRow) []mergeOption {
+	options := make([]mergeOption, 0, len(row.Survivor))
+	for _, survivor := range row.Survivor {
+		options = append(options, mergeOption{Value: survivor.ID.Get().String(), Label: survivor.Email})
+	}
+
+	return options
+}
+
+// duplicateTenantMergeOptions lists the other tenants of a duplicate cluster.
+func duplicateTenantMergeOptions(group usermgmt.DuplicateTenantGroup, tenant *usermgmt.Tenant) []mergeOption {
+	options := make([]mergeOption, 0, len(group.Tenants))
+	for _, other := range group.Tenants {
+		if other.ID.Get() != tenant.ID.Get() {
+			options = append(options, mergeOption{Value: other.ID.Get(), Label: other.Name})
+		}
+	}
+
+	return options
+}
+
+// tenantDetailMergeOptions lists every other live tenant the detail page can
+// merge its tenant into.
+func tenantDetailMergeOptions(candidates []tenantSwitchOption) []mergeOption {
+	options := make([]mergeOption, 0, len(candidates))
+	for _, other := range candidates {
+		if !other.Current {
+			options = append(options, mergeOption{Value: other.ID, Label: other.DisplayName})
+		}
+	}
+
+	return options
+}
+
 templ userDuplicatesPage(p pageData, d userDuplicatesData) {
 	@Layout(p, userDuplicatesContent(p, d))
 }
@@ -99,20 +162,11 @@ templ duplicateUserRowTR(p pageData, d userDuplicatesData, row duplicateUserRow)
 		<td class={ "px-4 py-2 " + metadataTextClass }>{ row.User.CreatedAt.Format("2006-01-02 15:04") }</td>
 		<td class="px-4 py-2">
 			<form class="flex flex-wrap items-center gap-2" hx-post={ d.BasePath + "/users/" + row.User.ID.Get().String() + "/merge" } hx-target="this">
-				<select name="survivor" class="input" aria-label={ p.label(labelMergeAriaSurvivor) }>
-					for _, survivor := range row.Survivor {
-						<option value={ survivor.ID.Get().String() }>{ survivor.Email }</option>
-					}
-				</select>
-				<input type="text" name="reason" placeholder={ p.label(labelMergePhReason) } class="input" aria-label={ p.label(labelMergeAriaReason) }/>
-				@display.Button(display.ButtonProps{
-					Text:    p.label(labelMergeActionMerge),
-					Type:    display.ButtonHTMLSubmit,
-					Variant: display.ButtonDanger,
-					BaseProps: utils.BaseProps{
-						Attrs: templ.Attributes{"hx-post": templ.SafeURL(d.BasePath + "/users/" + row.User.ID.Get().String() + "/merge")},
-					},
-				})
+				@mergeSurvivorFields(
+					p,
+					userMergeOptions(row),
+					templ.Attributes{"hx-post": templ.SafeURL(d.BasePath + "/users/" + row.User.ID.Get().String() + "/merge")},
+				)
 			</form>
 		</td>
 	</tr>
@@ -195,19 +249,7 @@ templ duplicateTenantRowTR(
 		</td>
 		<td class="px-4 py-2">
 			<form class="flex flex-wrap items-center gap-2" hx-post={ d.BasePath + "/tenants/" + tenant.ID.Get() + "/merge" } hx-target="this">
-				<select name="survivor" class="input" aria-label={ p.label(labelMergeAriaSurvivor) }>
-					for _, other := range group.Tenants {
-						if other.ID.Get() != tenant.ID.Get() {
-							<option value={ other.ID.Get() }>{ other.Name }</option>
-						}
-					}
-				</select>
-				<input type="text" name="reason" placeholder={ p.label(labelMergePhReason) } class="input" aria-label={ p.label(labelMergeAriaReason) }/>
-				@display.Button(display.ButtonProps{
-					Text:    p.label(labelMergeActionMerge),
-					Type:    display.ButtonHTMLSubmit,
-					Variant: display.ButtonDanger,
-				})
+				@mergeSurvivorFields(p, duplicateTenantMergeOptions(group, tenant), nil)
 			</form>
 		</td>
 	</tr>

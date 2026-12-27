@@ -1,0 +1,13 @@
+# Byte budget for every first-party browser script a Go file embeds
+# (scripts/checks/check-browser-script-size.sh; wired into check-modules and CI).
+# Columns: path<TAB>max raw bytes<TAB>note. The ceiling is the size at adoption
+# rounded up to the next 8 KiB. A new embedded script FAILS the gate until it has a
+# row, a row for a script that is gone fails too: a row is a decision.
+# `nix run .#check-browser-script-size -- --report` prints raw, gzip and min+gzip.
+
+adminui/assets/admin.js	57344	admin panel behavior (52.0 KB raw, 6.9 KB min+gzip at adoption)
+htmx/extensions/cqrs-query.js	8192	the cqrs-query HTMX extension
+loginpage/assets/login.js	16384	login page behavior
+sync/sync-client.js	32768	offline-sync client (ADR-0056)
+sync/sync-worker.js	32768	offline-sync worker (ADR-0056)
+tracking/tracker.js	24576	client tracker (40 % comments, 2026-11-30)

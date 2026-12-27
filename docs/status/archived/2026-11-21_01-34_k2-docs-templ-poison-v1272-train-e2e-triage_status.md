@@ -1,6 +1,6 @@
 # Status report — verdict-wave close-out, the templ substitution poison, the v1.27.2 family train, and the e2e triage it owes (2026-11-21 01:34)
 
-> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_01-34_hash-poison-fix-reexport-heal-v1272-train-e2e-accent-red_status.md`](../2026-11-21_01-34_hash-poison-fix-reexport-heal-v1272-train-e2e-accent-red_status.md), which duplicate same-minute draft: the committed hash-poison report carries the full scope; this first draft was superseded before commit. Strike depth:
+> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_01-34_hash-poison-fix-reexport-heal-v1272-train-e2e-accent-red_status.md`](2026-11-21_01-34_hash-poison-fix-reexport-heal-v1272-train-e2e-accent-red_status.md), which duplicate same-minute draft: the committed hash-poison report carries the full scope; this first draft was superseded before commit. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-21 (round-23 (2026-11-21)).**
 

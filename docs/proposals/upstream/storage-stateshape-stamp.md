@@ -1,5 +1,7 @@
 # Upstream draft: go-cqrs-lite/storage — SQL snapshot store drops the StateShape stamp
 
+> Status 2026-12-04: MOOT, upstream go-cqrs-lite#117 is closed and the fix shipped in storage v4.11.2.
+
 Target: github.com/LarsArtmann/go-cqrs-lite/storage v4.11.1 (newest published
 tag — re-verified 2026-10-31 via ls-remote after the 2026-10-25 audit).
 

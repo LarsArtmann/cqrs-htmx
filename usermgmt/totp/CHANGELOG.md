@@ -4,11 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [v4.12.2] - 2026-12-15
 
 ### Fixed
 
-- **Negative `Window` is clamped to the default (2026-10-25, S39).** `ValidateCode` widens the acceptance window via `uint(Skew)`, so `Window: -3` silently became a ~4-billion-step (multi-year) skew instead of an error; `New` clamps any `Window <= 0` to the default of 1. Pinned by `TestNewNegativeWindowClampedToDefault`.
+- **Negative `Window` is clamped to the default (2026-10-25, S39).** `ValidateCode` widens the acceptance window via `uint(Skew)`, so `Window: -3` silently became a multi-billion-step (multi-year) skew instead of an error; `New` clamps any `Window <= 0` to the default of 1. Pinned by `TestNewNegativeWindowClampedToDefault`.
 
 ## [v4.12.1] - 2026-10-11
 

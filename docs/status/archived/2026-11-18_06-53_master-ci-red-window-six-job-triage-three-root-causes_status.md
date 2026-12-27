@@ -1,6 +1,6 @@
 # Master CI red window — six jobs triaged, five root causes fixed, three landed
 
-> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md`](../2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md), which the 08-45 report receipts the same master-CI root-cause classes healed (corpus/tail ratchet re-trues, the cqrs-lint shadow-binary class retired, the lint-leg verdict) and adds gotcha 68 for the transient class the triage named. Strike depth:
+> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md`](2026-11-21_08-45_master-ci-heal-composite-bill-fast-slice-and-harvest_status.md), which the 08-45 report receipts the same master-CI root-cause classes healed (corpus/tail ratchet re-trues, the cqrs-lint shadow-binary class retired, the lint-leg verdict) and adds gotcha 68 for the transient class the triage named. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-21 (round-48).**
 

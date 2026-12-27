@@ -6,7 +6,6 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -390,20 +389,7 @@ func TestSessionAudit_OAuth2LoginEmitsSessionStarted(t *testing.T) {
 	mux := http.NewServeMux()
 	h.RegisterOAuth2Routes(mux)
 
-	beginReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/begin", nil)
-	beginW := httptest.NewRecorder()
-	mux.ServeHTTP(beginW, beginReq)
-	assertStatusCode(t, beginW, http.StatusFound)
-
-	parsedURL, err := url.Parse(beginW.Header().Get("Location"))
-	if err != nil {
-		t.Fatalf("parse redirect URL: %v", err)
-	}
-
-	state := parsedURL.Query().Get("state")
-	if state == "" {
-		t.Fatal("redirect URL missing state")
-	}
+	state := mustOAuth2State(t, mux)
 
 	cbReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/callback?code=test-code&state="+state, nil)
 	cbW := httptest.NewRecorder()

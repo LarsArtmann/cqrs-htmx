@@ -3,14 +3,14 @@ module github.com/larsartmann/cqrs-htmx/examples/catalog-demo
 go 1.27
 
 require (
-	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.15.1
+	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
-	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0
+	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.1
 	github.com/larsartmann/go-cqrs-lite/deriver/v4 v4.5.0
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
-	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.26.1
-	github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.1
+	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.27.0
+	github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0
 	github.com/larsartmann/go-cqrs-lite/systemscenario/v4 v4.3.1
 	github.com/larsartmann/httputil v1.9.1
 )
@@ -43,7 +43,7 @@ require (
 	github.com/knadh/koanf/v2 v2.4.1 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
+	github.com/larsartmann/go-atomic-write v0.8.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
 	github.com/larsartmann/go-cqrs-lite/claiming/v4 v4.0.2 // indirect
@@ -53,25 +53,25 @@ require (
 	github.com/larsartmann/go-cqrs-lite/dispatcher/v4 v4.5.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/metaengine/projectionadapter/v4 v4.6.3 // indirect
-	github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.9.2 // indirect
+	github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.10.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.5 // indirect
 	github.com/larsartmann/go-cqrs-lite/projection/v4 v4.4.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/projectionhost/v4 v4.7.2 // indirect
-	github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1 // indirect
+	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/schema/v4 v4.7.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/snapshot/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.7.0 // indirect
 	github.com/larsartmann/go-error-family v0.12.0 // indirect
-	github.com/larsartmann/go-etag/entitytag v0.6.2 // indirect
-	github.com/larsartmann/go-etag/server v0.6.2 // indirect
+	github.com/larsartmann/go-etag/entitytag v0.7.0 // indirect
+	github.com/larsartmann/go-etag/server v0.7.0 // indirect
 	github.com/larsartmann/go-flightrecorder v0.2.2 // indirect
 	github.com/larsartmann/go-sse v0.7.0 // indirect
 	github.com/larsartmann/go-sse/sseparse v0.2.1 // indirect
-	github.com/larsartmann/templ-components v1.28.0 // indirect
-	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
-	github.com/larsartmann/templ-components/icons v1.28.0 // indirect
-	github.com/larsartmann/templ-components/utils v1.28.0 // indirect
+	github.com/larsartmann/templ-components v1.30.1 // indirect
+	github.com/larsartmann/templ-components/htmx v1.30.1 // indirect
+	github.com/larsartmann/templ-components/icons v1.30.1 // indirect
+	github.com/larsartmann/templ-components/utils v1.30.1 // indirect
 	github.com/lithammer/shortuuid/v3 v3.0.7 // indirect
 	github.com/maruel/natural v1.3.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect

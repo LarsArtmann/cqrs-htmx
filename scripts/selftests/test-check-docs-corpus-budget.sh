@@ -51,31 +51,31 @@ make_docs "$R"
 printf '5\n' >"$R/docs/CORPUS_BASELINE"
 out=$(run "$R" --ratchet)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "within the ratchet"; then ok "1-at-baseline"; else bad "1-at-baseline" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "within the ratchet" <<<"$out"; then ok "1-at-baseline"; else bad "1-at-baseline" "rc=$rc $out"; fi
 
 # 2. above the baseline
 printf '4\n' >"$R/docs/CORPUS_BASELINE"
 out=$(run "$R" --ratchet)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "exceed the baseline of 4 by 1"; then ok "2-growth-fails"; else bad "2-growth-fails" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "exceed the baseline of 4 by 1" <<<"$out"; then ok "2-growth-fails"; else bad "2-growth-fails" "rc=$rc $out"; fi
 
 # 3. below the baseline warns but passes
 printf '9\n' >"$R/docs/CORPUS_BASELINE"
 out=$(run "$R" --ratchet)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "BELOW the baseline of 9"; then ok "3-below-warns"; else bad "3-below-warns" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "BELOW the baseline of 9" <<<"$out"; then ok "3-below-warns"; else bad "3-below-warns" "rc=$rc $out"; fi
 
 # 4. missing baseline
 rm -f "$R/docs/CORPUS_BASELINE"
 out=$(run "$R" --ratchet)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "needs .*CORPUS_BASELINE"; then ok "4-missing-baseline"; else bad "4-missing-baseline" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "needs .*CORPUS_BASELINE" <<<"$out"; then ok "4-missing-baseline"; else bad "4-missing-baseline" "rc=$rc $out"; fi
 
 # 5. malformed baseline
 printf 'many\n' >"$R/docs/CORPUS_BASELINE"
 out=$(run "$R" --ratchet)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "must contain a single integer"; then ok "5-malformed-baseline"; else bad "5-malformed-baseline" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "must contain a single integer" <<<"$out"; then ok "5-malformed-baseline"; else bad "5-malformed-baseline" "rc=$rc $out"; fi
 
 # 6. --update-baseline
 out=$(run "$R" --update-baseline)
@@ -86,12 +86,12 @@ if [ "$rc" -eq 0 ] && [ "$(tr -d '[:space:]' <"$R/docs/CORPUS_BASELINE")" = "5" 
 printf '1\n' >"$R/docs/CORPUS_BASELINE"
 out=$(run "$R")
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "5 line(s) across 2 markdown file(s)"; then ok "7-report-mode"; else bad "7-report-mode" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "5 line(s) across 2 markdown file(s)" <<<"$out"; then ok "7-report-mode"; else bad "7-report-mode" "rc=$rc $out"; fi
 
 # 8. --files table
 out=$(run "$R" --files)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "docs/status" && printf '%s' "$out" | grep -q "docs/guides"; then ok "8-files-table"; else bad "8-files-table" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "docs/status" <<<"$out" && grep -q "docs/guides" <<<"$out"; then ok "8-files-table"; else bad "8-files-table" "rc=$rc $out"; fi
 
 # 9. empty docs tree
 E="$WORK/empty"
@@ -99,7 +99,7 @@ mkdir -p "$E/docs"
 printf '0\n' >"$E/docs/CORPUS_BASELINE"
 out=$(run "$E" --ratchet)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "0 line(s) across 0 markdown file(s)"; then ok "9-empty-tree"; else bad "9-empty-tree" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "0 line(s) across 0 markdown file(s)" <<<"$out"; then ok "9-empty-tree"; else bad "9-empty-tree" "rc=$rc $out"; fi
 
 echo "corpus-budget self-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

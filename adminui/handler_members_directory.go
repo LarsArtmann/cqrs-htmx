@@ -9,7 +9,6 @@ import (
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
-	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 )
 
 // membersDirectoryData drives the global membership directory page
@@ -67,13 +66,7 @@ func parseDirectorySort(raw string) string {
 // matchesDirectorySearch reports whether q occurs in the member's email or
 // display name (case-insensitive). An empty q matches every row.
 func matchesDirectorySearch(row membersDirectoryRow, q string) bool {
-	if q == "" {
-		return true
-	}
-	needle := strings.ToLower(q)
-
-	return strings.Contains(strings.ToLower(row.Email), needle) ||
-		strings.Contains(strings.ToLower(row.Name), needle)
+	return matchesSearch(q, row.Email, row.Name)
 }
 
 // parseDirectoryRoleFilter normalizes the role chip: only an assignable role
@@ -137,10 +130,8 @@ func (h *Handler) directoryRows(ctx context.Context) []membersDirectoryRow {
 	rows := make([]membersDirectoryRow, 0)
 	for _, t := range h.config.Service.AllTenants() {
 		for _, m := range h.config.Service.TenantMembers(ctx, t.ID) {
-			row := membersDirectoryRow{
-				Tenant: t,
-				Actor:  m.ActorID, Roles: m.Roles, AddedAt: m.AddedAt,
-			}
+			member := memberRow{Actor: m.ActorID, Roles: m.Roles, AddedAt: m.AddedAt}
+			row := membersDirectoryRow{Tenant: t, memberRow: member}
 			if userID, ok := identitymodel.ActorIDAsUserID(m.ActorID); ok {
 				if user, found := h.lookupUser(userID); found {
 					row.Email = user.Email
@@ -195,7 +186,7 @@ func (h *Handler) membersDirectory(w http.ResponseWriter, r *http.Request, user 
 		Page:     page, TotalPages: totalPages,
 	}
 	p := h.page("Membership directory", patternMembers, user, r)
-	if htmx.RenderPartial(r) {
+	if wantsFragment(r) {
 		renderPartial(w, r, membersDirectoryTableContent(p, d))
 		return
 	}

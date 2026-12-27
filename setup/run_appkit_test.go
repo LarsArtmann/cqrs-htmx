@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -475,4 +476,58 @@ func BenchmarkSpikeBaselineVsAppkit(b *testing.B) {
 			}
 		}
 	})
+}
+
+// TestRunWithAppkit_EndpointsListing pins Config.AppkitEndpoints on the
+// appkit serve path: the opt-in listing mounts and carries the bundle's
+// catch-all row, because runWithAppkit registers the handler through
+// Service.Handle (a direct Mux.Handle row would be served but absent).
+func TestRunWithAppkit_EndpointsListing(t *testing.T) {
+	bundle := MustNew(Config{
+		Title: "endpoints-listing",
+		AppkitEndpoints: &appkit.EndpointsConfig{
+			AllowUnauthenticated: true,
+		},
+	})
+	defer func() { _ = bundle.Close() }()
+
+	addr := freeLocalAddr(t)
+	stop := serveInBackground(t, func(ctx context.Context, addr string, h http.Handler) error {
+		return bundle.runWithAppkit(ctx, addr, h, testDrainDelay, appkit.LogLevelError)
+	}, addr, nil)
+	defer stop()
+
+	req, err := http.NewRequestWithContext(
+		context.Background(), http.MethodGet, "http://"+addr+"/endpoints", nil)
+	if err != nil {
+		t.Fatalf("build request: %v", err)
+	}
+
+	req.Header.Set("Accept", "application/json")
+
+	client := &http.Client{Timeout: 2 * time.Second}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		t.Fatalf("get /endpoints: %v", err)
+	}
+
+	defer func() { _ = resp.Body.Close() }()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatalf("read body: %v", err)
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d, want 200; body = %s", resp.StatusCode, body)
+	}
+
+	if !strings.Contains(string(body), `"pattern":"/"`) {
+		t.Errorf("listing must carry the bundle catch-all row, got %s", body)
+	}
+
+	if !strings.Contains(string(body), "cqrs-htmx bundle") {
+		t.Errorf("listing must carry the bundle row summary, got %s", body)
+	}
 }

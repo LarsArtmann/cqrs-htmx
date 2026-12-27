@@ -3,11 +3,18 @@
 #
 # Runs every guard of verify-tag.sh against a corpus of fixture go.mods
 # (scripts/testdata/verify-tag/) inside a throwaway git clone with a local
-# bare remote as `origin`. Everything is off-line; --dry-run means no tag
-# is ever created and no signing key is needed.
+# bare remote as `origin`. Everything is off-line; --dry-run means the
+# corpus cases never create a tag and never need a signing key.
 #
 # The corpus includes the REAL poisoned go.mod of setup/v4.8.1 — the
 # regression anchor for the incident that produced this protocol.
+#
+# Subject pins (real annotated tags, off-line — a fake gpg program signs,
+# nothing is ever pushed):
+#   root tag subject    -> "root", never the directory name "." (2026-11-28)
+#   nested tag subject  -> the import-path suffix, usermgmt/totp, by
+#                          decision 2026-12-04 (no mapping arm, so no second
+#                          display-name vocabulary is minted)
 #
 # Usage: ./scripts/selftests/test-verify-tag.sh
 # Exit: 0 = all tests pass, 1 = at least one test fails
@@ -210,6 +217,54 @@ else
   fail=$((fail + 1))
 fi
 
+# --- Nested-module tag subjects keep the import-path suffix -------------------
+# No mapping arm exists for the nested modules (usermgmt/totp, webauthn,
+# oauth2) BY DECISION (2026-12-04): SUBJECT_MOD stays the module dir, so the
+# tag message is the module part of the tag name. This case drives the REAL
+# tag path (no --dry-run): a throwaway fake-gpg program signs off-line, and
+# the child-env GIT_CONFIG_* override beats any harness-injected gpg.program
+# wrapper (env git config outranks repo-local config).
+mkdir -p usermgmt/totp
+cat >usermgmt/totp/go.mod <<'GOMOD'
+module github.com/larsartmann/cqrs-htmx/usermgmt/totp/v4
+
+go 1.26.7
+GOMOD
+git add usermgmt/totp
+git commit -q -m "nested totp module"
+cat >"$WORK/fake-gpg" <<'FAKEGPG'
+#!/usr/bin/env bash
+# fixture-only signer: exit 0, armor on stdout, SIG_CREATED status on fd 2
+cat >/dev/null
+echo "[GNUPG:] SIG_CREATED " >&2
+cat <<'ARMOR'
+-----BEGIN PGP SIGNATURE-----
+
+fakesignature
+-----END PGP SIGNATURE-----
+ARMOR
+FAKEGPG
+chmod +x "$WORK/fake-gpg"
+git config gpg.format openpgp
+git config gpg.program "$WORK/fake-gpg"
+set +e
+nested_out="$(GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=gpg.program \
+  GIT_CONFIG_VALUE_0="$WORK/fake-gpg" bash "$VERIFY" usermgmt/totp v4.8.1 2>&1)"
+nested_rc=$?
+set -e
+nested_subject="$(git tag -l --format='%(contents:subject)' usermgmt/totp/v4.8.1)"
+if [ "$nested_rc" -eq 0 ] &&
+  [ "$(git cat-file -t usermgmt/totp/v4.8.1)" = "tag" ] &&
+  [ "$nested_subject" = "usermgmt/totp v4.8.1" ]; then
+  echo "  PASS: nested usermgmt/totp tag subject is 'usermgmt/totp v4.8.1'"
+  pass=$((pass + 1))
+else
+  echo "  FAIL: nested usermgmt/totp tag path exit $nested_rc, subject '$nested_subject' — must be exactly 'usermgmt/totp v4.8.1':"
+  # shellcheck disable=SC2001
+  echo "$nested_out" | sed 's/^/        /'
+  fail=$((fail + 1))
+fi
+
 echo ""
 echo "Results: $pass passed, $fail failed"
 echo ""
@@ -219,4 +274,4 @@ if [ "$fail" -gt 0 ]; then
   exit 1
 fi
 
-echo "All tests passed."
+echo "All $pass tests passed."

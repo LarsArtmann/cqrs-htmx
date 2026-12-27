@@ -21,7 +21,7 @@ check() { # check <name> <expected-rc> <actual-rc> <required-grep> <output>
     failures=$((failures + 1))
     return
   fi
-  if [ -n "$pattern" ] && ! printf '%s\n' "$out" | grep -q "$pattern"; then
+  if [ -n "$pattern" ] && ! grep -q "$pattern" <<<"$out"; then
     echo "FAIL $name: output missing '$pattern'"
     echo "$out" | head -5
     failures=$((failures + 1))
@@ -116,7 +116,7 @@ check "green output carries counts" 0 $? 'added' "$out"
 bash "$GATE" "$REPO" >/dev/null 2>&1 </dev/null || true
 argv=$(cat "$TMP/stub-green.argv")
 for needle in "--baseline" "--exit-code" "docs/analysis/branching-flow-baseline.sarif" "--exclude-generated"; do
-  if ! printf '%s' "$argv" | grep -q -- "$needle"; then
+  if ! grep -q -- "$needle" <<<"$argv"; then
     echo "FAIL flag-wiring pin: tool argv missing '$needle'"
     echo "argv: $argv"
     failures=$((failures + 1))

@@ -24,7 +24,7 @@ import (
 // users that fail [Config.Authorizer], receive 401/403.
 type Handler struct {
 	config       Config
-	nav          []navItem
+	nav          []NavLink
 	adminCSS     http.Handler
 	adminJS      http.Handler
 	adminFavicon http.Handler
@@ -45,6 +45,9 @@ type Handler struct {
 	// memberCount is the read seam behind the tenants list's member counts:
 	// one call is one TenantMembers query. Tests wrap it to count reads.
 	memberCount func(ctx context.Context, tenantID identitymodel.TenantID) int
+	// allTenants is the read seam behind the dashboard's platform stats: one
+	// call is one whole-fleet read. Tests wrap it to count reads.
+	allTenants func() []*usermgmt.Tenant
 }
 
 // New builds an admin panel from config, applying defaults to empty fields and
@@ -82,6 +85,7 @@ func New(config Config) (*Handler, error) {
 		adminFavicon: adminFavicon,
 		clock:        time.Now,
 		memberCount:  countTenantMembers(config.Service),
+		allTenants:   config.Service.AllTenants,
 	}
 	h.nav = buildNav(config, h.labels)
 	h.table = h.buildRouteTable()
@@ -96,16 +100,16 @@ func New(config Config) (*Handler, error) {
 // the consumer's ExtraNav entries (verbatim hrefs), then the optional
 // dashboardui cross-link. ExtraNav precedes the cross-link so consumer
 // ordering is stable regardless of DashboardURL.
-func buildNav(config Config, labels map[string]string) []navItem {
-	var nav []navItem
+func buildNav(config Config, labels map[string]string) []NavLink {
+	var nav []NavLink
 	if config.Mode == ModeTenantAdmin {
-		nav = []navItem{
+		nav = []NavLink{
 			{Href: "/", Label: label(labels, labelNavDashboard), Icon: iconDashboard},
 			{Href: "/members", Label: label(labels, labelNavMembers), Icon: iconMembers},
 			{Href: "/audit", Label: label(labels, labelNavAudit), Icon: iconAudit},
 		}
 	} else {
-		nav = []navItem{
+		nav = []NavLink{
 			{Href: "/", Label: label(labels, labelNavDashboard), Icon: iconDashboard},
 			{Href: patternUsers, Label: label(labels, labelNavUsers), Icon: iconUsers},
 			{Href: "/tenants", Label: label(labels, labelNavTenants), Icon: iconTenants},
@@ -118,12 +122,12 @@ func buildNav(config Config, labels map[string]string) []navItem {
 		if iconKey == "" {
 			iconKey = string(icons.Link)
 		}
-		nav = append(nav, navItem{Href: entry.Href, Label: entry.Label, Icon: iconKey, Verbatim: true})
+		nav = append(nav, NavLink{Href: entry.Href, Label: entry.Label, Icon: iconKey, Verbatim: true})
 	}
 	if config.DashboardURL != "" {
 		// CircleStack (the database glyph), not Chart: the built-in Dashboard
 		// entry already uses Chart, and two sidebar items must not share an icon.
-		nav = append(nav, navItem{
+		nav = append(nav, NavLink{
 			Href:     config.DashboardURL,
 			Label:    label(labels, labelNavEventStore),
 			Icon:     string(icons.CircleStack),
@@ -136,8 +140,10 @@ func buildNav(config Config, labels map[string]string) []navItem {
 // page builds the pageData shell for a page, marking the nav item whose Href
 // matches active. Pass active="/" for the dashboard. r is used to extract the
 // CSRF token (if a CSRF middleware is active); the token is empty otherwise.
+// Config.Layout rides along, so the Layout template can hand the page to the
+// consumer's shell.
 func (h *Handler) page(title, active string, user *identitymodel.User, r *http.Request) pageData {
-	nav := make([]navItem, len(h.nav))
+	nav := make([]NavLink, len(h.nav))
 	for i, n := range h.nav {
 		n.Active = n.Href == active
 		nav[i] = n
@@ -147,6 +153,7 @@ func (h *Handler) page(title, active string, user *identitymodel.User, r *http.R
 		BasePath:  h.config.BasePath,
 		Accent:    h.config.AccentColor,
 		Brand:     h.config.Title,
+		Layout:    h.config.Layout,
 		Nav:       nav,
 		User:      user,
 		LogoutURL: h.config.LogoutURL,

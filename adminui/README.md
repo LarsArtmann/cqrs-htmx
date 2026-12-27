@@ -371,24 +371,33 @@ GOEXPERIMENT=jsonv2 go test ./adminui/ -run XXX -bench BenchmarkUsersPageRender 
 
 ## Configuration
 
-| Field          | Purpose                                                                                                                                                                                                                                             | Default    |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `Service`      | The backing `*usermgmt.Service`. **Required.**                                                                                                                                                                                                      | —          |
-| `Title`        | Brand text in the sidebar / tab.                                                                                                                                                                                                                    | `"Admin"`  |
-| `BasePath`     | URL prefix the panel is mounted under.                                                                                                                                                                                                              | `"/admin"` |
-| `Mode`         | `ModeSuperAdmin` or `ModeTenantAdmin`.                                                                                                                                                                                                              | SuperAdmin |
-| `TenantID`     | Scopes a tenant-admin panel.                                                                                                                                                                                                                        | —          |
-| `AccentColor`  | Highlight color (CSS literal: #hex, rgb()/hsl(), or named; validated at `New`).                                                                                                                                                                     | indigo     |
-| `Authorizer`   | Access-control function.                                                                                                                                                                                                                            | role-based |
-| `LogoutURL`    | "Sign out" link target. Empty hides the link.                                                                                                                                                                                                       | —          |
-| `SSEURL`       | SSE endpoint for the live sync indicator AND the live-updates refresh trigger: when set, the layout carries `data-sse-url` and admin.js refreshes the stats region + visible lists on sync-client events. The panel itself opens no SSE connection. | disabled   |
-| `SSEHubStats`  | Source for two dashboard cards: live SSE subscribers + lifetime slow-consumer drops (amber when nonzero). Nil adds nothing; `setup` wires it automatically when its shared SSE/DataStar hub is enabled.                                             | —          |
-| `ExtraNav`     | Consumer-owned sidebar entries appended after the built-ins. Hrefs render                                                                                                                                                                           | —          |
-|                | VERBATIM (no `BasePath` prefix) — point at sibling surfaces (`/dashboard`,                                                                                                                                                                          |            |
-|                | `https://docs.example.com`). Empty `Label` or `Href` is rejected at `New`.                                                                                                                                                                          |            |
-| `DashboardURL` | Cross-links the sibling [dashboardui](../dashboardui) panel as an "Event                                                                                                                                                                            | hidden     |
-|                | store" sidebar entry. Pass its mount path (usually `"/dashboard/"`). For more                                                                                                                                                                       |            |
-|                | than one link, prefer `ExtraNav`.                                                                                                                                                                                                                   |            |
+| Field               | Purpose                                                                                                                                                                                                                                             | Default              |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `Service`           | The backing `*usermgmt.Service`. **Required.**                                                                                                                                                                                                      | —                    |
+| `Title`             | Brand text in the sidebar / tab.                                                                                                                                                                                                                    | `"Admin"`            |
+| `BasePath`          | URL prefix the panel is mounted under.                                                                                                                                                                                                              | `"/admin"`           |
+| `Mode`              | `ModeSuperAdmin` or `ModeTenantAdmin`.                                                                                                                                                                                                              | SuperAdmin           |
+| `TenantID`          | Scopes a tenant-admin panel.                                                                                                                                                                                                                        | —                    |
+| `AccentColor`       | Highlight color (CSS literal: #hex, rgb()/hsl(), or named; validated at `New`).                                                                                                                                                                     | indigo               |
+| `PageSize`          | Rows per page on the paginated lists (users, tenants, audit, search).                                                                                                                                                                               | 50 (clamped 10–200)  |
+| `ReadOnly`          | Mount without the write routes: mutating requests answer 405 structurally.                                                                                                                                                                          | false (full surface) |
+| `Authorizer`        | Access-control function.                                                                                                                                                                                                                            | role-based           |
+| `AuthorizerPosture` | Declares what `Authorizer` enforces, reported in the route manifest.                                                                                                                                                                                | role-gated           |
+| `LogoutURL`         | "Sign out" link target. Empty hides the link.                                                                                                                                                                                                       | —                    |
+| `SSEURL`            | SSE endpoint for the live sync indicator AND the live-updates refresh trigger: when set, the layout carries `data-sse-url` and admin.js refreshes the stats region + visible lists on sync-client events. The panel itself opens no SSE connection. | disabled             |
+| `SSEHubStats`       | Source for two dashboard cards: live SSE subscribers + lifetime slow-consumer drops (amber when nonzero). Nil adds nothing; `setup` wires it automatically when its shared SSE/DataStar hub is enabled.                                             | —                    |
+| `NonceFunc`         | CSP nonce source for inline scripts; default reads the request context.                                                                                                                                                                             | auto                 |
+| `ExtraNav`          | Consumer-owned sidebar entries appended after the built-ins. Hrefs render                                                                                                                                                                           | —                    |
+|                     | VERBATIM (no `BasePath` prefix) — point at sibling surfaces (`/dashboard`,                                                                                                                                                                          |                      |
+|                     | `https://docs.example.com`). Empty `Label` or `Href` is rejected at `New`.                                                                                                                                                                          |                      |
+| `DashboardURL`      | Cross-links the sibling [dashboardui](../dashboardui) panel as an "Event                                                                                                                                                                            | hidden               |
+|                     | store" sidebar entry. Pass its mount path (usually `"/dashboard/"`). For more                                                                                                                                                                       |                      |
+|                     | than one link, prefer `ExtraNav`.                                                                                                                                                                                                                   |                      |
+| `Labels`            | Override display strings by key; unknown keys are rejected at `New`.                                                                                                                                                                                | —                    |
+| `Locale`            | BCP-47 language tag for `<html lang>` and date shapes.                                                                                                                                                                                              | `"en"`               |
+| `Dir`               | Writing direction for `<html dir>`; only `"ltr"` / `"rtl"`.                                                                                                                                                                                         | `"ltr"`              |
+| `CSPBuilder`        | Custom Content-Security-Policy served by `Handler.Middleware`.                                                                                                                                                                                      | recommended default  |
+| `Layout`            | Renders every full page inside a consumer-owned document instead of the panel's shell. See "Rendering inside your own page". Nil keeps the standalone document.                                                                                     |
 
 ## What you get
 
@@ -606,6 +615,52 @@ wiring registers (the admin panel's own read models register as
   lag, checkpoints, errors, DLQ depth. Keep both mounted; neither
   subsumes the other.
 
+## Rendering inside your own page (`Config.Layout`)
+
+By default the panel owns the document: it renders its own `<html>`, head,
+sidebar and scripts. An application that already owns the document (its own
+shell, header and stylesheets) hosts the panel inside it by setting
+`Config.Layout`. The zero value keeps the standalone document, so nothing
+changes for existing consumers.
+
+```go
+cfg := adminui.Config{
+	Service: svc,
+	Layout: func(meta adminui.PageMeta, content templ.Component) templ.Component {
+		return myShell(myPage{Title: meta.FullTitle, User: meta.User}, meta, content)
+	},
+}
+```
+
+The hook runs for every full-page render, and whatever it returns IS the HTTP
+response. It owns the entire document (`html`, `head`, `body`):
+
+- Render `meta.Head` inside `<head>` and `meta.Foot` as the last child of
+  `<body>`. `Head` carries what the panel needs to work (the CSRF meta tag,
+  the `htmx-config` meta, the theme script, the accent style and the
+  `cqrs-query` extension); `Foot` carries the toast host, the confirm dialog,
+  the command palette and `admin.js`.
+- Link every URL in `meta.CSSURLs` (the panel's compiled stylesheet), or the
+  panel renders unstyled.
+- `meta.ScriptURLs` names the htmx core script. Load it with a plain
+  `<script>` tag before `meta.Head`, and skip it when your shell already
+  serves htmx: never load htmx twice.
+- `meta.Nav` is the panel's sidebar navigation: the built-in items, your
+  `ExtraNav` entries and the `DashboardURL` cross-link. Render it, drop it or
+  replace it. Prefix `NavLink.Href` with `meta.BasePath` only when
+  `NavLink.Verbatim` is false.
+- `meta.CSRFToken` is the hidden input for your own POST forms, `meta.Nonce`
+  the per-request CSP nonce.
+- `meta.Title`, `meta.FullTitle`, `meta.Brand`, `meta.User`, `meta.LogoutURL`,
+  `meta.Lang`, `meta.Dir` and `meta.SSEURL` describe the page. Put `SSEURL`
+  in a `data-sse-url` attribute on `<body>` when you want live updates, as
+  the built-in shell does.
+
+HTMX partial renders (search, filter, pagination) never reach the hook, and a
+boosted navigation (`hx-boost`) gets the full page through it. Error responses
+keep the panel's built-in error shell. `dashboardui` ships the same seam under
+the same name (`Config.Layout`, see its [README](../dashboardui)).
+
 ## Project layout
 
 ```
@@ -638,3 +693,10 @@ Every route is super-admin, role-gated, and pinned in the route manifest.
 Merging is terminal: the confirm burden sits with the report's clarity
 (survivor options exclude the row itself; a row can never merge into
 itself).
+
+The tenant detail page (`GET /tenants/{id}`) carries the same merge action, so
+a duplicate can be consolidated from either end: as soon as one other tenant
+exists, the page renders a survivor picker (`name="survivor"`) over the other
+tenants and posts `POST /tenants/{id}/merge`. And creating a tenant under a
+name that already exists answers with a message that names the existing
+tenant instead of the bare `usermgmt.tenant.already_exists`.

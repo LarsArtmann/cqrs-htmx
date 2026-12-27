@@ -43,13 +43,7 @@ templ membersCard(p pageData, d tenantDetailData) {
 		if len(d.Members) == 0 {
 			@empty("members", p.label(labelEmptyMembersTitle), p.label(labelEmptyMembersHint), "", "")
 		} else {
-			@display.Table(display.TableProps{
-				Headers:     []string{p.label(labelHeaderMember), p.label(labelHeaderRoles), p.label(labelHeaderAdded), ""},
-				Hover:       true,
-				Body:        membersRows(p, d),
-				Flush:       true,
-				CellPadding: display.TableCellPaddingCompact,
-			})
+			@compactTable([]string{p.label(labelHeaderMember), p.label(labelHeaderRoles), p.label(labelHeaderAdded), ""}, membersRows(p, d))
 			// F157: the roster paginates like every other list; the caption
 			// quotes the FULL roster so a page never reads as the whole story.
 			@listNote(len(d.Members), d.TotalMembers)
@@ -76,14 +70,7 @@ templ membersCard(p pageData, d tenantDetailData) {
 				// (/users/suggest), never shipped with the page.
 				@suggestCombobox("admin-member-email-input", "email", "email", d.AddMemberEmail, "user@example.com", p.label(labelFormMemberEmail), d.SuggestURL, "")
 				@roleCheckboxGroup(d.AssignableRoles, nil, p.label(labelFormMemberRole))
-				// display.Button with the Children slot (#405): LoadingButton content
-				// (label swap + spinner) inside the library's Primary+SM classes.
-				@display.Button(display.ButtonProps{
-					Type:     display.ButtonHTMLSubmit,
-					Variant:  display.ButtonPrimary,
-					Size:     display.ButtonSizeSM,
-					Children: htmx.LoadingButton("Add member", "Adding…", feedback.Spinner(feedback.SpinnerProps{Size: feedback.SpinnerSM, Color: "text-white"})),
-				})
+				@primaryLoadingSubmit("Add member", "Adding…")
 			</form>
 		</div>
 	}
@@ -138,30 +125,18 @@ templ membersRows(p pageData, d tenantDetailData) {
 					</div>
 				</div>
 			</td>
-			<td class="px-4 py-2">
-				<div class="flex flex-wrap items-center gap-1.5">
-					for _, r := range m.Roles {
-						@roleBadge(string(r))
-					}
-					<form class="flex items-center gap-1.5" hx-post={ d.UpdateRoleBase + "/" + m.Actor.PrefixedString() }>
-						@roleCheckboxGroup(d.AssignableRoles, m.Roles, p.labelf(labelAriaSetRolesFor, m.displayName()))
-						// Same Children-slot pattern as the Add member submit (Secondary
-						// variant): LoadingButton shows "Saving…" while the POST runs.
-						// The confirm carries the downgrade escalation (T12): dropping
-						// the sole admin-tier role strands the tenant like a removal.
-						@display.Button(display.ButtonProps{
-							Type:     display.ButtonHTMLSubmit,
-							Variant:  display.ButtonSecondary,
-							Size:     display.ButtonSizeSM,
-							Children: htmx.LoadingButton("Set", "Saving…", feedback.Spinner(feedback.SpinnerProps{Size: feedback.SpinnerSM})),
-							BaseProps: utils.BaseProps{Attrs: templ.Attributes{
-								"data-confirm":       memberRoleChangeConfirm(p.Labels, d, m),
-								"data-confirm-title": p.label(labelConfirmMemberRoles),
-							}},
-						})
-					</form>
-				</div>
-			</td>
+			// Same Children-slot pattern as the Add member submit (Secondary variant):
+			// LoadingButton shows "Saving…" while the POST runs. The confirm carries
+			// the downgrade escalation (T12): dropping the sole admin-tier role
+			// strands the tenant like a removal.
+			@roleEditorCell(roleEditor{
+				Roles:        m.Roles,
+				Assignable:   d.AssignableRoles,
+				PostURL:      d.UpdateRoleBase + "/" + m.Actor.PrefixedString(),
+				CheckboxAria: p.labelf(labelAriaSetRolesFor, m.displayName()),
+				Confirm:      memberRoleChangeConfirm(p.Labels, d, m),
+				ConfirmTitle: p.label(labelConfirmMemberRoles),
+			})
 			<td class="px-4 py-2 text-gray-500">
 				if !m.AddedAt.IsZero() {
 					<span title={ p.dateTime(m.AddedAt) }>

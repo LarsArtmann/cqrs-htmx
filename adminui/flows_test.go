@@ -64,12 +64,7 @@ func TestFlow_UserDelete(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-goner"), Email: "goner@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-goner", "goner@example.com")
 	id := target.User.ID.Get().String()
 
 	rec := postForm(h, "/admin/users/"+id+"/delete", nil)
@@ -92,12 +87,7 @@ func TestFlow_MemberAddAndRemove(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	member, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-member1"), Email: "member1@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	member := mustRegister(t, svc, "u-member1", "member1@example.com")
 
 	// Add member by email.
 	rec := postForm(h, "/admin/tenants/beta/members", url.Values{
@@ -179,12 +169,7 @@ func TestFlow_UpdateMemberRole(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	member, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-role1"), Email: "role1@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	member := mustRegister(t, svc, "u-role1", "role1@example.com")
 	if err := svc.AddMember(
 		ctx,
 		identitymodel.ActorIDFromUser(member.User.ID),

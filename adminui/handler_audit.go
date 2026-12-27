@@ -14,7 +14,6 @@ import (
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
-	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 	errorfamily "github.com/larsartmann/go-error-family"
 )
 
@@ -137,18 +136,21 @@ func (h *Handler) auditIndex(w http.ResponseWriter, r *http.Request, user *ident
 		pg = listPage{Page: page, TotalPages: totalPages}
 		window = auditWindowFacts{Holds: al.Count(), Limit: al.Limit(), Dropped: al.Dropped()}
 	}
-	d := auditView{
+	skeleton := auditData{
 		Entries: entries, Total: total, Search: q, BasePath: h.config.BasePath,
 		listPage: pg,
-		From:     fromRaw,
-		To:       toRaw,
-		Actor:    actor,
-		Issues:   issues,
-		Window:   window,
+	}
+	d := auditView{
+		auditData: skeleton,
+		From:      fromRaw,
+		To:        toRaw,
+		Actor:     actor,
+		Issues:    issues,
+		Window:    window,
 	}
 
 	p := h.page("Audit log", "/audit", user, r)
-	if htmx.RenderPartial(r) {
+	if wantsFragment(r) {
 		renderPartial(w, r, auditPanelContent(p, d))
 		return
 	}
@@ -193,27 +195,19 @@ func parseAuditActorChip(raw string) string {
 	return ""
 }
 
-// auditChip is one rendered filter chip on the audit page (the users index
-// chip shape).
-type auditChip struct {
-	Label  string
-	Href   string
-	Active bool
-}
-
 // auditActorChipList renders the actor-kind chip list: All + one chip per
 // kind. The active chip toggles OFF (keeping q and the date range), the
 // others toggle their own kind ON.
-func auditActorChipList(d auditView) []auditChip {
+func auditActorChipList(d auditView) []filterChip {
 	kinds := auditActorKinds()
-	chips := make([]auditChip, 0, len(kinds)+1)
-	chips = append(chips, auditChip{
+	chips := make([]filterChip, 0, len(kinds)+1)
+	chips = append(chips, filterChip{
 		Label:  "All actors",
 		Href:   auditFilterURL(d.BasePath+"/audit", d.Search, d.From, d.To, ""),
 		Active: d.Actor == "",
 	})
 	for _, kind := range auditActorKinds() {
-		chips = append(chips, auditChip{
+		chips = append(chips, filterChip{
 			Label:  auditActorChipLabel(kind),
 			Href:   auditFilterURL(d.BasePath+"/audit", d.Search, d.From, d.To, kind),
 			Active: d.Actor == kind,
@@ -350,16 +344,20 @@ func (f auditExportFilters) describe() string {
 	var b strings.Builder
 	b.WriteString("Filters:")
 	if f.Q != "" {
-		b.WriteString(" q=" + f.Q)
+		b.WriteString(" q=")
+		b.WriteString(f.Q)
 	}
 	if f.From != "" {
-		b.WriteString(" from=" + f.From)
+		b.WriteString(" from=")
+		b.WriteString(f.From)
 	}
 	if f.To != "" {
-		b.WriteString(" to=" + f.To)
+		b.WriteString(" to=")
+		b.WriteString(f.To)
 	}
 	if f.Actor != "" {
-		b.WriteString(" actor=" + f.Actor)
+		b.WriteString(" actor=")
+		b.WriteString(f.Actor)
 	}
 	return b.String()
 }

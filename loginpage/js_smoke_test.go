@@ -1,6 +1,7 @@
 package loginpage
 
 import (
+	"os"
 	"os/exec"
 	"strings"
 	"testing"
@@ -10,10 +11,16 @@ import (
 // internal/jstests against the exported helpers of the embedded
 // assets/login.js (Base64URL round-trip property test + serializer
 // shape goldens). Skips when node is unavailable so runners without a
-// JS runtime stay green; the Playwright e2e lane covers the DOM paths.
+// JS runtime stay green, but is FATAL under CI=true: a suite that silently
+// never ran is the gotcha-74 class. The Playwright e2e lane covers the DOM
+// paths.
 func TestLoginJSSuite(t *testing.T) {
 	node, err := exec.LookPath("node")
 	if err != nil {
+		if os.Getenv("CI") == "true" {
+			t.Fatal("node not found in PATH; CI must run the JS suite (pin a Node toolchain in the job)")
+		}
+
 		t.Skip("node not found in PATH; JS suite skipped")
 	}
 
@@ -36,6 +43,9 @@ func TestLoginJSSuite(t *testing.T) {
 		if strings.HasPrefix(line, "not ok ") {
 			t.Errorf("JS subtest failed: %s", line)
 		}
+	}
+	if passed == 0 {
+		t.Fatalf("node --test ./internal/jstests/login.test.js reported no TAP results:\n%s", out)
 	}
 	t.Logf("node --test: %d subtests ok", passed)
 }

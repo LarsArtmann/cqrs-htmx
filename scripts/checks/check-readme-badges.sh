@@ -78,7 +78,7 @@ while IFS= read -r url; do
 
   # The JSON form is {"name":...,"value":...}; the lying classes render
   # value "no tags" / "inaccessible" with HTTP 200.
-  if printf '%s' "$body" | grep -Eq '"value"\s*:\s*"(no tags|inaccessible|not found|invalid)"'; then
+  if grep -Eq '"value"\s*:\s*"(no tags|inaccessible|not found|invalid)"' <<<"$body"; then
     echo "check-readme-badges: FAILED — badge resolves to a lying verdict: $json_url" >&2
     red=$((red + 1))
     continue

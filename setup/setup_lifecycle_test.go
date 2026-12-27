@@ -235,15 +235,11 @@ func TestAsyncStartup_HealthTransitionsFromDrainingToReady(t *testing.T) {
 
 	store := &gatedStore{MemoryStore: memorystorage.NewMemoryStore(), gate: make(chan struct{})}
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:        "Async Startup Test",
 		EventStore:   store,
 		AsyncStartup: true,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	mux := http.NewServeMux()
 	bundle.Mount(mux)

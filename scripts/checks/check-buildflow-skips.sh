@@ -32,6 +32,7 @@ expected=(
   pnpm-audit     # no JS lockfile
   deadnix        # not installed
   dprint-format  # dprint.json removed 2026-10-18; tombstone vs unscoped defaults
+  go-mod-update  # its listing probe appends go.sum graph lines under GOFLAGS=-mod=mod; the daemon commits them and the tidy gate blocks every push (gotcha 78, 2026-12-09)
 )
 
 # skip_steps entries: "- name" lines (any indentation) after "skip_steps:"
@@ -49,7 +50,7 @@ fi
 
 missing=0
 for skip in "${expected[@]}"; do
-  if ! printf '%s\n' "$actual" | grep -qx "$skip"; then
+  if ! grep -qx "$skip" <<<"$actual"; then
     echo "✗ buildflow-skips: documented skip '$skip' is MISSING — the gotcha-35 deletion class; restore it with its comment" >&2
     missing=1
   fi
@@ -57,7 +58,7 @@ done
 
 while IFS= read -r skip; do
   [ -n "$skip" ] || continue
-  if ! printf '%s\n' "${expected[@]}" | grep -qx "$skip"; then
+  if ! grep -qx "$skip" <<<"$(printf '%s\n' "${expected[@]}")"; then
     echo "⚠ buildflow-skips: undocumented skip '$skip' — add it to the expected set in check-buildflow-skips.sh with a justification"
   fi
 done <<<"$actual"

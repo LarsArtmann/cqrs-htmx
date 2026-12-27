@@ -64,7 +64,7 @@ printf 'package main\n' >"$r/zz_scratch.go"
 git -C "$r" add -A
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'zz_scratch.go'; then
+if [ "$rc" -eq 1 ] && grep -q 'zz_scratch.go' <<<"$out"; then
   ok "tracked zz_scratch fails and names the file"
 else
   bad "tracked zz_scratch" "rc=$rc out=$out"
@@ -78,7 +78,7 @@ printf 'package main\n' >"$r/cmd/tool/zz_dump.txt"
 git -C "$r" add -A
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'cmd/tool/zz_dump.txt'; then
+if [ "$rc" -eq 1 ] && grep -q 'cmd/tool/zz_dump.txt' <<<"$out"; then
   ok "nested zz_ scratch fails with its path"
 else
   bad "nested zz_ scratch" "rc=$rc out=$out"
@@ -113,7 +113,7 @@ git -C "$r" add -A
 rm "$r/zz_staged.txt"
 out="$(run_staged "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'zz_staged.txt'; then
+if [ "$rc" -eq 1 ] && grep -q 'zz_staged.txt' <<<"$out"; then
   ok "--staged catches the index copy after worktree deletion"
 else
   bad "--staged remnant" "rc=$rc out=$out"

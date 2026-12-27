@@ -64,7 +64,7 @@ reaches_marker() {
   body="$(body_of "$name")"
   [ -z "$body" ] && return 1
   for m in "${markers[@]}"; do
-    if printf '%s' "$body" | grep -qF "$m"; then
+    if grep -qF "$m" <<<"$body"; then
       return 0
     fi
   done
@@ -85,7 +85,7 @@ fail=0
 check_registration() { # <route-label> <expr>
   local route="$1" expr="$2" handler
   total=$((total + 1))
-  if printf '%s' "$expr" | grep -qF 'h.withSession('; then
+  if grep -qF 'h.withSession(' <<<"$expr"; then
     wrapped=$((wrapped + 1))
     return
   fi

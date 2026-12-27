@@ -28,13 +28,7 @@ templ dashboardContent(p pageData, d dashboardData, superAdmin bool) {
 			Title:   p.label(labelCardRecentActivity),
 			Padding: display.CardPaddingNone,
 		}) {
-			@display.Table(display.TableProps{
-				Headers:     []string{p.label(labelHeaderAction), p.label(labelHeaderWho), p.label(labelHeaderWhen)},
-				Hover:       true,
-				Body:        recentActivityRows(d),
-				Flush:       true,
-				CellPadding: display.TableCellPaddingCompact,
-			})
+			@compactTable([]string{p.label(labelHeaderAction), p.label(labelHeaderWho), p.label(labelHeaderWhen)}, recentActivityRows(d))
 		}
 	}
 }

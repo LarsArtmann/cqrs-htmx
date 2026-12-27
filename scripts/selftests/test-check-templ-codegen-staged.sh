@@ -2,9 +2,11 @@
 # test-check-templ-codegen-staged.sh — fixture self-test for the staged-templ
 # codegen-drift gate (S48/D03).
 #
-# A throwaway git repo with an adminui/ module pair (x.templ + x_templ.go) and
-# STUB templ/gofmt binaries on PATH (the stub regenerates _templ.go as a
-# deterministic function of the .templ content — offline, no toolchain):
+# A throwaway git repo with an adminui/ module pair (x.templ + x_templ.go), an
+# identity gofmt stub on PATH, and TEMPL_GENERATE_CMD pointed at a STUB templ
+# binary (the stub regenerates _templ.go as a deterministic function of the
+# .templ content — offline, no toolchain; the override ALSO proves the gate
+# honors TEMPL_GENERATE_CMD instead of a PATH templ):
 #   1. no staged templ files  → fast skip, rc=0;
 #   2. staged .templ edit with a STALE _templ.go → rc=1, names the module + fix;
 #   3. staged .templ edit WITH the regenerated _templ.go staged too → rc=0;
@@ -58,7 +60,7 @@ git add -A
 git commit -qm baseline
 
 run_gate() {
-  PATH="$WORK/bin:$PATH" bash "$GATE" 2>&1
+  PATH="$WORK/bin:$PATH" TEMPL_GENERATE_CMD="templ generate" bash "$GATE" 2>&1
 }
 
 pass=0
@@ -69,7 +71,7 @@ echo "unrelated" >notes.txt
 git add notes.txt
 out=$(run_gate)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "no staged .templ/_templ.go changes — skip"; then
+if [ "$rc" -eq 0 ] && grep -q "no staged .templ/_templ.go changes — skip" <<<"$out"; then
   echo "  ok 1: non-templ staging is a fast skip"
   pass=$((pass + 1))
 else
@@ -83,9 +85,9 @@ git add adminui/x.templ
 out=$(run_gate)
 rc=$?
 if [ "$rc" -eq 1 ] &&
-  printf '%s' "$out" | grep -q "codegen drift in adminui" &&
-  printf '%s' "$out" | grep -q "adminui/x_templ.go" &&
-  printf '%s' "$out" | grep -q "nix run .#gen"; then
+  grep -q "codegen drift in adminui" <<<"$out" &&
+  grep -q "adminui/x_templ.go" <<<"$out" &&
+  grep -q "nix run .#gen" <<<"$out"; then
   echo "  ok 2: stale _templ.go next to a staged .templ edit fails with the fix hint"
   pass=$((pass + 1))
 else
@@ -97,7 +99,7 @@ fi
 git add adminui/x_templ.go
 out=$(run_gate)
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "adminui — no drift"; then
+if [ "$rc" -eq 0 ] && grep -q "adminui — no drift" <<<"$out"; then
   echo "  ok 3: regenerated pair committed together passes"
   pass=$((pass + 1))
 else
@@ -111,7 +113,7 @@ printf 'hand edit\n' >>adminui/x_templ.go
 git add adminui/x_templ.go
 out=$(run_gate)
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "codegen drift in adminui"; then
+if [ "$rc" -eq 1 ] && grep -q "codegen drift in adminui" <<<"$out"; then
   echo "  ok 4: hand-edited _templ.go is caught (regeneration is canonical)"
   pass=$((pass + 1))
 else

@@ -2,6 +2,7 @@ package hx
 
 import (
 	"net/http"
+	"strconv"
 
 	errorfamily "github.com/larsartmann/go-error-family"
 	etag "github.com/larsartmann/go-etag/server"
@@ -86,6 +87,9 @@ func ServeJS(js []byte, tag string) http.Handler {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 		w.Header().Set("ETag", tag)
+		// Explicit: Go omits Content-Length on bodies over its sniff buffer
+		// and on every HEAD, and a cacheable asset should state its size.
+		w.Header().Set("Content-Length", strconv.Itoa(len(js)))
 
 		if current, ok := etag.ParseETag(tag); ok && etag.MatchesIfNoneMatch(current, r.Header.Get("If-None-Match")) {
 			w.WriteHeader(http.StatusNotModified)

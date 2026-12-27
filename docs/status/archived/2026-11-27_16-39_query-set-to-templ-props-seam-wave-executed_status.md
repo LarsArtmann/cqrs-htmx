@@ -1,6 +1,6 @@
 # Status — the query-set → templ props-seam wave, executed
 
-> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-27_23-08_props-seam-follow-through-todo-execution_status.md`](../2026-11-27_23-08_props-seam-follow-through-todo-execution_status.md), which annotated 2026-11-30: 50 next steps struck or routed; the 23-08 follow-through report is the continuation. Strike depth:
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-27_23-08_props-seam-follow-through-todo-execution_status.md`](2026-11-27_23-08_props-seam-follow-through-todo-execution_status.md), which annotated 2026-12-06: 89 of 91 items struck or routed, the two open lessons harvested as TODO rows; the 23-08 follow-through report is the continuation. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
 
@@ -250,7 +250,7 @@ root module; `[P1]` = next session; `[P2]` = soon; `[P3]` = backlog/roadmap.
 | f41 | `[P3]` Cross-engine browser proof (firefox/webkit) for region selection **→ routed to TODO_LIST "Convert `examples/basic` to the props seam" row** | Chromium-only today |
 | ~~f42~~ | ~~`[P3]` A golden test pinning `Views` output bytes (page/region/OOB triad)~~ done at `f01d3ec4` | ~~The wire shape is only asserted by substrings~~ |
 | ~~f43~~ | ~~`[P3]` Add the seam to `docs/guides/fullstack-wiring.md` decision table~~ done at `3d75386b` | ~~One more discovery path~~ |
-| f44 | `[P3]` `cqrs-lint` rule idea: a component that dispatches, a loader that renders **→ routed to TODO_LIST "cqrs-lint improvement asks" row, item (5)** | The two invariants are review-only today |
+| f44 | `[P3]` `cqrs-lint` rule idea: a component that dispatches, a loader that renders **→ routed to TODO_LIST P2 "cqrs-lint ask: a component that dispatches, a loader that renders, made mechanical" row** | The two invariants are review-only today |
 | ~~f45~~ | ~~`[P3]` `gfl-usermgmt`-style executable spec for `/tenants` view selection~~ done — ROADMAP "Operational Tooling Ideas" | ~~Locks the selection matrix in the repo's BDD form~~ |
 | ~~f46~~ | ~~`[P3]` Retire `RenderPartialOrFull` in v5 with a codemod rule to `Views`~~ done — ROADMAP v5 Vision, "Render-family retirement" | ~~Only when the seam has a year of use~~ |
 | ~~f47~~ | ~~`[P3]` `OOBTempl` swap-strategy typed set (validate at registration)~~ done — rejected — ROADMAP "Not Planned" | ~~Today any string is accepted into the attribute~~ |

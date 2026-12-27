@@ -85,7 +85,7 @@ for mod in "${MODULES[@]}"; do
   # Finding lines carry a position: "<SEVERITY> <file>:<line>:<col> ..." at
   # column 0. The verdict banner's bare "ERROR" is indented, so it never
   # matches the anchored pattern — only real findings do.
-  if [ "$module_rc" -ne 0 ] || printf '%s\n' "$module_out" | grep -qE '^(INFO|WARNING|ERROR) .+:[0-9]+:[0-9]+'; then
+  if [ "$module_rc" -ne 0 ] || grep -qE '^(INFO|WARNING|ERROR) .+:[0-9]+:[0-9]+' <<<"$module_out"; then
     echo "FAIL: cqrs-lint findings in $mod (rc=$module_rc, full report below):"
     printf '%s\n' "$module_out" | tail -60
     fail=1

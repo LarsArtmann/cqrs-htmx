@@ -155,9 +155,9 @@ func (s GrantSuite) ProveDurability(t *testing.T) {
 	failOn(t, s.checkDurability(t.Context(), func() cqrshtmx.PermissionChecker { return s.Fresh(t) }))
 }
 
-// checkTenantIsolation is ProveTenantIsolation with the verdict as a value, so
-// the failure paths are testable without a failing *testing.T.
-func (s GrantSuite) checkTenantIsolation(ctx context.Context) error {
+// arrange verifies the suite, grants the subject its roles in the tenant and
+// proves the grant authorizes: the state every grant proof reasons about.
+func (s GrantSuite) arrange(ctx context.Context) error {
 	if err := s.Verify(); err != nil {
 		return err
 	}
@@ -166,7 +166,13 @@ func (s GrantSuite) checkTenantIsolation(ctx context.Context) error {
 		return err
 	}
 
-	if err := s.requireAllowed(s.Checker, s.Tenant); err != nil {
+	return s.requireAllowed(s.Checker, s.Tenant)
+}
+
+// checkTenantIsolation is ProveTenantIsolation with the verdict as a value, so
+// the failure paths are testable without a failing *testing.T.
+func (s GrantSuite) checkTenantIsolation(ctx context.Context) error {
+	if err := s.arrange(ctx); err != nil {
 		return err
 	}
 
@@ -190,15 +196,7 @@ func (s GrantSuite) checkTenantIsolation(ctx context.Context) error {
 
 // checkRevocation is ProveRevocation with the verdict as a value.
 func (s GrantSuite) checkRevocation(ctx context.Context) error {
-	if err := s.Verify(); err != nil {
-		return err
-	}
-
-	if err := s.grant(ctx); err != nil {
-		return err
-	}
-
-	if err := s.requireAllowed(s.Checker, s.Tenant); err != nil {
+	if err := s.arrange(ctx); err != nil {
 		return err
 	}
 

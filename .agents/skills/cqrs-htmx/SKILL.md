@@ -166,7 +166,7 @@ mux.HandleFunc("GET /events", func(w http.ResponseWriter, r *http.Request) {
 
 http.ListenAndServe(":8080", cqrshtmx.Chain(
     cqrshtmx.RecommendedSecurityMiddleware(),
-    httputil.KeyedRateLimiterMiddleware(httputil.DefaultKeyedRateLimiterConfig()), // per-key limiter; the old RateLimiterMiddleware left httputil in v1.1.0
+    httputil.KeyedRateLimiterMiddleware(httputil.DefaultKeyedRateLimiterConfig()), // per-key limiter; the root RateLimiterMiddleware/DefaultRateLimiterConfig are deprecated aliases of KeyedRateLimiterMiddleware/DefaultKeyedRateLimiterConfig until cqrs-htmx v5
     cqrshtmx.RequestLoggingSlog(logger),
 )(mux))
 ```
@@ -369,7 +369,7 @@ mux.Handle("POST /api/sum", cqrshtmx.QueryTyped[*sumQuery, int](
 **Partial-vs-full rendering (HTMX)** — eliminates `if HX-Request { partial } else { full }` boilerplate:
 
 ```go
-// Generic typed version for templ — auto-selects based on RenderPartial(r)
+// Generic typed version for templ — auto-selects by load scope (htmx.LoadScopeFor)
 app.Query("ListUsers", decoder,
     cqrshtmx.RenderPartialOrFull(
         func(users []*User) cqrshtmx.TemplComponent { return userListPartial(users) },
@@ -391,7 +391,7 @@ func(w http.ResponseWriter, r *http.Request) {
 cqrshtmx.RenderIf(func(r *http.Request) bool { return htmx.Target(r) == "#avatar" }, avatarRender, fullRender)
 ```
 
-All use `htmx.RenderPartial(r)` internally (history-restore requests render full page). HTML-specific helpers set `Content-Type: text/html`; generic `RenderIf`/`RenderPartialOrFullFunc` do not (see ADR-0037).
+`RenderPartialOrFull` and `RenderPartialOrFullFunc` decide by load scope, `htmx.LoadScopeFor(r)` (unreleased on master until the next root tag): a targeted HTMX request gets the fragment; a boosted navigation, a history restore and a plain browser request get the full page. `htmx.RenderPartial` stays "HTMX and not a history restore", which is true for a boosted navigation too, so never pick a view with it. HTML-specific helpers set `Content-Type: text/html`; generic `RenderIf`/`RenderPartialOrFullFunc` do not (see ADR-0037).
 
 **OOB swap wrapping:** `cqrshtmx.OOBHTML(id, html, swapStrategy...)` wraps HTML with `hx-swap-oob` attributes. `cqrshtmx.OOBTempl(id, component, swapStrategy...)` is the component form and emits byte-identical bytes (one shared envelope writer).
 
@@ -412,6 +412,10 @@ mux.Handle("GET /tenants", app.QuerySet(tenantsSet,
     }),
     cqrshtmx.OnLoad(func(r *http.Request, rep cqrshtmx.LoadReport) {
         metrics.ObserveLoad(r.URL.Path, len(rep.Ran), len(rep.Skipped)) // every load that did not abort
+        for _, t := range rep.Timings { // per loader, declaration order (unreleased until the next root tag)
+            metrics.ObserveLoader(r.URL.Path, t.Name, t.Duration)
+        }
+        metrics.ObserveView(r.URL.Path, rep.Scope.String(), rep.View, rep.Defaulted) // "region #tenant-rows"
     }),
 ))
 ```
@@ -438,6 +442,8 @@ tenantsSet := cqrshtmx.NewQuerySet(
 - `Optional()` is the ONLY degradation path and it is visible (`LoadReport`/`OnLoadError`); a non-optional failure aborts with the first failing loader in declaration order (never completion order).
 - `PageOnly()` loaders are skipped for targeted HTMX requests — the rule is exported as `cqrshtmx.LoadScopeFor(r)`.
 - `OnLoad` receives the account of every load that did not abort (which loaders ran, which `PageOnly` skipped) — a degraded run included, after `OnLoadError`. An aborted load never reaches it: a fatal loader error goes to `OnError` and the error path.
+- `LoadReport` also carries `Timings` (one `LoaderTiming` per loader in `Ran`, declaration order, with its `Duration`; nil when nothing ran), `Scope`, `View` (the name `View.String` gives, such as `region #tenant-rows`; empty without `Views`) and `Defaulted` (the `Default` region answered a target no region matched). Unreleased until the next root tag. Nothing goes on the wire: a consumer exports them from `OnLoad`.
+- Name props fields by kind, as the guide's "Four kinds of field" section does: request input, loaded data, derived state, one-shot flag.
 - HTMX response options apply exactly as on `App.Query`: `Trigger`, `Notify*`, `PushURL` and `Redirect` are written as headers first, then the renderer runs; a `Redirect` for a non-HTMX client is terminal (303, nothing rendered). Two `App.Query` behaviours deliberately do not apply (there is no request body): no `Accept-Query` header, and `RequestGuard` never runs.
 - `cqrshtmx.QuerySetHandler(set, opts...)` is the App-less form for a bare mux.
 - `ETagResults()` composes after `Views` (the tag hashes rendered bytes, so 304 works for all three shapes).
@@ -559,6 +565,59 @@ http.ListenAndServe(":8080", cqrshtmx.Chain(
 
 > **templ-components note:** `templ-components`'s `layout.Base` may generate CDN `<script>` tags for htmx. If you self-host via `HTMXScriptHandler`, override `PageProps.HTMXCDN` or remove the CDN tag -- don't load htmx twice.
 
+## A search page is a decoded request and a rendered region
+
+A search page repeats four steps by hand in most codebases: read `q` and the
+facets, match text in a loop, branch partial-or-page, glue the count and the
+pager on. The root module owns the first, third and fourth (ADR-0069); the
+matching belongs to go-cqrs-lite's `search/v4` index, never to a second
+`strings.Contains` loop next to it.
+
+```go
+//doc:api-tour
+// 1. In: the handler option. `search.Request` is a plain value, so it reaches
+//    the registered handler as cqrshtmx.SearchQuery (a query.Query).
+app.Query("SearchUsers", cqrshtmx.DecodeSearchQuery("SearchUsers"), ... )      // URL (GET)
+app.Query("SearchUsers", cqrshtmx.DecodeSearchBodyQuery("SearchUsers"), ...)   // urlencoded body (QUERY, POST)
+
+// 1b. The readers behind them, for a hand-wired decoder:
+//    req, err := cqrshtmx.DecodeSearch(r)
+//    req, err = cqrshtmx.DecodeSearchBody(r)
+
+// 2. Search: the index does the matching, inside the registered handler.
+func searchUsers(ctx context.Context, qry query.Query) (any, error) {
+    req := qry.(cqrshtmx.SearchQuery).Request // the only type this handler is registered for
+    return usersIndex.Search(ctx, req)         // req.Query, Filters, Sort, Page go to it unchanged
+}
+
+// 3. Out: one render option for both shapes.
+    cqrshtmx.RenderSearch(cqrshtmx.SearchViews[User]{
+        Results: usersResults,   // the region an htmx search swaps into its target
+        Page:    usersPage,      // the whole page for a direct visit or a restore
+        Count: usersCount, CountID: "users-count",   // optional, out of band
+        Pager: usersPager, PagerID: "users-pager",   // optional, out of band
+        Path:   "/admin/users",  // the pushed URL is this path plus the request
+    }),
+)
+```
+
+- **Reserved names are five:** `q`, `page`, `page_size`, `sort`, `dir`.
+  Everything else is a facet and reaches `req.Filters` untouched. `dir=desc`
+  selects the descending form of the sort key (`-name`), `dir=asc` the
+  ascending one.
+- **A bad text is a 400.** Too long or carrying control characters: a
+  Rejection in the library's error shape (`cqrshtmx.search.query`). An
+  unreadable body is `cqrshtmx.ErrSearchBody` (`cqrshtmx.search.body`).
+- **A fragment response** fires `HX-Trigger: search-results` with
+  `{"total": N, "via": "scan"}` and pushes `SearchURL(Path, req)`, so the
+  address bar, history and the shared link are the search the visitor sees.
+- **A full page** carries no fragment headers and no out-of-band views.
+- **GET and HEAD carry a strong ETag** and answer a matching `If-None-Match`
+  with 304, on both shapes. A QUERY response is not tagged.
+- **`PushURL` cannot be combined with a renderer** (its headers replace the
+  body); `RenderSearch` writes the push itself, so do not add `PushURL` next
+  to it.
+
 ## OpenAPI-first JSON APIs (Huma v2)
 
 Huma registers typed operations and owns decode, validation, status codes and
@@ -664,6 +723,8 @@ panel.Mount(mux, "/admin/")
 
 `adminui.Config` fields that matter: `Mode` (`ModeSuperAdmin` = global; `ModeTenantAdmin` = scoped to one `TenantID`), `Authorizer` (default = role-based), `BasePath`. The panel reads `*usermgmt.User` from context -- your session middleware must put it there.
 
+**Embedding the panel in your own shell:** `adminui.Config.Layout` (unreleased on master until the next adminui tag) is a `LayoutFunc func(meta adminui.PageMeta, content templ.Component) templ.Component`. Set it and every full page is handed to your document instead of the panel's own shell. Render `meta.Head` inside your `<head>`, `meta.Foot` as the last child of `<body>`, link `meta.CSSURLs`, load the htmx core from `meta.ScriptURLs` with a plain script tag before `meta.Head` unless your shell already serves htmx (never load htmx twice), and build your navigation from `meta.Nav` (prefix `NavLink.Href` with `meta.BasePath` only when `Verbatim` is false). Nil keeps the standalone document; HTMX partial renders never reach the hook. The contract is documented on `adminui.LayoutFunc` (adminui/layoutfunc.go).
+
 > See `examples/admin-demo/` in the repo: a full runnable showcase (`go run .`, open `:18930`).
 
 ## The composition model (the heart of the library)
@@ -757,6 +818,19 @@ mux.HandleFunc("GET /events", func(w http.ResponseWriter, r *http.Request) {
 ```
 
 **Domain events → SSE:** for event-sourced streams use the canonical `transport/` surface — `transport.ServeDomainEvents` + the `DomainEventToSSE` envelope + `WithSSEFilter`/`WithSSEMaxReplay` (envelope bytes are golden-pinned). ADR-0056 adds the cursor-based frontend sync protocol on top: see `docs/guides/frontend-sync.md`.
+
+### setup: the frontend-sync pull is one config
+
+- Read half is one config: `setup.Config.SyncPullPath` mounts the session-gated cursor pull over the shared journal; `setup.Config.SyncPullFilter` is REQUIRED (fail-closed; `New` rejects a pull without one); optional `SyncBackendID`.
+- `SyncClientPath`/`SyncWorkerPath` serve the embedded offline-sync tab client and SharedWorker scripts beside the pull (`/sync-client.js`, `/sync-worker.js` by default, `-` opts one out): the client derives the worker URL from its own script path, so they mount as a pair.
+- The write half stays on your root `App`: `app.SyncPushHandler()` on your own mux. Details: `setup/README.md` § "Frontend sync pull"; protocol: `docs/guides/frontend-sync.md`.
+
+```go
+bundle, _ := setup.New(setup.Config{
+    SyncPullPath:   "/sync/pull",
+    SyncPullFilter: myVisibilityFilter, // REQUIRED, fail-closed
+})
+```
 
 **SSE channel lifecycle:**
 
@@ -926,7 +1000,7 @@ These are the highest-frequency mistakes. Read `references/gotchas.md` for the f
 - **`CSRFResponseHeaderMiddleware`** -- sets the CSRF token in a response header (`X-CSRF-Token`) so HTMX can pick it up via `hx-headers`. The middleware trio is: `CSRFMiddleware` (validates) + `CSRFResponseHeaderMiddleware` (exposes token) + `app.Middleware()` (sets context). If you use CSRF with HTMX, you need all three.
 - **`CSRFTestToken(mw)`** -- test helper that extracts a valid CSRF token through your middleware chain. nosurf uses token masking (the cookie value is NOT the valid header token); this helper handles the dance.
 - **`ContextEnrichmentMiddleware(nil)`** -- nil extractor = auto-generate ULID request IDs. This is the zero-config path; `app.Middleware()` wraps this.
-- **`IsHTMXRequest(r)` vs `RenderPartial(r)`** -- `IsHTMXRequest` checks `HX-Request: true` (any HTMX request). `RenderPartial` additionally excludes `HX-History-Restore-Request` (only "real" HTMX navigations that should render a partial).
+- **`IsHTMXRequest(r)` vs `RenderPartial(r)`** -- `IsHTMXRequest` checks `HX-Request: true` (any HTMX request). `RenderPartial` additionally excludes `HX-History-Restore-Request` (only "real" HTMX navigations that should render a partial). To pick a view, use `htmx.LoadScopeFor(r)` instead (unreleased until the next root tag): a boosted navigation is a page although `RenderPartial` is true for it.
 - **`NewSSEEventID("")`** -- empty string auto-generates a ULID. This is the conventional way to mint event IDs.
 - **`HealthHandler()`** -- returns `{"status":"ok"}` (200) or `{"status":"unhealthy","error":"..."}` (503).
 - **`SecurityHeaderSkip`** (`"-"`) -- set on `ContentTypeOptions`/`FrameOptions`/`ReferrerPolicy` to suppress that default header entirely (empty string = use the default). Now deprecated alias for `httputil.SecurityHeaderSkip`.
@@ -934,6 +1008,16 @@ These are the highest-frequency mistakes. Read `references/gotchas.md` for the f
 - **Server-Timing / CSRF / rate-limiting are deprecated re-exports over httputil** -- `CSRFMiddleware`, `CSRFConfig`, `RateLimiterMiddleware`, `ServerTiming`, etc. are now deprecated type/var aliases for the equivalent symbols in `github.com/larsartmann/httputil`. Import httputil directly (these aliases will be removed in v5). The implementation (and deps like `justinas/nosurf`) lives in httputil. See `docs/guides/leveraging-httputil.md` for the migration table.
 - **`cqrshtmx.RegisterErrorClassifications()`** -- registers httputil error classifications so errors from httputil middleware classify correctly through `MapError`. `New()` calls this automatically via `sync.Once`. Call it once at startup if you use httputil middleware without creating an App (e.g., a static file server with `httputil.Compression`). Safe to call multiple times.
 - **`cqrshtmx.RecommendedSecurityMiddleware()`** -- returns the baseline production middleware chain: `SecurityHeaders` (with `RecommendedPermissionsPolicy`) + per-request CSP `Nonce` + `RecoveryMiddleware`. Both `adminui.Handler.Middleware()` and `dashboardui.Dashboard.Middleware()` delegate to it, so mounting either UI gives the same security posture. Use it directly for your own UIs: `cqrshtmx.Chain(cqrshtmx.RecommendedSecurityMiddleware(), sessionMW, app.Middleware())(mux)`.
+- **`adminui.Config.CSPBuilder`** -- the CSP carve-out knob (adminui v4.18.0): a panel mount needing CSP's narrow hash carve-out for a documented inline style (the templ-components auto-fit grid's `--tc-grid-min` width) sets a builder instead of hand-rebuilding the security stack. The panel's own `Middleware()` then serves recovery + security headers + nonce with that policy; a custom builder changes only the CSP header (every other baseline header is byte-identical) and `nil` (the default) keeps the recommended policy. Copy the builder from `examples/admin-demo/main.go` (`gridCarveOutCSP`: runtime sha256 of `tcAutoFitGridStyle`, then `'unsafe-hashes'` + that exact hash — never `'unsafe-inline'`):
+
+```go
+panel, err := adminui.New(adminui.Config{
+	Service:    svc,
+	CSPBuilder: gridCarveOutCSP(), // 'unsafe-hashes' + the runtime-computed sha256
+})
+```
+
+- **Surfaces outside `adminui.Config`** (a `setup` bundle's own middleware, chains you assemble) take the same builder through one call, `cqrshtmx.RecommendedSecurityMiddlewareWithCSP(gridCarveOutCSP())` — `examples/setup-demo/main.go` is the working reference.
 - **`eventcatalog.Handler(catalog)`** -- serves an event schema catalog as immutable JSON (1-year cache, FNV-1a ETag). Use with `usermgmt.DefaultEventCatalog()` or build your own `eventcatalog.New()`. Mirrors `OpenAPISpecHandler` pattern. See `docs/guides/event-catalog-guide.md`.
 - **`cqrshtmx.ProjectionStatusHandler(provider)`** -- serves live projection health as JSON (`no-cache`, per-request ETag). Pass any `cqrshtmx.ProjectionStatusProvider` (e.g. `*usermgmt.Service`). Returns 503 when provider is nil. See `docs/guides/projection-health-monitoring.md`.
 - **`svc.RebuildProjection(ctx, name)`** -- stops the projection host, resets the named projection's checkpoint + read-model, creates a fresh host, and replays the entire journal. Available on both `*usermgmt.Service` and `*usermgmt.EventSourcedSetup`. See `docs/guides/rebuild-projection-runbook.md`.

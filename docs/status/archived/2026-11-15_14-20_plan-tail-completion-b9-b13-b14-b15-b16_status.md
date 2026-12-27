@@ -1,6 +1,6 @@
 # Plan-tail completion — B9 battery, B13 QUERY panel, B14 OpenAPI consumer, B15 FileInput, B16 PR prep
 
-> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_14-12_ci-heal-toolchain-split-brain-round48-docs-round_status.md`](../2026-11-21_14-12_ci-heal-toolchain-split-brain-round48-docs-round_status.md), which its-plan-tail-was-fully-harvested-into-the-round-48-drain-row-this-report-receipts. Strike depth:
+> **ANNOTATED 2026-11-21** — ~~this report~~ **SUPERSEDED** by [`2026-11-21_14-12_ci-heal-toolchain-split-brain-round48-docs-round_status.md`](2026-11-21_14-12_ci-heal-toolchain-split-brain-round48-docs-round_status.md), which its-plan-tail-was-fully-harvested-into-the-round-48-drain-row-this-report-receipts. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-21 (round-23 (2026-11-21)).**
 

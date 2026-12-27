@@ -37,7 +37,7 @@ run_gate() {
 
 # Case 1: within budget.
 make_root "$WORK/within" 2
-if out=$(run_gate "$WORK/within") && printf '%s' "$out" | grep -q "within budget"; then
+if out=$(run_gate "$WORK/within") && grep -q "within budget" <<<"$out"; then
   echo "  ok 1: within budget passes"
   pass=$((pass + 1))
 else
@@ -49,7 +49,7 @@ fi
 # Case 2: over budget, advisory.
 make_root "$WORK/over" 5
 if out=$(run_gate "$WORK/over"); then
-  if printf '%s' "$out" | grep -q "exceed the budget"; then
+  if grep -q "exceed the budget" <<<"$out"; then
     echo "  ok 2: over budget warns but stays green (advisory)"
     pass=$((pass + 1))
   else
@@ -74,7 +74,7 @@ fi
 
 # Case 4: README.md excluded — 1 report + README is within a budget of 1.
 make_root "$WORK/readme" 1
-if out=$(run_gate "$WORK/readme" --budget 1) && printf '%s' "$out" | grep -q "1 live report"; then
+if out=$(run_gate "$WORK/readme" --budget 1) && grep -q "1 live report" <<<"$out"; then
   echo "  ok 4: README.md excluded from the count"
   pass=$((pass + 1))
 else
@@ -85,7 +85,7 @@ fi
 
 # Case 5: --budget override — budget 0 with 1 report is over.
 make_root "$WORK/budget" 1
-if out=$(run_gate "$WORK/budget" --budget 0) && printf '%s' "$out" | grep -q "exceed the budget of 0"; then
+if out=$(run_gate "$WORK/budget" --budget 0) && grep -q "exceed the budget of 0" <<<"$out"; then
   echo "  ok 5: --budget override honored"
   pass=$((pass + 1))
 else
@@ -99,7 +99,7 @@ fi
 # Case 6: ratchet at the baseline is green.
 make_root "$WORK/ratchet-at" 3
 echo 3 >"$WORK/ratchet-at/docs/status/TAIL_BASELINE"
-if out=$(run_gate "$WORK/ratchet-at" --ratchet) && printf '%s' "$out" | grep -q "ratchet"; then
+if out=$(run_gate "$WORK/ratchet-at" --ratchet) && grep -q "ratchet" <<<"$out"; then
   echo "  ok 6: ratchet at baseline passes"
   pass=$((pass + 1))
 else
@@ -115,7 +115,7 @@ if out=$(run_gate "$WORK/ratchet-at" --ratchet); then
   printf '%s\n' "$out" | sed 's/^/      /' >&2
   fail=$((fail + 1))
 else
-  if printf '%s' "$out" | grep -q "exceed the ratchet baseline"; then
+  if grep -q "exceed the ratchet baseline" <<<"$out"; then
     echo "  ok 7: ratchet over baseline fails"
     pass=$((pass + 1))
   else
@@ -128,7 +128,7 @@ fi
 # Case 8: shrinking below the baseline warns but passes (lower the baseline).
 make_root "$WORK/ratchet-below" 2
 echo 5 >"$WORK/ratchet-below/docs/status/TAIL_BASELINE"
-if out=$(run_gate "$WORK/ratchet-below" --ratchet) && printf '%s' "$out" | grep -q "BELOW the baseline"; then
+if out=$(run_gate "$WORK/ratchet-below" --ratchet) && grep -q "BELOW the baseline" <<<"$out"; then
   echo "  ok 8: ratchet below baseline warns and passes"
   pass=$((pass + 1))
 else
@@ -144,7 +144,7 @@ if out=$(run_gate "$WORK/ratchet-none" --ratchet); then
   printf '%s\n' "$out" | sed 's/^/      /' >&2
   fail=$((fail + 1))
 else
-  if printf '%s' "$out" | grep -q "needs .*TAIL_BASELINE"; then
+  if grep -q "needs .*TAIL_BASELINE" <<<"$out"; then
     echo "  ok 9: missing baseline fails"
     pass=$((pass + 1))
   else
@@ -161,7 +161,7 @@ if out=$(run_gate "$WORK/ratchet-at" --ratchet); then
   printf '%s\n' "$out" | sed 's/^/      /' >&2
   fail=$((fail + 1))
 else
-  if printf '%s' "$out" | grep -q "single integer"; then
+  if grep -q "single integer" <<<"$out"; then
     echo "  ok 10: malformed baseline fails"
     pass=$((pass + 1))
   else

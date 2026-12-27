@@ -218,6 +218,8 @@ func (config Config) withDefaults() (Config, error) {
 		)
 	}
 
+	config = config.withStreamReaderDefault()
+
 	if config.Title == "" {
 		config.Title = defaultTitle
 	}
@@ -255,6 +257,26 @@ func (config Config) withDefaults() (Config, error) {
 	config = config.withPayloadRenderingDefaults()
 
 	return config, nil
+}
+
+// withStreamReaderDefault honors the Config.StreamReader contract: when the
+// consumer left it nil, the reader is derived from the journal they already
+// provided so a non-empty journal never renders "No aggregates found" in
+// the aggregate browser. event.Journal (ReadAll) is exactly the parameter
+// interface listing.NewInMemoryStreamReader takes, and SeekableJournal
+// embeds it. Config has no separate event-store field: Journal is the
+// store that includes ReadAll.
+func (config Config) withStreamReaderDefault() Config {
+	if config.StreamReader == nil {
+		switch {
+		case config.Journal != nil:
+			config.StreamReader = listing.NewInMemoryStreamReader(config.Journal)
+		case config.SeekableJournal != nil:
+			config.StreamReader = listing.NewInMemoryStreamReader(config.SeekableJournal)
+		}
+	}
+
+	return config
 }
 
 // clampPageSize bounds PageSize to [core.DefaultPageSize, core.MaxPageSize]:

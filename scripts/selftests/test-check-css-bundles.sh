@@ -48,7 +48,7 @@ make_fixture "$F1"
 OUT="$(CHECK_CSS_BUNDLES_ROOT="$F1" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$rc" "F1 pristine bundles exit 0 (got $rc)"
-report "$(echo "$OUT" | grep -q "2 bundles canonical" && echo 0 || echo 1)" "F1 reports both bundles canonical"
+report "$(grep -q "2 bundles canonical" <<<"$OUT" && echo 0 || echo 1)" "F1 reports both bundles canonical"
 rm -rf "$F1"
 
 # --- F2: missing bundle fails, naming the file --------------------------------
@@ -58,7 +58,7 @@ rm "$F2/dashboardui/assets/dashboard-tw.css"
 OUT="$(CHECK_CSS_BUNDLES_ROOT="$F2" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$([ "$rc" -eq 1 ] && echo 0 || echo 1)" "F2 missing bundle exits 1 (got $rc)"
-report "$(echo "$OUT" | grep -q "dashboard-tw.css: MISSING" && echo 0 || echo 1)" "F2 names the missing bundle"
+report "$(grep -q "dashboard-tw.css: MISSING" <<<"$OUT" && echo 0 || echo 1)" "F2 names the missing bundle"
 rm -rf "$F2"
 
 # --- F3: pretty multi-line rewrite fails (the hook class) ---------------------
@@ -69,7 +69,7 @@ python3 -c 'import sys; d = open(sys.argv[1]).read(); open(sys.argv[2], "w").wri
 OUT="$(CHECK_CSS_BUNDLES_ROOT="$F3" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$([ "$rc" -eq 1 ] && echo 0 || echo 1)" "F3 pretty multi-line rewrite exits 1 (got $rc)"
-report "$(echo "$OUT" | grep -q "not the canonical minified form" && echo 0 || echo 1)" "F3 names the minified-form failure"
+report "$(grep -q "not the canonical minified form" <<<"$OUT" && echo 0 || echo 1)" "F3 names the minified-form failure"
 rm -rf "$F3"
 
 # --- F4: near-empty truncation fails (the 2026-09-22 incident class) ----------
@@ -79,7 +79,7 @@ head -c 8192 "$REPO/adminui/assets/admin-tw.css" >"$F4/adminui/assets/admin-tw.c
 OUT="$(CHECK_CSS_BUNDLES_ROOT="$F4" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$([ "$rc" -eq 1 ] && echo 0 || echo 1)" "F4 8KB truncation exits 1 (got $rc)"
-report "$(echo "$OUT" | grep -q "near-empty bundle" && echo 0 || echo 1)" "F4 names the near-empty class"
+report "$(grep -q "near-empty bundle" <<<"$OUT" && echo 0 || echo 1)" "F4 names the near-empty class"
 rm -rf "$F4"
 
 # --- F5: canary-stripped bundle fails (empty scan, size otherwise ok) ---------
@@ -90,7 +90,7 @@ sed 's/--tc-sidebar[^;]*;//g; s/\.bg-green-100[^}]*}//g' \
 OUT="$(CHECK_CSS_BUNDLES_ROOT="$F5" bash "$CHECKER" 2>&1)"
 rc=$?
 report "$([ "$rc" -eq 1 ] && echo 0 || echo 1)" "F5 canary-stripped exits 1 (got $rc)"
-report "$(echo "$OUT" | grep -q "canary utilities absent" && echo 0 || echo 1)" "F5 names the canary failure"
+report "$(grep -q "canary utilities absent" <<<"$OUT" && echo 0 || echo 1)" "F5 names the canary failure"
 rm -rf "$F5"
 
 # --- F6: empty file fails ------------------------------------------------------

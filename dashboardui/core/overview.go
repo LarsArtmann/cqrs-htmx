@@ -183,7 +183,7 @@ func recentEventsFrom(events []event.Event) []RecentEvent {
 		recent = append(recent, RecentEvent{
 			Time:       evt.OccurredAt().Format(time.RFC3339),
 			Type:       string(evt.Type()),
-			StreamID:   evt.StreamID().String(),
+			StreamID:   evt.StreamID().Get(),
 			StreamType: string(evt.StreamType()),
 			Version:    evt.Version().String(),
 			EventID:    evt.ID().String(),
