@@ -90,12 +90,14 @@ func RegisteredUser(sc *systemscenario.Scenario) []event.Event {
 // RegisteredMemberUser seeds UserRegistered on the member actor's user
 // stream — the aggregate existence the delete-user cascade's act requires.
 func RegisteredMemberUser(sc *systemscenario.Scenario) []event.Event {
-	return []event.Event{sc.Event(identitymodel.EventUserRegistered, memberUserRef(), identitymodel.UserRegisteredPayload{
-		SchemaVersion: identitymodel.CurrentSchemaVersion,
-		Email:         "member@test.com",
-		DisplayName:   "Member User",
-		Roles:         []identitymodel.Role{"admin"},
-	})}
+	return []event.Event{
+		sc.Event(identitymodel.EventUserRegistered, memberUserRef(), identitymodel.UserRegisteredPayload{
+			SchemaVersion: identitymodel.CurrentSchemaVersion,
+			Email:         "member@test.com",
+			DisplayName:   "Member User",
+			Roles:         []identitymodel.Role{"admin"},
+		}),
+	}
 }
 
 // VerifiedUser seeds UserRegistered plus EmailVerified.
