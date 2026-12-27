@@ -101,13 +101,21 @@ test("time travel: the slider updates the display while dragging and navigates o
   // the value and dispatches change -> delegated listener navigates to ?v=1
   // (the server-rendered state). Pinned end-to-end. (Reset to v2 first: the
   // probe above left the slider at 1, and ArrowLeft from 1 clamps at min.)
-  await page.evaluate(() => {
-    const s = document.getElementById("version-slider") as HTMLInputElement | null;
-    if (s) s.value = "2";
-  });
-  await slider.focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(page).toHaveURL(/\/time-travel\/User\/[^\s]+\?v=1$/);
+  // The press and the navigation it must produce are retried as one unit:
+  // under CI-runner load two consecutive attempts landed no request at all
+  // (PR #42 run 52049970632: the URL stayed at the plain stream URL across
+  // 34 polls over 15s, twice) while the same wiring passed the surrounding
+  // runs green. Each attempt resets the slider to v2, so a lost race cannot
+  // wedge the loop (ArrowLeft at min=1 is a no-op behind the clamp guard).
+  await expect(async () => {
+    await page.evaluate(() => {
+      const s = document.getElementById("version-slider") as HTMLInputElement | null;
+      if (s) s.value = "2";
+    });
+    await slider.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page).toHaveURL(/\/time-travel\/User\/[^\s]+\?v=1$/, { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
   await expect(page.locator(".page-subtitle", { hasText: "Viewing version 1 of 2" })).toBeVisible();
   await expect(page.locator("#version-slider")).toHaveValue("1");
 
