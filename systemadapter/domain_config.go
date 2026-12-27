@@ -107,6 +107,7 @@ func registerAllCommands(sys *system.System) {
 	registerBotCommands(sys)
 
 	subscribeTenantDeletionDeriver(sys)
+	subscribeUserDeletionDeriver(sys)
 }
 
 func must(err error) {

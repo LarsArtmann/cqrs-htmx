@@ -162,6 +162,15 @@ Scenario: Removing a member
   When the member is removed
   Then events "MemberRemoved" are emitted
 
+Scenario: Deleting a user with a membership removes it
+  @membership, @cascade
+  Given a registered member user
+    And a member with roles "admin"
+  When the member user is deleted for "gdpr"
+  Then events "UserDeleted", "MemberRemoved" are emitted
+    And commands "DeleteUser", "RemoveMember" are dispatched
+    And the actor has 0 memberships
+
 Scenario: Adding a duplicate member is rejected
   @membership, @error
   Given a member with roles "admin"

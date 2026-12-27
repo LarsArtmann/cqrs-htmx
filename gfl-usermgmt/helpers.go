@@ -31,6 +31,7 @@ var (
 	botStream        = mustStream("bot-gfl")
 	memberActor      = identitymodel.NewActorID(identitymodel.ActorUser, "01JXGFLUSER0000000000000A1")
 	memberTenant     = identitymodel.NewTenantID("01JXGFLTENANT0000000000000B2")
+	memberUserStream = mustStream(memberActor.Raw())
 	botOwner         = identitymodel.NewUserID("01JXGFLOWNER0000000000000C3")
 	botTokenHash     = []byte{0xDE, 0xAD, 0xBE, 0xEF}
 	membershipStream = identitymodel.DeriveMembershipID(memberActor, memberTenant)
@@ -46,6 +47,10 @@ func mustStream(name string) id.StreamID {
 
 func userRef() id.StreamRef {
 	return id.NewStreamRef(id.StreamType(identitymodel.AggregateTypeUser), userStream)
+}
+
+func memberUserRef() id.StreamRef {
+	return id.NewStreamRef(id.StreamType(identitymodel.AggregateTypeUser), memberUserStream)
 }
 
 func tenantRef() id.StreamRef {
@@ -78,6 +83,17 @@ func RegisteredUser(sc *systemscenario.Scenario) []event.Event {
 		SchemaVersion: identitymodel.CurrentSchemaVersion,
 		Email:         "user@test.com",
 		DisplayName:   "Test User",
+		Roles:         []identitymodel.Role{"admin"},
+	})}
+}
+
+// RegisteredMemberUser seeds UserRegistered on the member actor's user
+// stream — the aggregate existence the delete-user cascade's act requires.
+func RegisteredMemberUser(sc *systemscenario.Scenario) []event.Event {
+	return []event.Event{sc.Event(identitymodel.EventUserRegistered, memberUserRef(), identitymodel.UserRegisteredPayload{
+		SchemaVersion: identitymodel.CurrentSchemaVersion,
+		Email:         "member@test.com",
+		DisplayName:   "Member User",
 		Roles:         []identitymodel.Role{"admin"},
 	})}
 }
@@ -229,6 +245,13 @@ func UpdateMemberRoles(roles string) *identitymodel.UpdateMemberRolesCmd {
 // RemoveMember builds the RemoveMember command.
 func RemoveMember() *identitymodel.RemoveMemberCmd {
 	return identitymodel.NewRemoveMemberCmd(memberActor, memberTenant)
+}
+
+// DeleteMemberUser builds the DeleteUser command targeting the fixed
+// member actor's user stream — the user whose memberships the membership
+// scenarios act on.
+func DeleteMemberUser(reason string) *identitymodel.DeleteUserCmd {
+	return identitymodel.NewDeleteUserCmd(memberUserStream, reason)
 }
 
 // RegisterBot builds the RegisterBot command.
