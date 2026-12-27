@@ -34,7 +34,7 @@ require (
 	github.com/justinas/nosurf v1.2.0 // indirect
 	github.com/kr/pretty v0.3.1 // indirect
 	github.com/kr/text v0.2.0 // indirect
-	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
+	github.com/larsartmann/go-atomic-write v0.8.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
 	github.com/larsartmann/go-cqrs-lite/commandlifecycle/v4 v4.3.2 // indirect
@@ -52,11 +52,11 @@ require (
 	github.com/larsartmann/go-idempotency v0.6.0 // indirect
 	github.com/larsartmann/go-sse v0.7.0 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
-	github.com/larsartmann/templ-components v1.29.0 // indirect
-	github.com/larsartmann/templ-components/errorpage v1.30.0 // indirect
-	github.com/larsartmann/templ-components/htmx v1.30.0 // indirect
-	github.com/larsartmann/templ-components/icons v1.30.0 // indirect
-	github.com/larsartmann/templ-components/utils v1.30.0 // indirect
+	github.com/larsartmann/templ-components v1.30.1 // indirect
+	github.com/larsartmann/templ-components/errorpage v1.30.1 // indirect
+	github.com/larsartmann/templ-components/htmx v1.30.1 // indirect
+	github.com/larsartmann/templ-components/icons v1.30.1 // indirect
+	github.com/larsartmann/templ-components/utils v1.30.1 // indirect
 	github.com/maruel/natural v1.3.0 // indirect
 	github.com/oklog/ulid/v2 v2.1.2 // indirect
 	github.com/rogpeppe/go-internal v1.16.0 // indirect
