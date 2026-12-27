@@ -64,14 +64,10 @@ func TestRoutePostures_DashboardAuthorizerRefinesToRoleGated(t *testing.T) {
 		}
 	}
 
-	refined, err := setup.New(setup.Config{
+	refined := mustNewBundle(t, setup.Config{
 		Logger:              slog.New(slog.DiscardHandler),
 		DashboardAuthorizer: func(*http.Request) error { return nil },
 	})
-	if err != nil {
-		t.Fatalf("setup.New with DashboardAuthorizer: %v", err)
-	}
-	defer func() { _ = refined.Close() }()
 
 	for _, row := range refined.RoutePostures() {
 		if row.Pattern == "/dashboard/" && row.Posture != "role" {
@@ -85,7 +81,7 @@ func TestRoutePostures_DashboardAuthorizerRefinesToRoleGated(t *testing.T) {
 func TestRoutePostures_DisabledLayersAreAbsent(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Logger:           slog.New(slog.DiscardHandler),
 		DisableAuth:      true,
 		DisableLogin:     true,
@@ -93,10 +89,6 @@ func TestRoutePostures_DisabledLayersAreAbsent(t *testing.T) {
 		DisableDashboard: true,
 		HealthPath:       "-",
 	})
-	if err != nil {
-		t.Fatalf("setup.New fully disabled: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if rows := bundle.RoutePostures(); len(rows) != 0 {
 		t.Fatalf("fully-disabled bundle must declare nothing, got %d rows", len(rows))
@@ -108,7 +100,7 @@ func TestRoutePostures_DisabledLayersAreAbsent(t *testing.T) {
 func TestRoutePostures_OptInEndpointsAppear(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Logger:               slog.New(slog.DiscardHandler),
 		SSEPath:              "/sse",
 		SSEScriptPath:        "/sse.js",
@@ -121,10 +113,6 @@ func TestRoutePostures_OptInEndpointsAppear(t *testing.T) {
 		DocsPath:             "/docs",
 		DocsHandler:          http.NotFoundHandler(),
 	})
-	if err != nil {
-		t.Fatalf("setup.New with opt-ins: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	want := map[string]string{
 		"/sse":                     "authenticated",

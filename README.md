@@ -87,7 +87,7 @@ This library handles all of it — and if your endpoint doesn't need all of it, 
 **Endpoints & rendering**
 
 - **Command & query dispatch** — `app.Command()` / `app.Query()` return `http.HandlerFunc` that decode, authorize, validate, dispatch, and respond; typed variants (`CommandTyped[Q]`, `QueryTyped[Q, R]`) eliminate mappers and type assertions
-- **HTMX-aware responses** — fluent builder for every `HX-*` header, notifications (`NotifySuccess`/`NotifyError`/…), out-of-band swaps (`OOBHTML`/`OOBTempl`), and `RenderPartialOrFull`/`Views` to kill the `if HX-Request` branch in every handler. `Views` declares one props struct as a page, swappable regions and OOB fragments; `QuerySet` fills that struct from parallel named loaders (with `PageOnly` scoping and visible optional degradation)
+- **HTMX-aware responses** — **Since root v4.20.0:** the props seam in this bullet (`OOBTempl`, `Views`, `QuerySet`, `PageOnly`) and the load-scope decision behind `RenderPartialOrFull` (`htmx.LoadScopeFor`: a boosted navigation and a history restore get the page, a targeted request the fragment); everything else here ships since v4.19.1. Fluent builder for every `HX-*` header, notifications (`NotifySuccess`/`NotifyError`/…), out-of-band swaps (`OOBHTML`/`OOBTempl`), and `RenderPartialOrFull`/`Views` to kill the `if HX-Request` branch in every handler. `Views` declares one props struct as a page, swappable regions and OOB fragments; `QuerySet` fills that struct from parallel named loaders (with `PageOnly` scoping and visible optional degradation)
 - **templ integration** — duck-typed `TemplComponent` renders templ components without importing templ
 - **Pagination** — `DecodePagination(r)` + `RenderPaginatedJSON[T]()`
 - **HTTP QUERY method (RFC 10008)** — complex reads without the URL-length lie or the unsafe-POST lie: `App.Query` is method-agnostic, so one `QUERY /contacts` pattern serves the native method and every fallback from a single handler — `MethodOverrideMiddleware` rewrites POST + `X-HTTP-Method-Override: QUERY` before routing (mounted inside the security stack so CSRF sees the wire method), the JSON decoders advertise `Accept-Query: application/json` themselves, `RequireAnyMethod`/`RequireContentType` guard multi-method mounts (405 + `Allow`, 400/415 media-type ladder), and `openapi.Query()` renders the operation with an automatic OpenAPI 3.2.0 version bump ([guide](docs/guides/http-query-method.md))
@@ -110,7 +110,7 @@ This library handles all of it — and if your endpoint doesn't need all of it, 
 
 **Client tracking**
 
-- **First-party usage signals** — the embedded tracker reports page views, the foreground time of each, clicks on `data-track` elements and impressions of `data-track-impression` elements to `TrackHandler` (first-party proof before the body is read, every field capped, identity and time from the server); nothing is collected for a visitor who opted out.
+- **First-party usage signals** — **Since root v4.20.0:** the embedded tracker reports page views, the foreground time of each, clicks on `data-track` elements and impressions of `data-track-impression` elements to `TrackHandler` (first-party proof before the body is read, every field capped, identity and time from the server); nothing is collected for a visitor who opted out.
 
 **Production posture**
 
@@ -336,61 +336,63 @@ The decision guide with full tradeoffs is [docs/guides/setup-vs-hand-wiring.md](
 
 Independent Go modules under one repo — import only what you use.
 
-| Module                                     | Import path                           | What it gives you                                                                                                                                                                  |
-| ------------------------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **root**                                   | `github.com/larsartmann/cqrs-htmx/v4` | The `App` builder, `HandlerOption` values, middleware, context IDs, error→HTTP mapping, SSE + `transport/` surface, frontend sync, OpenAPI builder, EventCatalog, embedded htmx.js |
-| [identity-model](identity-model/README.md) | `…/cqrs-htmx/identity-model/v4`       | Pure domain types: branded IDs, 33 event payloads, 27 commands, fold functions, Casbin-backed Authz engine — zero IO                                                               |
-| [usermgmt](usermgmt/README.md)             | `…/cqrs-htmx/usermgmt/v4`             | Event-sourced identity `Service` (register/login/logout/me, roles, tenants, bots), `/auth/*` HTTP handlers, SQL + in-memory stores, session middleware                             |
-| [usermgmt/webauthn](usermgmt/README.md)    | `…/cqrs-htmx/usermgmt/webauthn/v4`    | WebAuthn passkeys — inject as `ServiceConfig.WebAuthn`                                                                                                                             |
-| [usermgmt/totp](usermgmt/README.md)        | `…/cqrs-htmx/usermgmt/totp/v4`        | TOTP MFA — inject as `ServiceConfig.TOTP`                                                                                                                                          |
-| [usermgmt/oauth2](usermgmt/README.md)      | `…/cqrs-htmx/usermgmt/oauth2/v4`      | OAuth2/OIDC login incl. public PKCE clients — inject as `ServiceConfig.OAuth2`                                                                                                     |
-| [adminui](adminui/README.md)               | `…/cqrs-htmx/adminui/v4`              | Ready-made admin panel: users, tenants, members, audit log — role-gated write actions over a `*usermgmt.Service`                                                                   |
-| [dashboardui](dashboardui/README.md)       | `…/cqrs-htmx/dashboardui/v4`          | Ready-made event-store observability: projection health, event catalog, live SSE, time-travel — read-only by default                                                               |
-| [loginpage](loginpage/README.md)           | `…/cqrs-htmx/loginpage/v4`            | Ready-made passwordless login page (templ + Tailwind, CSP-nonce hooks)                                                                                                             |
-| [setup](setup/README.md)                   | `…/cqrs-htmx/setup/v4`                | One-call composition root: stores + service + all three UIs + `/health` + middleware ordering + graceful `Run`                                                                     |
-| [datastar](datastar/README.md)             | `…/cqrs-htmx/datastar/v4`             | DataStar adapter: script serving, signal decoding, SSE builder — depends only on go-datastar + go-sse                                                                              |
-| [huma](huma/README.md)                     | `…/cqrs-htmx/huma/v4`                 | Huma v2 adapter: run the authorize/validate/guard/dispatch pipeline in typed OpenAPI operations — Huma keeps decode, status codes and the schema                                   |
-| [health](health/README.md)                 | `…/cqrs-htmx/health/v4`               | go-health bridge: liveness/readiness probes and a dashboard over projection health                                                                                                 |
-| [auditlog](auditlog/README.md)             | `…/cqrs-htmx/auditlog/v4`             | samber-do-auditlog bridge with a live SSE viewer — zero cqrs-htmx deps                                                                                                             |
-| [systemadapter](systemadapter/README.md)   | `…/cqrs-htmx/systemadapter/v4`        | Bridge into go-cqrs-lite `system.New()` + metaengine auto-projections ([guide](docs/guides/leveraging-system-metaengine.md))                                                       |
+| Module                                         | Import path                           | What it gives you                                                                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **root**                                       | `github.com/larsartmann/cqrs-htmx/v4` | The `App` builder, `HandlerOption` values, middleware, context IDs, error→HTTP mapping, SSE + `transport/` surface, frontend sync, OpenAPI builder, EventCatalog, embedded htmx.js |
+| [identity-model](identity-model/README.md)     | `…/cqrs-htmx/identity-model/v4`       | Pure domain types: branded IDs, 33 event payloads, 27 commands, fold functions, Casbin-backed Authz engine — zero IO                                                               |
+| [legalparty-model](legalparty-model/README.md) | `…/cqrs-htmx/legalparty-model/v4`     | Event-sourced legal-party domain for billing: the `LegalParty` aggregate, legal forms, `VATID`/`TaxNumber`, `LEI`, the GLEIF and OpenCorporates registry adapters, `BillTo`        |
+| [usermgmt](usermgmt/README.md)                 | `…/cqrs-htmx/usermgmt/v4`             | Event-sourced identity `Service` (register/login/logout/me, roles, tenants, bots), `/auth/*` HTTP handlers, SQL + in-memory stores, session middleware                             |
+| [usermgmt/webauthn](usermgmt/README.md)        | `…/cqrs-htmx/usermgmt/webauthn/v4`    | WebAuthn passkeys — inject as `ServiceConfig.WebAuthn`                                                                                                                             |
+| [usermgmt/totp](usermgmt/README.md)            | `…/cqrs-htmx/usermgmt/totp/v4`        | TOTP MFA — inject as `ServiceConfig.TOTP`                                                                                                                                          |
+| [usermgmt/oauth2](usermgmt/README.md)          | `…/cqrs-htmx/usermgmt/oauth2/v4`      | OAuth2/OIDC login incl. public PKCE clients — inject as `ServiceConfig.OAuth2`                                                                                                     |
+| [gfl-usermgmt](gfl-usermgmt/README.md)         | `…/cqrs-htmx/gfl-usermgmt`            | GFL executable-spec case study of usermgmt: `usermgmt.gfl` compiles to a generated test suite run against the real deciders — a test-only module, not an import                    |
+| [adminui](adminui/README.md)                   | `…/cqrs-htmx/adminui/v4`              | Ready-made admin panel: users, tenants, members, audit log — role-gated write actions over a `*usermgmt.Service`                                                                   |
+| [dashboardui](dashboardui/README.md)           | `…/cqrs-htmx/dashboardui/v4`          | Ready-made event-store observability: projection health, event catalog, live SSE, time-travel — read-only by default                                                               |
+| [loginpage](loginpage/README.md)               | `…/cqrs-htmx/loginpage/v4`            | Ready-made passwordless login page (templ + Tailwind, CSP-nonce hooks)                                                                                                             |
+| [setup](setup/README.md)                       | `…/cqrs-htmx/setup/v4`                | One-call composition root: stores + service + all three UIs + `/health` + middleware ordering + graceful `Run`                                                                     |
+| [datastar](datastar/README.md)                 | `…/cqrs-htmx/datastar/v4`             | DataStar adapter: script serving, signal decoding, SSE builder — depends only on go-datastar + go-sse                                                                              |
+| [huma](huma/README.md)                         | `…/cqrs-htmx/huma/v4`                 | Huma v2 adapter: run the authorize/validate/guard/dispatch pipeline in typed OpenAPI operations — Huma keeps decode, status codes and the schema                                   |
+| [health](health/README.md)                     | `…/cqrs-htmx/health/v4`               | go-health bridge: liveness/readiness probes and a dashboard over projection health                                                                                                 |
+| [auditlog](auditlog/README.md)                 | `…/cqrs-htmx/auditlog/v4`             | samber-do-auditlog bridge with a live SSE viewer — zero cqrs-htmx deps                                                                                                             |
+| [systemadapter](systemadapter/README.md)       | `…/cqrs-htmx/systemadapter/v4`        | Bridge into go-cqrs-lite `system.New()` + metaengine auto-projections ([guide](docs/guides/leveraging-system-metaengine.md))                                                       |
 
 Dependency direction is strict: identity-model is the pure domain source of truth; usermgmt re-exports it; the root module never imports usermgmt; UI modules sit on top; nothing depends on the UI/setup/bridge modules.
 
 ### Dependency footprint
 
-Generated 2026-12-02 by `scripts/checks/dep-footprint.sh` — **never hand-edit these numbers**; regenerate and paste whenever any go.mod changes (a release-checklist step). `direct` = non-indirect requires in the module's go.mod; `closure` = the module graph build list (`GOWORK=off go list -m all` line count); `go` = the module's go directive. The script measures all 32 module directories in the repo (examples and test scaffolding included); this table shows the published modules.
+Generated 2026-12-27 by `scripts/checks/dep-footprint.sh` — **never hand-edit these numbers**; regenerate and paste whenever any go.mod changes (a release-checklist step). `direct` = non-indirect requires in the module's go.mod; `closure` = the module graph build list (`GOWORK=off go list -m all` line count); `go` = the module's go directive. The script measures all 32 module directories in the repo (examples and test scaffolding included); this table shows the published modules.
 
 | Module                       | direct | closure | go floor |
 | ---------------------------- | ------ | ------- | -------- |
-| adminui                      | 12     | 232     | 1.27     |
-| auditlog                     | 4      | 86      | 1.27     |
-| dashboardui                  | 25     | 229     | 1.27     |
+| adminui                      | 12     | 236     | 1.27     |
+| auditlog                     | 4      | 84      | 1.27     |
+| dashboardui                  | 25     | 232     | 1.27     |
 | datastar                     | 7      | 56      | 1.27     |
-| e2e/server                   | 22     | 309     | 1.27     |
-| examples/admin-demo          | 12     | 236     | 1.27     |
-| examples/async-startup-demo  | 1      | 272     | 1.27     |
-| examples/basic               | 8      | 77      | 1.27     |
+| e2e/server                   | 22     | 312     | 1.27     |
+| examples/admin-demo          | 12     | 240     | 1.27     |
+| examples/async-startup-demo  | 1      | 276     | 1.27     |
+| examples/basic               | 8      | 80      | 1.27     |
 | examples/catalog-demo        | 10     | 235     | 1.27     |
-| examples/dashboard-demo      | 12     | 200     | 1.27     |
+| examples/dashboard-demo      | 12     | 202     | 1.27     |
 | examples/datastar-demo       | 10     | 63      | 1.27     |
-| examples/middleware-demo     | 9      | 154     | 1.27     |
-| examples/middleware-showcase | 3      | 67      | 1.27     |
-| examples/observability-demo  | 11     | 156     | 1.27     |
-| examples/samber-do-demo      | 15     | 286     | 1.27     |
-| examples/setup-demo          | 7      | 272     | 1.27     |
-| examples/sync-demo           | 6      | 67      | 1.27     |
-| examples/system-demo         | 6      | 246     | 1.27     |
-| gfl-usermgmt                 | 7      | 244     | 1.27     |
-| .                            | 19     | 78      | 1.27     |
-| health                       | 6      | 103     | 1.27     |
-| huma                         | 6      | 120     | 1.27     |
-| identity-model               | 8      | 51      | 1.27     |
-| integration_test             | 37     | 336     | 1.27     |
+| examples/middleware-demo     | 9      | 157     | 1.27     |
+| examples/middleware-showcase | 3      | 70      | 1.27     |
+| examples/observability-demo  | 11     | 159     | 1.27     |
+| examples/samber-do-demo      | 15     | 290     | 1.27     |
+| examples/setup-demo          | 7      | 276     | 1.27     |
+| examples/sync-demo           | 6      | 70      | 1.27     |
+| examples/system-demo         | 6      | 250     | 1.27     |
+| gfl-usermgmt                 | 7      | 248     | 1.27     |
+| .                            | 22     | 91      | 1.27     |
+| health                       | 6      | 106     | 1.27     |
+| huma                         | 6      | 123     | 1.27     |
+| identity-model               | 8      | 54      | 1.27     |
+| integration_test             | 37     | 341     | 1.27     |
 | legalparty-model             | 10     | 76      | 1.27     |
-| loginpage                    | 7      | 232     | 1.27     |
-| setup                        | 25     | 275     | 1.27     |
-| systemadapter                | 22     | 249     | 1.27     |
-| usermgmt                     | 30     | 231     | 1.27     |
+| loginpage                    | 7      | 236     | 1.27     |
+| setup                        | 27     | 287     | 1.27     |
+| systemadapter                | 22     | 253     | 1.27     |
+| usermgmt                     | 30     | 235     | 1.27     |
 | usermgmt/oauth2              | 4      | 6       | 1.27     |
 | usermgmt/totp                | 2      | 9       | 1.27     |
 | usermgmt/webauthn            | 2      | 24      | 1.27     |
@@ -400,12 +402,14 @@ Generated 2026-12-02 by `scripts/checks/dep-footprint.sh` — **never hand-edit 
 The root module is not one flat package. Four façade-replaced packages sit beside `cqrshtmx` (`openapi/`, `transport/`, `authztest/` and `result/` are further importable packages), each
 independently importable when you want one concern without the whole handler builder:
 
-| Package        | Import path                                        | What it owns                                                                                                                                                 |
-| -------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `htmx`         | `github.com/larsartmann/cqrs-htmx/v4/htmx`         | The HTMX protocol vocabulary: `Request`/`ParseRequest`, swap strategies, every `Header*` constant, `ScriptHandler`, `ExtensionHandler`, the embedded htmx.js |
-| `httperr`      | `github.com/larsartmann/cqrs-htmx/v4/httperr`      | Error family → HTTP status, `SafeDetail`, the RFC 9457 `StructuredError`, every ready-made handler                                                           |
-| `eventcatalog` | `github.com/larsartmann/cqrs-htmx/v4/eventcatalog` | The published event language: `New`, `Register`, `Handler`                                                                                                   |
-| `internal/hx`  | not importable                                     | Shared plumbing that breaks the import cycle (JSON keys, immutable serving, request-ID context)                                                              |
+| Package        | Import path                                        | What it owns                                                                                                                                                                                                                     |
+| -------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `htmx`         | `github.com/larsartmann/cqrs-htmx/v4/htmx`         | The HTMX protocol vocabulary: `Request`/`ParseRequest`, swap strategies, every `Header*` constant, `ScriptHandler`, `ExtensionHandler`, the embedded htmx.js                                                                     |
+| `httperr`      | `github.com/larsartmann/cqrs-htmx/v4/httperr`      | Error family → HTTP status, `SafeDetail`, the RFC 9457 `StructuredError`, every ready-made handler                                                                                                                               |
+| `eventcatalog` | `github.com/larsartmann/cqrs-htmx/v4/eventcatalog` | The published event language: `New`, `Register`, `Handler`                                                                                                                                                                       |
+| `openapi`      | `github.com/larsartmann/cqrs-htmx/v4/openapi`      | Fluent, dependency-free OpenAPI 3.1 spec builder for consumer-owned routers: declare paths/operations explicitly, serialize to valid JSON in one call — a QUERY operation auto-bumps the document to 3.2.0                       |
+| `transport`    | `github.com/larsartmann/cqrs-htmx/v4/transport`    | Lean adapters bridging go-cqrs-lite event storage onto wire protocols (journal-backed SSE replay, filtering, replay caps) without importing the root package — depends only on go-cqrs-lite event/id, go-sse and go-error-family |
+| `internal/hx`  | not importable                                     | Shared plumbing that breaks the import cycle (JSON keys, immutable serving, request-ID context)                                                                                                                                  |
 
 **Import the subpackage, not a façade.** These packages are the surface. Three
 `*_reexport.go` files in `cqrshtmx` still alias every moved symbol so existing code keeps
@@ -535,7 +539,7 @@ Two readers already render the trail. The `dashboardui` query audit panel (`/que
 
 The audit trail records what the server was asked. Client tracking records what the visitor did in the browser: which page they viewed, how long it stayed visible, and which tracked element they used. Every signal names its sender the way a query record does (the user, the actor, the device key, a request ID), so one recommendation pipeline reads both and joins them on the device key.
 
-The root module owns the two ends. `TrackHandler` receives the beacons: it proves the beacon is first-party before it reads the body, caps every field, cuts the query string and the fragment from a path, and takes the identity and the time from the server, never from the body. `TrackerScriptHandler` serves the embedded tracker, a dependency-free script whose only global is `window.cqrsTracker`. It reports page views on load and on every in-app navigation, one engagement signal with the foreground time of each page view, clicks on `data-track` elements and impressions of `data-track-impression` elements, batched through `fetchLater` with a `keepalive` fallback. It collects nothing for a visitor who opted out: Global Privacy Control, `<html data-tracking="off">` or `cqrsTracker.disable()`.
+This surface ships with root **v4.20.0**: `go get github.com/larsartmann/cqrs-htmx/v4` installs the newest root tag — **v4.19.1** today, which does not contain `TrackHandler` or `TrackerScriptHandler` yet — so until that tag is cut the tracker is master-only. The root module owns the two ends. `TrackHandler` receives the beacons: it proves the beacon is first-party before it reads the body, caps every field, cuts the query string and the fragment from a path, and takes the identity and the time from the server, never from the body. `TrackerScriptHandler` serves the embedded tracker, a dependency-free script whose only global is `window.cqrsTracker`. It reports page views on load and on every in-app navigation, one engagement signal with the foreground time of each page view, clicks on `data-track` elements and impressions of `data-track-impression` elements, batched through `fetchLater` with a `keepalive` fallback. It collects nothing for a visitor who opted out: Global Privacy Control, `<html data-tracking="off">` or `cqrsTracker.disable()`.
 
 Wire the two ends around a `TrackingSink` of your own:
 

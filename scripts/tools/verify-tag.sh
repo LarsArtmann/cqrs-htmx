@@ -65,6 +65,10 @@ TAGNAME="$MOD/$VER"
 # Root-module tags have no directory prefix (cqrs-htmx/v4@v4.8.0 -> v4.8.0),
 # and their subject names the module as a reader would: "root", not the
 # directory name "." (the `. v4.19.0` wart on every root tag, 2026-11-28).
+# Nested modules (usermgmt/totp, usermgmt/webauthn, usermgmt/oauth2) get NO
+# arm, on purpose (decision 2026-12-04): the subject stays the module dir —
+# the import-path suffix and the module part of the tag name, unambiguous
+# and greppable, so no second display-name vocabulary is minted.
 SUBJECT_MOD="$MOD"
 case "$MOD" in
 . | ./) TAGNAME="$VER" SUBJECT_MOD="root" ;;
@@ -122,12 +126,12 @@ fi
 
 # Pseudo-versions of Lars' own modules never happen legitimately (every
 # family module publishes real tags); third-party pseudo-versions are fine.
-if echo "$REQ_LINES" | grep -Eq -- '-0\.[0-9]{14}-[0-9a-f]+'; then
+if grep -Eq -- '-0\.[0-9]{14}-[0-9a-f]+' <<<"$REQ_LINES"; then
   echo "$REQ_LINES" | grep -E -- '-0\.[0-9]{14}-' | sed 's/^/    /' >&2
   fail "go.mod contains pseudo-version requires of larsartmann modules"
 fi
 
-echo "$SHOW" | grep -Eq '^go [0-9]' || fail "go.mod has no 'go' directive"
+grep -Eq '^go [0-9]' <<<"$SHOW" || fail "go.mod has no 'go' directive"
 
 # Every internal cqrs-htmx require must resolve to a tag that exists on
 # origin — tagging against an unpublished version poisons the release (the

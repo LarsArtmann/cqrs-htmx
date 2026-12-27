@@ -18,6 +18,7 @@ type RegisterUserCmd struct {
 	roles       []Role
 }
 
+// NewRegisterUserCmd is a plain data holder; the register decider refuses a blank email.
 func NewRegisterUserCmd(
 	aggID id.StreamID, email, displayName string, roles []Role,
 ) *RegisterUserCmd {
@@ -162,6 +163,7 @@ type LinkExternalAccountCmd struct {
 	displayName string
 }
 
+// NewLinkExternalAccountCmd is a plain data holder; the linked email is informational and may be empty.
 func NewLinkExternalAccountCmd(
 	aggID id.StreamID, provider, subject, email, displayName string,
 ) *LinkExternalAccountCmd {

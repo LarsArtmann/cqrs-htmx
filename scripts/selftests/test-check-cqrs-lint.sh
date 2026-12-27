@@ -27,7 +27,7 @@ check() { # check <name> <expected-rc> <actual-rc> <required-grep> <output>
     failures=$((failures + 1))
     return
   fi
-  if [ -n "$pattern" ] && ! printf '%s\n' "$out" | grep -q "$pattern"; then
+  if [ -n "$pattern" ] && ! grep -q "$pattern" <<<"$out"; then
     echo "FAIL $name: output missing '$pattern'"
     printf '%s\n' "$out" | head -8
     failures=$((failures + 1))
@@ -76,7 +76,7 @@ check "mixed sweep fails on the broken member" 1 "$rc" "candidates=2" "$out"
 
 # --- case 4: candidate count always printed (false-green guard) ---
 out=$(bash "$GATE" "$TMP/clean" 2>&1)
-printf '%s\n' "$out" | grep -q '^candidates=' || {
+grep -q '^candidates=' <<<"$out" || {
   echo "FAIL candidate-count: gate did not print candidates="
   printf '%s\n' "$out" | head -5
   failures=$((failures + 1))
@@ -117,7 +117,7 @@ mkfake "$TMP/fakefinding" "cqrs-lint 4.22.2 (go-finding: 1.15.1)" \
 out=$(PATH="$TMP/fakefinding:$PATH" bash "$GATE" "$TMP/clean" 2>&1)
 rc=$?
 check "info finding fails the gate (rc)" 1 "$rc" "" "$out"
-printf '%s\n' "$out" | grep -q "INFO /tmp/x/main.go:9:25" || {
+grep -q "INFO /tmp/x/main.go:9:25" <<<"$out" || {
   echo "FAIL evidence-print: gate did not print the finding evidence"
   printf '%s\n' "$out" | head -8
   failures=$((failures + 1))

@@ -70,7 +70,7 @@ printf 'svc-a\tL2\n' >"$t3/docs/PERMISSIONS_BASELINE"
 out="$("$t3/scripts/checks/check-permission-maturity.sh" --ratchet 2>&1)"
 assert_rc 1 $? "dropped level"
 
-if ! printf '%s' "$out" | grep -q 'REGRESSION: svc-a dropped from L2 to L1'; then
+if ! grep -q 'REGRESSION: svc-a dropped from L2 to L1' <<<"$out"; then
   echo "FAIL: drop not reported: $out"
   failures=$((failures + 1))
 fi
@@ -88,7 +88,7 @@ printf 'svc-a\tL2\nsvc-b\tL1\n' >"$t5/docs/PERMISSIONS_BASELINE"
 out="$("$t5/scripts/checks/check-permission-maturity.sh" --ratchet 2>&1)"
 assert_rc 1 $? "vanished service"
 
-if ! printf '%s' "$out" | grep -q 'REGRESSION: svc-b vanished'; then
+if ! grep -q 'REGRESSION: svc-b vanished' <<<"$out"; then
   echo "FAIL: vanished service not reported: $out"
   failures=$((failures + 1))
 fi
@@ -114,7 +114,7 @@ printf '| Service | Level |\n| --- | --- |\n| `svc-a` | L2 |\n| `svc-new` | L1 |
 out="$("$t7/scripts/checks/check-permission-maturity.sh" --ratchet 2>&1)"
 assert_rc 0 $? "new service"
 
-if ! printf '%s' "$out" | grep -q 'NEW: svc-new'; then
+if ! grep -q 'NEW: svc-new' <<<"$out"; then
   echo "FAIL: new service not reported: $out"
   failures=$((failures + 1))
 fi
@@ -158,7 +158,7 @@ printf 'svc-a\tL5\n' >"$t10/docs/PERMISSIONS_BASELINE"
 out="$("$t10/scripts/checks/check-permission-maturity.sh" --ratchet 2>&1)"
 assert_rc 1 $? "L5 drop under --ratchet"
 
-if ! printf '%s' "$out" | grep -q 'REGRESSION: svc-a dropped from L5 to L4'; then
+if ! grep -q 'REGRESSION: svc-a dropped from L5 to L4' <<<"$out"; then
   echo "FAIL: L5 drop not reported: $out"
   failures=$((failures + 1))
 fi

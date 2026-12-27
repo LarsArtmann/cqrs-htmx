@@ -121,16 +121,10 @@ func TestFlow_UserProfileEdits(t *testing.T) {
 }
 
 func TestFlow_PlatformRolesGrantAndRevoke(t *testing.T) {
-	ctx := context.Background()
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-grant"), Email: "grant@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-grant", "grant@example.com")
 	id := target.User.ID.Get().String()
 	wildcard := identitymodel.NewTenantID(identitymodel.WildcardDomain)
 
@@ -154,16 +148,10 @@ func TestFlow_PlatformRolesGrantAndRevoke(t *testing.T) {
 }
 
 func TestFlow_PlatformRolesGrantRequiresOneRole(t *testing.T) {
-	ctx := context.Background()
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-empty"), Email: "empty@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-empty", "empty@example.com")
 
 	rec := postForm(h, "/admin/users/"+target.User.ID.Get().String()+"/roles", url.Values{})
 	if rec.Code == http.StatusOK || rec.Header().Get("HX-Redirect") != "" {
@@ -179,12 +167,7 @@ func TestFlow_RemoveCredential(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-passkey"), Email: "passkey@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-passkey", "passkey@example.com")
 	if err := svc.AddCredential(ctx, target.User.ID, identitymodel.WebAuthnCredential{
 		ID: []byte{0x01, 0x02}, Name: "YubiKey",
 		CreatedAt: time.Now(),
@@ -205,16 +188,10 @@ func TestFlow_RemoveCredential(t *testing.T) {
 }
 
 func TestFlow_RemoveCredentialRejectsBadEncoding(t *testing.T) {
-	ctx := context.Background()
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-badb64"), Email: "badb64@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-badb64", "badb64@example.com")
 
 	rec := postForm(h, "/admin/users/"+target.User.ID.Get().String()+"/credentials/not*base64/delete", nil)
 	if rec.Code != http.StatusBadRequest {
@@ -223,16 +200,10 @@ func TestFlow_RemoveCredentialRejectsBadEncoding(t *testing.T) {
 }
 
 func TestFlow_ResendVerificationNotConfigured(t *testing.T) {
-	ctx := context.Background()
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-verify"), Email: "verify@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-verify", "verify@example.com")
 
 	rec := postForm(h, "/admin/users/"+target.User.ID.Get().String()+"/resend-verification", nil)
 	// No email-verification configured on the Service: the action must fail
@@ -327,20 +298,13 @@ func TestRender_UserDetailLifecycleCards(t *testing.T) {
 }
 
 func TestRender_UserDetailSelfLockoutWarning(t *testing.T) {
-	ctx := context.Background()
-
 	// The session user must BE the shown user and exist in the read model,
 	// so register first and build the panel around that identity.
 	svc, err := usermgmt.NewService(usermgmt.ServiceConfig{AuditLog: usermgmt.NewAuditLog()})
 	if err != nil {
 		t.Fatal(err)
 	}
-	self, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-self"), Email: "self@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	self := mustRegister(t, svc, "u-self", "self@example.com")
 	panel, err := New(Config{Service: svc, Authorizer: RequireAuthenticated()})
 	if err != nil {
 		t.Fatal(err)
@@ -362,12 +326,7 @@ func TestRender_PlatformRolesChecked(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-checked"), Email: "checked@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-checked", "checked@example.com")
 	if err := svc.GrantRoles(ctx,
 		identitymodel.ActorIDFromUser(target.User.ID),
 		identitymodel.NewTenantID(identitymodel.WildcardDomain),

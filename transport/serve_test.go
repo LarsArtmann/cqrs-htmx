@@ -26,6 +26,15 @@ type failingSSEStore struct {
 	err error
 }
 
+func newBroadcaster(t *testing.T) *sse.Broadcaster[sse.Event] {
+	t.Helper()
+
+	b := sse.NewBroadcaster[sse.Event]()
+	t.Cleanup(b.Close)
+
+	return b
+}
+
 func (s *failingSSEStore) EventsAfter(sse.EventID) ([]sse.Event, error) {
 	return nil, s.err
 }
@@ -83,8 +92,7 @@ func TestServeDomainEvents_NilBroadcaster_CustomMessage(t *testing.T) {
 func TestServeDomainEvents_RetryHintFirstOnWire(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 0)
 
@@ -92,7 +100,7 @@ func TestServeDomainEvents_RetryHintFirstOnWire(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -101,7 +109,7 @@ func TestServeDomainEvents_RetryHintFirstOnWire(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	waitUntilBodyContains(t, rec, "connected")
 	cancel()
 	<-done
 
@@ -119,8 +127,7 @@ func TestServeDomainEvents_RetryHintFirstOnWire(t *testing.T) {
 func TestServeDomainEvents_ConnectedAndLivePump(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 0)
 
@@ -128,7 +135,7 @@ func TestServeDomainEvents_ConnectedAndLivePump(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -137,12 +144,13 @@ func TestServeDomainEvents_ConnectedAndLivePump(t *testing.T) {
 		close(done)
 	}()
 
-	// Give the handler time to subscribe and send "connected".
-	time.Sleep(50 * time.Millisecond)
+	// The handler subscribes before sending "connected", so a full
+	// SubscriberCount proves the broadcast cannot be missed.
+	waitForSubscribers(t, b, 1)
 
 	b.Broadcast(sse.Event{Event: "ping", Data: "hello"})
 
-	time.Sleep(50 * time.Millisecond)
+	waitUntilBodyContains(t, rec, "hello")
 	cancel()
 	<-done
 
@@ -160,8 +168,7 @@ func TestServeDomainEvents_ConnectedAndLivePump(t *testing.T) {
 func TestServeDomainEvents_ReplayFromStore(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &fakeSSEStore{events: []sse.Event{
 		{Event: "replayed", Data: "old-event", ID: sse.NewEventID("evt-1")},
@@ -173,7 +180,7 @@ func TestServeDomainEvents_ReplayFromStore(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -182,7 +189,7 @@ func TestServeDomainEvents_ReplayFromStore(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	waitUntilBodyContains(t, rec, "old-event")
 	cancel()
 	<-done
 
@@ -202,15 +209,14 @@ func TestServeDomainEvents_ReplayFromStore(t *testing.T) {
 func TestServeDomainEvents_ReplayFailureLogsCursor(t *testing.T) {
 	failing := &failingSSEStore{err: errors.New("journal read failed")}
 
-	var logBuf bytes.Buffer
+	logBuf := &lockedBuffer{}
 
 	prevLog := slog.Default()
 
-	slog.SetDefault(slog.New(slog.NewTextHandler(&logBuf, &slog.HandlerOptions{Level: slog.LevelWarn})))
+	slog.SetDefault(slog.New(slog.NewTextHandler(logBuf, &slog.HandlerOptions{Level: slog.LevelWarn})))
 	t.Cleanup(func() { slog.SetDefault(prevLog) })
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, failing, 0)
 
@@ -229,7 +235,11 @@ func TestServeDomainEvents_ReplayFailureLogsCursor(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	// The warning is written by the handler goroutine into the shared log
+	// buffer; poll under its lock instead of sleeping past the write.
+	waitUntilCondition(t, "SSE replay failure logged", func() bool {
+		return strings.Contains(logBuf.String(), "SSE replay failed")
+	})
 	cancel()
 	<-done
 
@@ -255,15 +265,14 @@ func TestServeDomainEvents_ReplayFailureLogsCursor(t *testing.T) {
 func TestServeDomainEvents_ReplayFailureLogsCursor_FilteredPath(t *testing.T) {
 	failing := &failingSSEStore{err: errors.New("journal read failed")}
 
-	var logBuf bytes.Buffer
+	logBuf := &lockedBuffer{}
 
 	prevLog := slog.Default()
 
-	slog.SetDefault(slog.New(slog.NewTextHandler(&logBuf, &slog.HandlerOptions{Level: slog.LevelWarn})))
+	slog.SetDefault(slog.New(slog.NewTextHandler(logBuf, &slog.HandlerOptions{Level: slog.LevelWarn})))
 	t.Cleanup(func() { slog.SetDefault(prevLog) })
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, failing, 0, WithSSEFilter(func(sse.Event) bool { return true }))
 
@@ -282,7 +291,11 @@ func TestServeDomainEvents_ReplayFailureLogsCursor_FilteredPath(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	// The warning is written by the handler goroutine into the shared log
+	// buffer; poll under its lock instead of sleeping past the write.
+	waitUntilCondition(t, "SSE replay failure logged", func() bool {
+		return strings.Contains(logBuf.String(), "SSE replay failed")
+	})
 	cancel()
 	<-done
 
@@ -303,8 +316,7 @@ func TestServeDomainEvents_ReplayFailureLogsCursor_FilteredPath(t *testing.T) {
 func TestServeDomainEvents_HeartbeatEmission(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 10*time.Millisecond)
 
@@ -316,7 +328,7 @@ func TestServeDomainEvents_HeartbeatEmission(t *testing.T) {
 	var body string
 
 	for range attempts {
-		body = captureStreamFor(h, 50*time.Millisecond)
+		body = captureStreamFor(t, h)
 
 		if heartbeatFrames(body) > 0 {
 			return
@@ -326,14 +338,16 @@ func TestServeDomainEvents_HeartbeatEmission(t *testing.T) {
 	t.Errorf("expected at least 1 heartbeat comment frame in %d streams, got 0\nlast body:\n%s", attempts, body)
 }
 
-// captureStreamFor serves one event stream for the given window and returns
-// the bytes it wrote.
-func captureStreamFor(h http.Handler, window time.Duration) string {
+// captureStreamFor serves one event stream until its first heartbeat comment
+// frame has been flushed (5s deadline) and returns the bytes it wrote.
+func captureStreamFor(t *testing.T, h http.Handler) string {
+	t.Helper()
+
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -342,11 +356,14 @@ func captureStreamFor(h http.Handler, window time.Duration) string {
 		close(done)
 	}()
 
-	time.Sleep(window)
+	waitUntilCondition(t, "heartbeat comment frame flushed", func() bool {
+		return heartbeatFrames(rec.body()) > 0
+	})
+
 	cancel()
 	<-done
 
-	return rec.Body.String()
+	return rec.body()
 }
 
 // heartbeatFrames counts the comment frames of a stream body: the lines that
@@ -366,8 +383,7 @@ func heartbeatFrames(body string) int {
 func TestServeDomainEvents_ReplayCursored(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &fakeSSEStore{events: []sse.Event{
 		{Event: "a", Data: "one", ID: sse.NewEventID("1")},
@@ -383,7 +399,7 @@ func TestServeDomainEvents_ReplayCursored(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
 	req.Header.Set("Last-Event-ID", "1")
 
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -392,7 +408,9 @@ func TestServeDomainEvents_ReplayCursored(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	// The last replayed frame on the wire proves the cursored backfill is
+	// fully flushed before the stream is torn down.
+	waitUntilBodyContains(t, rec, "three")
 	cancel()
 	<-done
 
@@ -414,8 +432,7 @@ func TestServeDomainEvents_ReplayCursored(t *testing.T) {
 func TestServeDomainEvents_FilteredLive(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	match := func(evt sse.Event) bool { return strings.Contains(evt.Data, `"streamType":"user"`) }
 	h := ServeDomainEvents(b, nil, 0, WithSSEFilter(match))
@@ -424,7 +441,7 @@ func TestServeDomainEvents_FilteredLive(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -433,12 +450,14 @@ func TestServeDomainEvents_FilteredLive(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	// Subscribe ran before the connected frame, so a full subscriber count
+	// proves the filtered broadcasts cannot be missed.
+	waitForSubscribers(t, b, 1)
 
 	b.Broadcast(sse.Event{Event: "domain", Data: `{"streamType":"tenant","version":1}`})
 	b.Broadcast(sse.Event{Event: "domain", Data: `{"streamType":"user","version":2}`})
 
-	time.Sleep(50 * time.Millisecond)
+	waitUntilBodyContains(t, rec, `"streamType":"user"`)
 	cancel()
 	<-done
 
@@ -456,8 +475,7 @@ func TestServeDomainEvents_FilteredLive(t *testing.T) {
 func TestServeDomainEvents_FilteredReplay(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &fakeSSEStore{events: []sse.Event{
 		{ID: sse.NewEventID("1"), Event: "domain", Data: `{"streamType":"user","version":1}`},
@@ -472,7 +490,7 @@ func TestServeDomainEvents_FilteredReplay(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -481,8 +499,11 @@ func TestServeDomainEvents_FilteredReplay(t *testing.T) {
 		close(done)
 	}()
 
-	// Give the handler time to finish the (filtered) replay, then disconnect.
-	time.Sleep(100 * time.Millisecond)
+	// Both matching replay events on the wire prove the filtered replay has
+	// finished, then disconnect.
+	waitUntilCondition(t, "both filtered replay events flushed", func() bool {
+		return strings.Count(rec.body(), `"streamType":"user"`) == 2
+	})
 	cancel()
 
 	select {
@@ -525,8 +546,7 @@ func (s *blockingSSEStore) EventsAfter(lastID sse.EventID) ([]sse.Event, error) 
 func TestServeDomainEvents_ReplayBeforeSubscribe_Ordering(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &blockingSSEStore{
 		events: []sse.Event{
@@ -543,7 +563,7 @@ func TestServeDomainEvents_ReplayBeforeSubscribe_Ordering(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -560,7 +580,9 @@ func TestServeDomainEvents_ReplayBeforeSubscribe_Ordering(t *testing.T) {
 	b.Broadcast(sse.Event{Event: "live", Data: "live-during-replay"})
 	close(store.release)
 
-	time.Sleep(100 * time.Millisecond)
+	// The live event on the wire proves replay + live delivery drained the
+	// open replay window, then it is safe to disconnect.
+	waitUntilBodyContains(t, rec, "live-during-replay")
 	cancel()
 	<-done
 
@@ -580,8 +602,7 @@ func TestServeDomainEvents_ReplayBeforeSubscribe_Ordering(t *testing.T) {
 func TestServeDomainEvents_HeartbeatJoinOnExit(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 5*time.Millisecond)
 
@@ -589,7 +610,7 @@ func TestServeDomainEvents_HeartbeatJoinOnExit(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -598,10 +619,12 @@ func TestServeDomainEvents_HeartbeatJoinOnExit(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	// At least one heartbeat frame on the wire proves the heartbeat
+	// goroutine is live before the join is exercised below.
+	waitUntilCondition(t, "first heartbeat frame flushed", func() bool {
+		return heartbeatFrames(rec.body()) > 0
+	})
 	cancel()
-
-	// The heartbeat goroutine MUST be joined before ServeHTTP returns: a
 	// heartbeat write racing handler teardown is a data race, and net/http
 	// forbids touching the ResponseWriter after return. A missing join hangs
 	// here until the test timeout; the -race detector catches the write.
@@ -620,7 +643,7 @@ func TestServeDomainEvents_BroadcasterCloseMidStream(t *testing.T) {
 	h := ServeDomainEvents(b, nil, 0)
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(t.Context())
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -629,7 +652,9 @@ func TestServeDomainEvents_BroadcasterCloseMidStream(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	// The handler subscribes before sending "connected"; a full subscriber
+	// count makes the close below race an actually-connected client.
+	waitForSubscribers(t, b, 1)
 
 	// Server shutdown closes the broadcaster while the client is connected:
 	// the subscriber channel closes, the handler must return promptly and
@@ -652,8 +677,7 @@ const fanoutBroadcastMarker = "to-everyone"
 func TestServeDomainEvents_ConcurrentClients(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	h := ServeDomainEvents(b, nil, 0)
 
@@ -755,11 +779,102 @@ func waitForSubscribers(t *testing.T, b *sse.Broadcaster[sse.Event], want int) {
 	}
 }
 
+// streamRecorder wraps the recorder a handler goroutine streams into so the
+// test can poll the body while the stream is still open: bytes.Buffer is not
+// safe for concurrent use and (in the current toolchain) carries no lock of
+// its own, so (like deliverySignalWriter below) the wrapper is the
+// synchronization point: one mutex around every handler-side write and every
+// test-side read.
+type streamRecorder struct {
+	*httptest.ResponseRecorder
+
+	mu sync.Mutex
+}
+
+func newStreamRecorder() *streamRecorder {
+	return &streamRecorder{ResponseRecorder: httptest.NewRecorder()}
+}
+
+func (w *streamRecorder) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.ResponseRecorder.Write(p)
+}
+
+// body reads the recorded stream under the write lock, so it may be called
+// while the handler goroutine is still writing frames.
+func (w *streamRecorder) body() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.Body.String()
+}
+
+// waitUntilBodyContains replaces the fixed flush sleeps: the handler runs on
+// its own goroutine, so instead of sleeping past the write, poll (5s
+// deadline, 10ms tick) until the wanted frame has been flushed to the body.
+func waitUntilBodyContains(t *testing.T, w *streamRecorder, want string) {
+	t.Helper()
+
+	deadline := time.Now().Add(5 * time.Second)
+
+	for {
+		body := w.body()
+		if strings.Contains(body, want) {
+			return
+		}
+
+		if time.Now().After(deadline) {
+			t.Fatalf("body never contained %q; got: %s", want, body)
+		}
+
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// waitUntilCondition polls a stream condition that is not a plain body
+// substring (heartbeat frame counts, logged warnings, deadline flags) with
+// the same 5s deadline as waitUntilBodyContains.
+func waitUntilCondition(t *testing.T, what string, cond func() bool) {
+	t.Helper()
+
+	deadline := time.Now().Add(5 * time.Second)
+
+	for !cond() {
+		if time.Now().After(deadline) {
+			t.Fatalf("stream condition %q not met within 5s", what)
+		}
+
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// lockedBuffer collects slog output written by a handler goroutine while the
+// test polls it: a plain bytes.Buffer would race.
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	return b.buf.String()
+}
+
 func TestServeDomainEvents_MaxReplayCapsBackfill(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	events := make([]sse.Event, 0, 10)
 	for i := range 10 {
@@ -776,7 +891,7 @@ func TestServeDomainEvents_MaxReplayCapsBackfill(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -785,7 +900,9 @@ func TestServeDomainEvents_MaxReplayCapsBackfill(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(100 * time.Millisecond)
+	// The newest capped frame on the wire proves the tail-cap replay is
+	// fully flushed.
+	waitUntilBodyContains(t, rec, "evt-9")
 	cancel()
 	<-done
 
@@ -808,8 +925,7 @@ func TestServeDomainEvents_MaxReplayCapsBackfill(t *testing.T) {
 func TestServeDomainEvents_ReplayedEventsCarryRetry(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &fakeSSEStore{events: []sse.Event{
 		{Event: "replayed", Data: "backfill", ID: sse.NewEventID("r-1")},
@@ -822,7 +938,7 @@ func TestServeDomainEvents_ReplayedEventsCarryRetry(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -831,7 +947,9 @@ func TestServeDomainEvents_ReplayedEventsCarryRetry(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(100 * time.Millisecond)
+	// The explicit-retry frame is the last replayed write; seeing it proves
+	// both backfill frames (and their retry hints) are flushed.
+	waitUntilBodyContains(t, rec, "retry: 9999")
 	cancel()
 	<-done
 
@@ -902,8 +1020,7 @@ func TestSSEOptions_MatchesFunctionalOptions(t *testing.T) {
 func TestServeDomainEvents_FilterCapCountsMatchesOnly(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	// A burst of 8 non-matching events, then 3 matching ones. With a cap of 3
 	// applied BEFORE the filter, the entire budget would be consumed by the
@@ -934,7 +1051,7 @@ func TestServeDomainEvents_FilterCapCountsMatchesOnly(t *testing.T) {
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -943,7 +1060,9 @@ func TestServeDomainEvents_FilterCapCountsMatchesOnly(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(100 * time.Millisecond)
+	// The last matching frame on the wire proves the whole scoped backfill
+	// is flushed before teardown.
+	waitUntilBodyContains(t, rec, "want-2")
 	cancel()
 	<-done
 
@@ -963,8 +1082,7 @@ func TestServeDomainEvents_FilterCapCountsMatchesOnly(t *testing.T) {
 func TestServeDomainEvents_PanickingFilterPredicateDoesNotKillReplay(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	events := []sse.Event{
 		{Event: "boom", Data: "panics-the-predicate", ID: sse.NewEventID("id-1")},
@@ -985,7 +1103,7 @@ func TestServeDomainEvents_PanickingFilterPredicateDoesNotKillReplay(t *testing.
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -994,7 +1112,9 @@ func TestServeDomainEvents_PanickingFilterPredicateDoesNotKillReplay(t *testing.
 		close(done)
 	}()
 
-	time.Sleep(100 * time.Millisecond)
+	// The surviving event on the wire proves the recovered replay continued
+	// past the panicking predicate, then it is safe to disconnect.
+	waitUntilBodyContains(t, rec, "fine")
 	cancel()
 
 	select {
@@ -1011,8 +1131,7 @@ func TestServeDomainEvents_PanickingFilterPredicateDoesNotKillReplay(t *testing.
 func TestServeDomainEvents_RequestFilter_PerRequestScoping(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	derive := func(r *http.Request) (func(sse.Event) bool, error) {
 		typ := r.URL.Query().Get("type")
@@ -1025,10 +1144,10 @@ func TestServeDomainEvents_RequestFilter_PerRequestScoping(t *testing.T) {
 
 	h := ServeDomainEvents(b, nil, 0, WithRequestFilter(derive))
 
-	runStream := func(typ string) (*httptest.ResponseRecorder, context.CancelFunc, chan struct{}) {
+	runStream := func(typ string) (*streamRecorder, context.CancelFunc, chan struct{}) {
 		ctx, cancel := context.WithCancel(context.Background())
 		req := httptest.NewRequest(http.MethodGet, "/events?type="+typ, nil).WithContext(ctx)
-		rec := httptest.NewRecorder()
+		rec := newStreamRecorder()
 		done := make(chan struct{})
 
 		go func() {
@@ -1042,14 +1161,16 @@ func TestServeDomainEvents_RequestFilter_PerRequestScoping(t *testing.T) {
 	recUser, cancelUser, doneUser := runStream("user")
 	recTenant, cancelTenant, doneTenant := runStream("tenant")
 
-	time.Sleep(50 * time.Millisecond)
+	// Both derived-filter streams must have subscribed before the fan-out.
+	waitForSubscribers(t, b, 2)
 
 	// One broadcast fan-outs to both streams — each must see only its own
 	// derived-filter matches.
 	b.Broadcast(sse.Event{Event: "domain", Data: `{"type":"user","n":1}`})
 	b.Broadcast(sse.Event{Event: "domain", Data: `{"type":"tenant","n":2}`})
 
-	time.Sleep(50 * time.Millisecond)
+	waitUntilBodyContains(t, recUser, `"type":"user"`)
+	waitUntilBodyContains(t, recTenant, `"type":"tenant"`)
 	cancelUser()
 	cancelTenant()
 	<-doneUser
@@ -1057,7 +1178,7 @@ func TestServeDomainEvents_RequestFilter_PerRequestScoping(t *testing.T) {
 
 	for _, tc := range []struct {
 		name string
-		body *httptest.ResponseRecorder
+		body *streamRecorder
 		want string
 		not  string
 	}{
@@ -1077,8 +1198,7 @@ func TestServeDomainEvents_RequestFilter_PerRequestScoping(t *testing.T) {
 func TestServeDomainEvents_RequestFilter_LiveDuringReplayExactlyOnce(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	store := &blockingSSEStore{
 		events: []sse.Event{
@@ -1101,7 +1221,7 @@ func TestServeDomainEvents_RequestFilter_LiveDuringReplayExactlyOnce(t *testing.
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events?type=user", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -1119,7 +1239,9 @@ func TestServeDomainEvents_RequestFilter_LiveDuringReplayExactlyOnce(t *testing.
 	b.Broadcast(sse.Event{Event: "domain", Data: `{"type":"user","n":4}`})
 	close(store.release)
 
-	time.Sleep(100 * time.Millisecond)
+	// The last live event on the wire proves replay + live delivery drained
+	// before the stream is torn down.
+	waitUntilBodyContains(t, rec, `"n":4`)
 	cancel()
 
 	select {
@@ -1146,8 +1268,7 @@ func TestServeDomainEvents_RequestFilter_LiveDuringReplayExactlyOnce(t *testing.
 func TestServeDomainEvents_RequestFilter_DerivationError_BadRequest(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	derive := func(r *http.Request) (func(sse.Event) bool, error) {
 		if r.URL.Query().Get("bad") != "" {
@@ -1176,8 +1297,7 @@ func TestServeDomainEvents_RequestFilter_DerivationError_BadRequest(t *testing.T
 func TestServeDomainEvents_RequestFilter_NilFallsBackToConstructionFilter(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	derive := func(_ *http.Request) (func(sse.Event) bool, error) { return nil, nil }
 	match := func(evt sse.Event) bool { return evt.Event == "wanted" }
@@ -1188,7 +1308,7 @@ func TestServeDomainEvents_RequestFilter_NilFallsBackToConstructionFilter(t *tes
 	defer cancel()
 
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -1197,12 +1317,12 @@ func TestServeDomainEvents_RequestFilter_NilFallsBackToConstructionFilter(t *tes
 		close(done)
 	}()
 
-	time.Sleep(50 * time.Millisecond)
+	waitForSubscribers(t, b, 1)
 
 	b.Broadcast(sse.Event{Event: "wanted", Data: "yes"})
 	b.Broadcast(sse.Event{Event: "unwanted", Data: "no"})
 
-	time.Sleep(50 * time.Millisecond)
+	waitUntilBodyContains(t, rec, "yes")
 	cancel()
 	<-done
 
@@ -1245,8 +1365,7 @@ func (s *gatedSSEStore) EventsAfter(lastID sse.EventID) ([]sse.Event, error) {
 func TestServeDomainEvents_ReplayLiveSeamNoDuplicate(t *testing.T) {
 	t.Parallel()
 
-	b := sse.NewBroadcaster[sse.Event]()
-	defer b.Close()
+	b := newBroadcaster(t)
 
 	e1 := sse.Event{Event: "domain", Data: "one", ID: sse.NewEventID("id-1")}
 	e2 := sse.Event{Event: "domain", Data: "two", ID: sse.NewEventID("id-2")}
@@ -1257,7 +1376,7 @@ func TestServeDomainEvents_ReplayLiveSeamNoDuplicate(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(context.Background())
 	req := httptest.NewRequest(http.MethodGet, "/events", nil).WithContext(ctx)
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 
@@ -1268,15 +1387,16 @@ func TestServeDomainEvents_ReplayLiveSeamNoDuplicate(t *testing.T) {
 
 	// Let the handler subscribe, then publish e2 into the LIVE channel while
 	// the replay is still gated — e2 is now in both delivery paths.
-	time.Sleep(50 * time.Millisecond)
+	waitForSubscribers(t, b, 1)
 	b.Broadcast(e2)
 	close(store.release)
 
-	// Post-replay live event must flow normally.
-	time.Sleep(50 * time.Millisecond)
+	// The replayed pair on the wire proves the seam resolved before the
+	// post-replay live event must flow normally.
+	waitUntilBodyContains(t, rec, "two")
 	b.Broadcast(e3)
 
-	time.Sleep(100 * time.Millisecond)
+	waitUntilBodyContains(t, rec, "three")
 	cancel()
 	<-done
 

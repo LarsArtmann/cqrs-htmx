@@ -85,7 +85,7 @@ rc=$?
 assert_rc 1 "$rc" "four planted violations"
 
 for rule in ephemeral-grant untyped-enforce raw-enforce split-sentinel; do
-  if ! printf '%s' "$out" | grep -q "$rule"; then
+  if ! grep -q "$rule" <<<"$out"; then
     echo "FAIL: rule $rule was not reported"
     failures=$((failures + 1))
   fi
@@ -115,7 +115,7 @@ GO
 out="$("$checker" --path "$supp" 2>&1)"
 assert_rc 0 $? "suppressed violation"
 
-if ! printf '%s' "$out" | grep -q 'suppressed: 1'; then
+if ! grep -q 'suppressed: 1' <<<"$out"; then
   echo "FAIL: suppression not counted: $out"
   failures=$((failures + 1))
 fi
@@ -165,7 +165,7 @@ GO
 out="$("$checker" --path "$undeclared" 2>&1)"
 assert_rc 1 $? "gate installed beside a raw registration"
 
-if ! printf '%s' "$out" | grep -q 'undeclared-dispatch'; then
+if ! grep -q 'undeclared-dispatch' <<<"$out"; then
   echo "FAIL: rule undeclared-dispatch was not reported"
   failures=$((failures + 1))
 fi
@@ -203,7 +203,7 @@ GO
 out="$("$checker" --path "$suppress5" 2>&1)"
 assert_rc 0 $? "rule 5 suppression"
 
-if ! printf '%s' "$out" | grep -q 'suppressed: 1'; then
+if ! grep -q 'suppressed: 1' <<<"$out"; then
   echo "FAIL: rule 5 suppression not counted: $out"
   failures=$((failures + 1))
 fi

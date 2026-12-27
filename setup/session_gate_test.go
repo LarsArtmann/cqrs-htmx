@@ -79,12 +79,7 @@ func gateChain(bundle *setup.Bundle, gate func(http.Handler) http.Handler) http.
 
 func bundleForGateTest(t *testing.T) *setup.Bundle {
 	t.Helper()
-	bundle, err := setup.New(setup.Config{Title: "Gates"})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	t.Cleanup(func() { _ = bundle.Close() })
-	return bundle
+	return mustNewBundle(t, setup.Config{Title: "Gates"})
 }
 
 func TestRequireSession_BlocksWithoutUser_PassesWithUser(t *testing.T) {

@@ -12,12 +12,7 @@ import (
 // lifetime drop count off the wired DropStats, and zero-safety on a bundle
 // without a hub.
 func TestSSEHubStatsAdapter(t *testing.T) {
-	bundle, err := New(Config{Title: "hubstats", SSEPath: "/sse"})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-
-	defer func() { _ = bundle.Close() }()
+	bundle := mustNewBundle(t, Config{Title: "hubstats", SSEPath: "/sse"})
 
 	if bundle.Broadcaster == nil || bundle.SSEDrops == nil {
 		t.Fatal("SSEPath must wire Broadcaster and SSEDrops")
@@ -54,12 +49,7 @@ func TestSSEHubStatsAdapter(t *testing.T) {
 // zeros on a bundle without a hub (defense in depth — the wiring is gated on
 // the SSE/DataStar paths, but the adapter itself must never panic).
 func TestSSEHubStatsAdapterZeroSafeOnHublessBundle(t *testing.T) {
-	bundle, err := New(Config{Title: "hubstats-bare"})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-
-	defer func() { _ = bundle.Close() }()
+	bundle := mustNewBundle(t, Config{Title: "hubstats-bare"})
 
 	stats := sseHubStats{bundle: bundle}
 

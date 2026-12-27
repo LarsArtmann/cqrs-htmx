@@ -185,24 +185,20 @@ func WithTimeout(timeout time.Duration) Option {
 // applies, with the same wrapping code, so a validator failure is a 400 with
 // code cqrshtmx.validate.failed whichever transport ran it.
 func validateCommandValue(cmd command.Command, validate func(command.Command) error) error {
-	if validate == nil {
-		return nil
-	}
-
-	if err := validate(cmd); err != nil {
-		return wrapValidationRejection(err)
-	}
-
-	return nil
+	return validateValue(validate, cmd)
 }
 
 // validateQueryValue is the query-side mirror of validateCommandValue.
 func validateQueryValue(qry query.Query, validate func(query.Query) error) error {
+	return validateValue(validate, qry)
+}
+
+func validateValue[T any](validate func(T) error, value T) error {
 	if validate == nil {
 		return nil
 	}
 
-	if err := validate(qry); err != nil {
+	if err := validate(value); err != nil {
 		return wrapValidationRejection(err)
 	}
 

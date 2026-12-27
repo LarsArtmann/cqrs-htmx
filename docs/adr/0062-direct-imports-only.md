@@ -94,3 +94,11 @@ extraction, because recreating it is the path of least resistance.
 Reopen if a consumer demonstrates a symbol that has **no** direct-import path — for example a type
 needed to satisfy an interface declared in a third module that cannot import the owning subpackage.
 Such a case is an argument for moving the interface, not for restoring a permanent alias.
+
+## Errata (2026-12-06)
+
+`htmx/parity_test.go` imports `github.com/larsartmann/go-htmx` v0.1.0 in
+an external test package. That import is test-only: it adds no alias file
+and no re-exported declaration, so the baseline above and its ratchet are
+unchanged. The module `go-htmx` is where the HTMX vocabulary changes now;
+the package `htmx` is frozen until v5 deletes it (ROADMAP.md, v5).

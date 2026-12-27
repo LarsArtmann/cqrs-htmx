@@ -28,13 +28,9 @@ import (
 func TestNew_DefaultConfig_AllPanelsEnabled(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title: "Test App",
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Service == nil {
 		t.Fatal("Service is nil")
@@ -87,7 +83,7 @@ func TestNew_AllConfigFields(t *testing.T) {
 
 	writable := false
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:               "Full Config",
 		AccentColor:         "#abcdef",
 		AdminPath:           "/admin/",
@@ -102,11 +98,6 @@ func TestNew_AllConfigFields(t *testing.T) {
 		DashboardPageSize:   15,
 		LoginNoRegistration: true,
 	})
-	if err != nil {
-		t.Fatalf("New with full config: %v", err)
-	}
-
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Service == nil {
 		t.Fatal("Service is nil")
@@ -159,16 +150,12 @@ func TestNew_Passthroughs_ReachPanels(t *testing.T) {
 func TestNew_DisableAllPanels(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:            "Minimal",
 		DisableAdmin:     true,
 		DisableDashboard: true,
 		DisableLogin:     true,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Admin != nil {
 		t.Fatal("Admin should be nil when DisableAdmin is true")
@@ -269,15 +256,11 @@ func TestNew_CustomEventStore(t *testing.T) {
 	store := memorystorage.NewMemoryStore()
 	bus := watermill.NewEventBus()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:      "Custom Stores",
 		EventStore: store,
 		EventBus:   bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Stores.EventStore != store {
 		t.Fatal("EventStore was not the custom store provided")
@@ -294,15 +277,11 @@ func TestNew_StoresSharedBetweenServiceAndDashboard(t *testing.T) {
 	store := memorystorage.NewMemoryStore()
 	bus := watermill.NewEventBus()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:      "Shared Stores",
 		EventStore: store,
 		EventBus:   bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Stores.EventStore != store {
 		t.Fatal("EventStore in Stores is not the provided instance")
@@ -318,14 +297,10 @@ func TestNew_CustomEventStore_DefaultBus(t *testing.T) {
 
 	store := memorystorage.NewMemoryStore()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:      "Custom Store Default Bus",
 		EventStore: store,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Stores.EventStore != store {
 		t.Fatal("EventStore is not the custom store")
@@ -341,14 +316,10 @@ func TestNew_DefaultStore_CustomBus(t *testing.T) {
 
 	bus := watermill.NewEventBus()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:    "Default Store Custom Bus",
 		EventBus: bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Stores.EventStore == nil {
 		t.Fatal("EventStore should be auto-created")
@@ -525,14 +496,10 @@ func TestNew_DashboardPageSize(t *testing.T) {
 func TestNew_SessionTTL(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:      "Session TTL Test",
 		SessionTTL: 3600_000_000_000, // 1 hour in nanoseconds
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Service == nil {
 		t.Fatal("Service is nil")
@@ -559,17 +526,12 @@ func TestNew_OnProjectionFailed_Callback(t *testing.T) {
 
 	callbackCalled := false
 
-	bundle, err := setup.New(setup.Config{
+	_ = mustNewBundle(t, setup.Config{
 		Title: "Projection Failed Test",
 		OnProjectionFailed: func(projectionName, lastError string) {
 			callbackCalled = true
 		},
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-
-	defer func() { _ = bundle.Close() }()
 
 	if callbackCalled {
 		t.Fatal("OnProjectionFailed callback should not be called during setup")

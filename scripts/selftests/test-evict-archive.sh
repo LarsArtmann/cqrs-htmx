@@ -58,12 +58,12 @@ make_repo "$R"
 
 # 1. dry run
 out=$(run "$R")
-if printf '%s' "$out" | grep -q "1 kept, 4 to remove"; then ok "1-dry-run-counts"; else bad "1-dry-run-counts" "$out"; fi
+if grep -q "1 kept, 4 to remove" <<<"$out"; then ok "1-dry-run-counts"; else bad "1-dry-run-counts" "$out"; fi
 if [ -f "$R/docs/status/archived/drop-one.md" ]; then ok "1-dry-run-removes-nothing"; else bad "1-dry-run-removes-nothing" "file vanished"; fi
 
 # 2. --list
 out=$(run "$R" --list)
-if printf '%s' "$out" | grep -q "docs/status/archived/drop-one.md" && printf '%s' "$out" | grep -q "docs/feedback/processed/drop-four.md"; then
+if grep -q "docs/status/archived/drop-one.md" <<<"$out" && grep -q "docs/feedback/processed/drop-four.md" <<<"$out"; then
   ok "2-list-paths"
 else
   bad "2-list-paths" "$out"
@@ -72,19 +72,19 @@ fi
 # 3. apply without --yes
 out=$(run "$R" --apply)
 rc=$?
-if [ "$rc" -eq 2 ] && printf '%s' "$out" | grep -q "requires --yes"; then ok "3-refuse-apply-no-yes"; else bad "3-refuse-apply-no-yes" "rc=$rc $out"; fi
+if [ "$rc" -eq 2 ] && grep -q "requires --yes" <<<"$out"; then ok "3-refuse-apply-no-yes"; else bad "3-refuse-apply-no-yes" "rc=$rc $out"; fi
 
 # 4. stale keep entry
 echo "docs/status/archived/does-not-exist.md" >>"$R/docs/status/ARCHIVE_KEEP.txt"
 out=$(run "$R")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "stale keep-list"; then ok "4-refuse-stale-keep"; else bad "4-refuse-stale-keep" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "stale keep-list" <<<"$out"; then ok "4-refuse-stale-keep"; else bad "4-refuse-stale-keep" "rc=$rc $out"; fi
 
 # 5. empty keep list
 printf '# only comments\n' >"$R/docs/status/ARCHIVE_KEEP.txt"
 out=$(run "$R")
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q "keep-list is empty"; then ok "5-refuse-empty-keep"; else bad "5-refuse-empty-keep" "rc=$rc $out"; fi
+if [ "$rc" -eq 1 ] && grep -q "keep-list is empty" <<<"$out"; then ok "5-refuse-empty-keep"; else bad "5-refuse-empty-keep" "rc=$rc $out"; fi
 
 # restore the real keep list
 printf 'docs/status/archived/keep-me.md\n' >"$R/docs/status/ARCHIVE_KEEP.txt"
@@ -107,7 +107,7 @@ if [ "$gone" -eq 0 ]; then ok "6-targets-removed"; else bad "6-targets-removed" 
 # 7. idempotent
 out=$(run "$R")
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "nothing to remove"; then ok "7-idempotent"; else bad "7-idempotent" "rc=$rc $out"; fi
+if [ "$rc" -eq 0 ] && grep -q "nothing to remove" <<<"$out"; then ok "7-idempotent"; else bad "7-idempotent" "rc=$rc $out"; fi
 
 echo "evict-archive self-test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

@@ -1,5 +1,7 @@
 # Upstream draft: go-health — RegisterRoutes mounts method-less patterns
 
+> Status 2026-12-04: NARROWED, upstream go-health#8 closed the method-less-routes class; re-scope before filing.
+
 Target: github.com/larsartmann/go-health (v0.8.1). Draft status: VERIFY
 CURRENT README FIRST — go-health-dashboard v0.12.2's release notes mention
 upstream activity; if the README already documents the conflict, this draft

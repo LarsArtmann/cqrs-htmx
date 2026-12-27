@@ -7,7 +7,7 @@ import (
 )
 
 // ExampleDomainConfig shows the one-call wiring: DomainConfig supplies the
-// whole identity domain (4 deciders, 20 commands, 21 event types, declarative
+// whole identity domain (4 deciders, 27 commands, 33 event types, declarative
 // projections); a Recommended* preset supplies the infrastructure shape.
 func ExampleDomainConfig() {
 	domain := systemadapter.DomainConfig(

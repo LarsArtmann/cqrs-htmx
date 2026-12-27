@@ -2,11 +2,19 @@
 
 All notable changes to this module are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [v4.14.2] - 2026-12-15
+
+### Changed
+
+- **The `go` directive reads `go 1.27`.** The fleet canon: any go1.27.x toolchain satisfies the module.
+- **Doc comments state the identity domain as it is: 33 event types and 27 commands.**
+- **Dependencies aligned to the identity-merge train.** identity-model, usermgmt and root at their December 2026 tags; no API change.
+
+## [v4.14.1] - 2026-11-24
 
 ### Added
 
-- **Identity-merge wiring (cqrs-htmx #46/#47).** All 27 commands registered (merge six included), 33-event decoder, 30-event schema universe, declarative projections following the merge semantics (loser rows and policies removed, rename/transfer applied, survivor records the absorbed).
+- **Add identity-merge wiring (cqrs-htmx #46/#47).** All 27 commands registered (merge six included), 33-event decoder, 33-event schema universe, declarative projections following the merge semantics (loser rows and policies removed, rename/transfer applied, survivor records the absorbed).
 
 ## [v4.14.0] - 2026-11-21
 

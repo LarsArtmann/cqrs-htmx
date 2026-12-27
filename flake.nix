@@ -219,93 +219,98 @@
               shfmt.enable = true;
               shellcheck.enable = true;
             };
-            settings.formatter.golines.options = [
-              "--max-len"
-              "120"
-            ];
-            settings.formatter.prettier.includes = lib.mkForce [
-              "*.md"
-              "**/*.md"
-            ];
-            # Historical / append-only corpora stay byte-identical (plan
-            # guardrail: no reformatting of historical artifacts — annotation
-            # shapes, verdict tables, and append-only sections must not
-            # churn): status reports (live tail + archived), plans, research,
-            # ADRs, feedback, analysis ledgers, agents-notes narratives, the
-            # append-only CHANGELOG, and the deliberately-untidy testdata
-            # fixtures. Global excludes hide these from every formatter —
-            # safe: none of these trees carry formattable Go/nix/shell.
-            settings.global.excludes = [
-              "CHANGELOG.md"
-              "docs/adr/**"
-              "docs/agents-notes.md"
-              "docs/analysis/**"
-              "docs/architecture-understanding/**"
-              "docs/feedback/**"
-              "docs/modularization/**"
-              "docs/planning/**"
-              "docs/research/**"
-              "docs/status/**"
-              "scripts/testdata/**"
-            ];
-            # treefmt-nix's templ module wraps templ with nixpkgs' DEFAULT go
-            # (1.26.x). Since the fleet re-pin moved the module floors to
-            # 1.27.1 (2026-09-19), that go hits a GOTOOLCHAIN=auto download of
-            # go1.27.1 inside the network-free check sandbox — templ fmt
-            # hard-fails and takes the formatting/treefmt checks (and nix
-            # buildflow steps) down with it. Pin the formatter's go to goPkg
-            # + force offline env: 1.27.1 satisfies the floor locally and
-            # GOPROXY=off makes import resolution fail fast so goimports
-            # falls back to stdlib-only fixing (same behavior as pre-re-pin;
-            # validated offline in-module-context: rc=0, changed=0).
-            settings.formatter.templ.command = lib.mkForce (
-              lib.getExe (
-                pkgs.writeShellApplication {
-                  name = "templ-fmt-offline";
-                  runtimeInputs = [
-                    goPkg
-                    pkgs.templ
-                  ];
-                  text = ''
-                    export GOTOOLCHAIN=local
-                    export GOPROXY=off
-                    exec templ "$@"
-                  '';
-                }
-              )
-            );
+            settings = {
+              formatter = {
+                golines.options = [
+                  "--max-len"
+                  "120"
+                ];
+                prettier.includes = lib.mkForce [
+                  "*.md"
+                  "**/*.md"
+                ];
+                # treefmt-nix's templ module wraps templ with nixpkgs' DEFAULT go
+                # (1.26.x). Since the fleet re-pin moved the module floors to
+                # 1.27.1 (2026-09-19), that go hits a GOTOOLCHAIN=auto download of
+                # go1.27.1 inside the network-free check sandbox — templ fmt
+                # hard-fails and takes the formatting/treefmt checks (and nix
+                # buildflow steps) down with it. Pin the formatter's go to goPkg
+                # + force offline env: 1.27.1 satisfies the floor locally and
+                # GOPROXY=off makes import resolution fail fast so goimports
+                # falls back to stdlib-only fixing (same behavior as pre-re-pin;
+                # validated offline in-module-context: rc=0, changed=0).
+                templ.command = lib.mkForce (
+                  lib.getExe (
+                    pkgs.writeShellApplication {
+                      name = "templ-fmt-offline";
+                      runtimeInputs = [
+                        goPkg
+                        pkgs.templ
+                      ];
+                      text = ''
+                        export GOTOOLCHAIN=local
+                        export GOPROXY=off
+                        exec templ "$@"
+                      '';
+                    }
+                  )
+                );
+              };
+              # Historical / append-only corpora stay byte-identical (plan
+              # guardrail: no reformatting of historical artifacts — annotation
+              # shapes, verdict tables, and append-only sections must not
+              # churn): status reports (live tail + archived), plans, research,
+              # ADRs, feedback, analysis ledgers, agents-notes narratives, the
+              # append-only CHANGELOG, and the deliberately-untidy testdata
+              # fixtures. Global excludes hide these from every formatter —
+              # safe: none of these trees carry formattable Go/nix/shell.
+              global.excludes = [
+                "CHANGELOG.md"
+                "docs/adr/**"
+                "docs/agents-notes.md"
+                "docs/analysis/**"
+                "docs/architecture-understanding/**"
+                "docs/feedback/**"
+                "docs/modularization/**"
+                "docs/planning/**"
+                "docs/research/**"
+                "docs/status/**"
+                "scripts/testdata/**"
+              ];
+            };
             # shfmt/shellcheck enabled 2026-08-30 after fixing all findings
             # in scripts/*.sh (dead vars, SC2155, SC1091, shfmt layout).
           };
 
-          packages.default = pkgs.stdenvNoCC.mkDerivation {
-            pname = "cqrs-htmx";
-            version = self.rev or self.dirtyRev or "dev";
+          packages = {
+            default = pkgs.stdenvNoCC.mkDerivation {
+              pname = "cqrs-htmx";
+              version = self.rev or self.dirtyRev or "dev";
 
-            dontUnpack = true;
-            dontConfigure = true;
-            dontBuild = true;
+              dontUnpack = true;
+              dontConfigure = true;
+              dontBuild = true;
 
-            installPhase = ''
-              mkdir -p $out
-            '';
+              installPhase = ''
+                mkdir -p $out
+              '';
 
-            meta = with lib; {
-              description = "Go library for go-cqrs-lite with HTMX, templ, and Casbin authorization";
-              homepage = "https://github.com/larsartmann/cqrs-htmx";
-              license = licenses.mit;
-              maintainers = [
-                {
-                  name = "Lars Artmann";
-                  github = "LarsArtmann";
-                }
-              ];
-              platforms = platforms.unix;
+              meta = with lib; {
+                description = "Go library for go-cqrs-lite with HTMX, templ, and Casbin authorization";
+                homepage = "https://github.com/larsartmann/cqrs-htmx";
+                license = licenses.mit;
+                maintainers = [
+                  {
+                    name = "Lars Artmann";
+                    github = "LarsArtmann";
+                  }
+                ];
+                platforms = platforms.unix;
+              };
             };
-          };
 
-          packages.benchstat = benchstat;
-          packages.templGen = templGen;
+            inherit benchstat templGen;
+          };
 
           devShells = {
             default = pkgs.mkShellNoCC {
@@ -449,6 +454,80 @@
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-check-templ-codegen-staged.sh
+                  '';
+                }
+              );
+            };
+
+            land = {
+              type = "app";
+              meta.description = "Land this private dev worktree onto the shared tree as ONE patch (staged, unstaged and untracked alike, staged renames included); a rejected patch leaves the shared tree byte-identical (gotcha 73: the auto-commit daemon only ever sees complete states)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "land";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/tools/land.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            resync = {
+              type = "app";
+              meta.description = "Fast-forward this private dev worktree onto the shared tree's current HEAD without losing the worktree's uncommitted work (staged renames included; on any doubt exits 1 and leaves a safety backup patch) (gotcha 73)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "resync";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/tools/resync.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            hermetic-tests = {
+              type = "app";
+              meta.description = "Run ONE Go module's test suite hermetically: GOWORK=off (never the ambient go.work), GOEXPERIMENT=jsonv2 and -count=1, with the repository's Go cache guard applied";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "hermetic-tests";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.git
+                    pkgs.go
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/tools/hermetic-tests.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-landing-helpers = {
+              type = "app";
+              meta.description = "Fixture self-test for the landing helpers (gotcha 73): one-patch landing incl. new files and staged renames, rejected-patch byte-identity, resync onto a moved shared HEAD";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-landing-helpers";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.git
+                    pkgs.go
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-landing-helpers.sh
                   '';
                 }
               );
@@ -1264,8 +1343,16 @@
                       bash bash scripts/selftests/test-check-todo-hygiene.sh
                       bash bash scripts/checks/check-conflict-markers.sh
                       bash bash scripts/selftests/test-check-conflict-markers.sh
+                      bash bash scripts/checks/check-no-self-symlinks.sh
+                      bash bash scripts/selftests/test-check-no-self-symlinks.sh
                       bash bash scripts/checks/check-goos-filename.sh
                       bash bash scripts/selftests/test-check-goos-filename.sh
+                      bash bash scripts/checks/check-readme-unreleased.sh
+                      bash bash scripts/selftests/test-check-readme-unreleased.sh
+                      bash bash scripts/checks/check-features-claims.sh
+                      bash bash scripts/selftests/test-check-features-claims.sh
+                      bash bash scripts/selftests/test-dep-footprint.sh
+                      bash bash scripts/selftests/test-landing-helpers.sh
                       bash bash scripts/checks/check-browser-script-size.sh
                       bash bash scripts/selftests/test-check-browser-script-size.sh
                       bash bash scripts/checks/check-debug-files.sh
@@ -1354,8 +1441,16 @@
                         "todo-hygiene-self-test:bash scripts/selftests/test-check-todo-hygiene.sh"
                         "conflict-markers:bash scripts/checks/check-conflict-markers.sh"
                         "conflict-markers-self-test:bash scripts/selftests/test-check-conflict-markers.sh"
+                        "no-self-symlinks:bash scripts/checks/check-no-self-symlinks.sh"
+                        "no-self-symlinks-self-test:bash scripts/selftests/test-check-no-self-symlinks.sh"
                         "goos-filename:bash scripts/checks/check-goos-filename.sh"
                         "goos-filename-self-test:bash scripts/selftests/test-check-goos-filename.sh"
+                        "readme-unreleased:bash scripts/checks/check-readme-unreleased.sh"
+                        "readme-unreleased-self-test:bash scripts/selftests/test-check-readme-unreleased.sh"
+                        "features-claims:bash scripts/checks/check-features-claims.sh"
+                        "features-claims-self-test:bash scripts/selftests/test-check-features-claims.sh"
+                        "dep-footprint-self-test:bash scripts/selftests/test-dep-footprint.sh"
+                        "landing-helpers-self-test:bash scripts/selftests/test-landing-helpers.sh"
                         "browser-script-size:bash scripts/checks/check-browser-script-size.sh"
                         "browser-script-size-self-test:bash scripts/selftests/test-check-browser-script-size.sh"
                         "debug-files:bash scripts/checks/check-debug-files.sh"
@@ -1494,6 +1589,44 @@
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/checks/check-readme-badges.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            check-readme-unreleased = {
+              type = "app";
+              meta.description = "Refuse a README What-you-get claim go get cannot deliver: a root symbol not in the newest root tag must sit on a bullet marked unreleased";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "check-readme-unreleased";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/check-readme-unreleased.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-check-readme-unreleased = {
+              type = "app";
+              meta.description = "Fixture self-test for check-readme-unreleased.sh (10 cases: tag-symbol bullet passes / unmarked HEAD-only symbol fails / unreleased marker passes / cqrshtmx.NoSuchThing fails / bare word ignored / pinned newer tag / no What-you-get heading rc 2 / tagless repo rc 2 / other-package mention ignored / env-added symbol fails)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-check-readme-unreleased";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-check-readme-unreleased.sh
                   '';
                 }
               );
@@ -2019,6 +2152,46 @@
               );
             };
 
+            check-no-self-symlinks = {
+              type = "app";
+              meta.description = "Refuse a self-referential symlink in the repo tree (the auto-commit daemon committed five absolute-path <module>/<module> links on 2026-12-08; jscpd died with ELOOP on the recursion)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "check-no-self-symlinks";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.findutils
+                    pkgs.gawk
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/check-no-self-symlinks.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-check-no-self-symlinks = {
+              type = "app";
+              meta.description = "Fixture self-test for check-no-self-symlinks.sh (14 cases: clean tree/absolute + relative self-cycles/sibling link/outside target/dangling link/node_modules exclusions/nested cycle/staged index/non-git root/real repo)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-check-no-self-symlinks";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.findutils
+                    pkgs.git
+                    pkgs.gnugrep
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-check-no-self-symlinks.sh
+                  '';
+                }
+              );
+            };
+
             check-goos-filename = {
               type = "app";
               meta.description = "Refuse a Go file whose NAME carries a GOOS/GOARCH build constraint its //go:build line does not declare (gotcha 74: tracking_js_test.go was silently never compiled)";
@@ -2053,6 +2226,85 @@
                   text = ''
                     cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
                     bash scripts/selftests/test-check-goos-filename.sh
+                  '';
+                }
+              );
+            };
+
+            check-features-claims = {
+              type = "app";
+              meta.description = "Refuse a FEATURES.md table row naming a cqrshtmx.<Name> that no root-level non-test Go file at HEAD declares (the feature contract must not sell a symbol nobody can import)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "check-features-claims";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/check-features-claims.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-check-features-claims = {
+              type = "app";
+              meta.description = "Fixture self-test for check-features-claims.sh (7 cases: clean pass / unknown symbol names line / non-root htmx.Target ignored / prose ignored / no-cqrshtmx table rc 2 / missing FEATURES rc 2 / env symbol fails)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-check-features-claims";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.gnugrep
+                    pkgs.git
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-check-features-claims.sh
+                  '';
+                }
+              );
+            };
+
+            dep-footprint = {
+              type = "app";
+              meta.description = "Render the dependency-footprint table for the workspace: --markdown prints exactly the README Dependency-footprint table (same header, alignment and row order, so a regeneration is a paste, not a reflow), --from-tsv <file> feeds a canned TSV through the same renderer; the default TSV output stays byte-identical (a missing file exits 2)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "dep-footprint";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.findutils
+                    pkgs.go
+                    pkgs.jq
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/checks/dep-footprint.sh "$@"
+                  '';
+                }
+              );
+            };
+
+            test-dep-footprint = {
+              type = "app";
+              meta.description = "Fixture self-test for dep-footprint.sh (5 cases: --markdown header plus one row per TSV line in input order / n/a closure cell / --from-tsv pass-through unchanged / fixture-repo root yields header plus two rows / missing TSV rc 2)";
+              program = pkgs.lib.getExe (
+                pkgs.writeShellApplication {
+                  name = "test-dep-footprint";
+                  runtimeInputs = [
+                    pkgs.coreutils
+                    pkgs.findutils
+                    pkgs.diffutils
+                    pkgs.gnugrep
+                    pkgs.go
+                  ];
+                  text = ''
+                    cd "''${BUILD_ROOT:-$(git rev-parse --show-toplevel)}"
+                    bash scripts/selftests/test-dep-footprint.sh
                   '';
                 }
               );

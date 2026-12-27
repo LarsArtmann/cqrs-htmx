@@ -44,6 +44,12 @@ type Config struct {
 	TOTP     identitymodel.TOTPProvider
 	WebAuthn identitymodel.WebAuthnProvider
 	OAuth2   identitymodel.OAuth2Provider
+	// OAuth2RoleMapper lets the identity provider decide which roles a user
+	// holds globally. It runs on every OAuth2 login with the claims of the
+	// verified ID token and replaces the roles an earlier mapping granted, so
+	// the default AdminAuthorizer admits exactly the users the IdP marks as
+	// admins. Nil keeps the fixed first-login roles (viewer, user).
+	OAuth2RoleMapper usermgmt.OAuth2RoleMapper
 
 	// Service, when set, adopts an already-constructed *usermgmt.Service
 	// instead of building one. This is the composition seam for consumers that
@@ -53,10 +59,11 @@ type Config struct {
 	//
 	// The bundle then sources its shared infrastructure from the adopted
 	// service (see Stores), and the service-construction fields below must
-	// stay unset: EventStore, EventBus, ReadModelDB, TOTP, WebAuthn, OAuth2,
-	// SessionTTL, Logger, AsyncStartup, and OnProjectionFailed are validated
-	// as conflicts — they describe a service New would build, not one it
-	// adopted.
+	// stay unset. All fifteen are validated as conflicts: they describe a
+	// service New would build, not one it adopted. EventStore, EventBus,
+	// ReadModelDB, UserViewCache, TOTP, WebAuthn, OAuth2, OAuth2RoleMapper,
+	// SessionTTL, Logger, AsyncStartup, OnProjectionFailed,
+	// ProjectionHostOptions, CommandMiddleware, and Observability.
 	//
 	// Lifecycle ownership stays with the caller: [Bundle.Close] does NOT close
 	// an adopted service. The caller closes it (svc.Close) after the bundle.
@@ -73,9 +80,8 @@ type Config struct {
 	// getting the bundle's panels, session middleware, and health endpoint.
 	//
 	// ServiceConfig and Service are mutually exclusive, and ServiceConfig
-	// conflicts with the same flattened service-construction fields as Service
-	// does (EventStore, EventBus, ReadModelDB, TOTP, WebAuthn, OAuth2,
-	// SessionTTL, Logger, AsyncStartup, OnProjectionFailed) — set those inside
+	// conflicts with the same fifteen flattened service-construction fields
+	// as Service does (the list is at [Config.Service]). Set those inside
 	// ServiceConfig instead, where EventStore defaults to in-memory and
 	// EventBus to the watermill bus when nil.
 	//
@@ -680,10 +686,9 @@ type Config struct {
 	// panics on the first request carrying the configured cookie, so a
 	// half-mounted gated endpoint would be a latent panic, not a feature:
 	//
-	//   - Service/ServiceConfig and all service-construction fields
-	//     (TOTP, WebAuthn, OAuth2, SessionTTL, Logger, AsyncStartup,
-	//     OnProjectionFailed, Observability, ReadModelDB) — except
-	//     EventStore/EventBus, which become the shell's own inputs.
+	//   - Service/ServiceConfig and all service-construction fields (the
+	//     fifteen listed at [Config.Service]), except EventStore and
+	//     EventBus, which become the shell's own inputs.
 	//   - All three panels must be disabled (the dashboard dereferences
 	//     Service.ProjectionHost(); admin and login need the service).
 	//   - The event feeds (SSEPath, DataStarPath), the machine endpoints

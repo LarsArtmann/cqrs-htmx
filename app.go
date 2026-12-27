@@ -351,10 +351,7 @@ func (a *App) buildHandlerConfigChecked(typeIsZero bool, kind string, opts []Han
 		)
 	}
 
-	config := buildHandlerConfig(opts)
-	if config.maxBodySize == 0 {
-		config.maxBodySize = a.maxBodySize
-	}
+	config := a.resolveHandlerConfig(opts)
 
 	a.collectOpenAPI(kind, config)
 
@@ -495,6 +492,17 @@ func buildHandlerConfig(opts []HandlerOption) *handlerConfig {
 	config := &handlerConfig{}
 	for _, opt := range opts {
 		opt(config)
+	}
+
+	return config
+}
+
+// resolveHandlerConfig builds one handler's option set; a zero max body size
+// means the App's limit.
+func (a *App) resolveHandlerConfig(opts []HandlerOption) *handlerConfig {
+	config := buildHandlerConfig(opts)
+	if config.maxBodySize == 0 {
+		config.maxBodySize = a.maxBodySize
 	}
 
 	return config

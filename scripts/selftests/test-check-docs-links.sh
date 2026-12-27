@@ -26,7 +26,7 @@ fail=0
 
 assert_contains() {
   local label="$1" output="$2" pattern="$3"
-  if echo "$output" | grep -qF "$pattern"; then
+  if grep -qF "$pattern" <<<"$output"; then
     echo "  PASS: $label"
     pass=$((pass + 1))
   else
@@ -38,7 +38,7 @@ assert_contains() {
 
 assert_not_contains() {
   local label="$1" output="$2" pattern="$3"
-  if echo "$output" | grep -qF "$pattern"; then
+  if grep -qF "$pattern" <<<"$output"; then
     echo "  FAIL: $label"
     echo "        Output should NOT contain: $pattern"
     fail=$((fail + 1))

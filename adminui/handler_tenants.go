@@ -11,7 +11,6 @@ import (
 
 	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
-	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 	"github.com/larsartmann/go-cqrs-lite/id/v4"
 )
 
@@ -58,7 +57,7 @@ func (h *Handler) tenantsIndex(w http.ResponseWriter, r *http.Request, user *ide
 		Page:     page, TotalPages: totalPages,
 	}
 	p := h.page("Tenants", "/tenants", user, r)
-	if htmx.RenderPartial(r) {
+	if wantsFragment(r) {
 		renderPartial(w, r, tenantsTableContent(p, d))
 		return
 	}
@@ -170,6 +169,7 @@ func (h *Handler) tenantDetail(w http.ResponseWriter, r *http.Request, user *ide
 		RemoveMemberBase:    memberBase,
 		UpdateRoleBase:      memberBase,
 		UserDetailBase:      h.config.BasePath + "/users/",
+		MergeCandidates:     h.tenantSwitchOptions(tenantID.Get()),
 		SuggestURL:          h.config.BasePath + "/users/suggest",
 		AddMemberCreateHref: h.config.BasePath + "/users/new",
 		// F080: the identity card answers "who holds which roles here" from

@@ -92,8 +92,7 @@ def rebase(
         new_line, warns = rebase_line(line, old_dir, new_dir, root, rel_file)
         if new_line != line:
             changed += 1
-            for w in warns:
-                warnings.append(w)
+            warnings.extend(warns)
             if dry_run:
                 print(f"  would rewrite: {line.strip()} -> {new_line.strip()}")
         else:

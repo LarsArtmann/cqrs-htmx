@@ -13,36 +13,30 @@ import (
 
 // ===== Command/Query Audit =====
 
-// commandsAfter seeks a ReadAll result past the cursor. The non-seekable
-// fallback must honor the after cursor or the Next link re-serves page one
-// forever; a cursor that no longer exists restarts from the head.
-func commandsAfter(cmds []*command.PersistedCommand, after id.CommandID) []*command.PersistedCommand {
-	if after == (id.CommandID{}) {
-		return cmds
-	}
-
-	for i, cmd := range cmds {
-		if cmd.ID() == after {
-			return cmds[i+1:]
-		}
-	}
-
-	return cmds
+// auditCursor is the cursor a journal pages by: comparable, so the zero value
+// can address the head of the journal, and printable, so the last row of a
+// page can become its Next link.
+type auditCursor interface {
+	comparable
+	fmt.Stringer
 }
 
-// queriesAfter is the query-journal twin of commandsAfter.
-func queriesAfter(queries []*query.PersistedQuery, after id.RequestID) []*query.PersistedQuery {
-	if after == (id.RequestID{}) {
-		return queries
-	}
+// auditJournal is one persisted journal (commands or queries) reduced to what
+// the audit pages and exports share: how to read everything, how to page past
+// a cursor (nil when the journal cannot seek), how to read a row's cursor,
+// and the code and message of each error a full walk reports. A zero cursor
+// addresses the head of the journal in both reads.
+type auditJournal[T any, C auditCursor] struct {
+	readAll  func(context.Context) ([]T, error)
+	readPage func(ctx context.Context, after C, limit int) ([]T, error)
+	cursorOf func(T) C
 
-	for i, qry := range queries {
-		if qry.ID() == after {
-			return queries[i+1:]
-		}
-	}
-
-	return queries
+	readAllFailedCode string
+	readAllFailedDesc string
+	readFailedCode    string
+	readFailedDesc    string
+	cursorStalledCode string
+	cursorStalledDesc string
 }
 
 // exportBatch is the page size when walking a seekable journal for an
@@ -50,110 +44,173 @@ func queriesAfter(queries []*query.PersistedQuery, after id.RequestID) []*query.
 // cheap.
 const exportBatch = 500
 
-// loadAllCommands walks the command journal from the head to the tail. A
-// seekable journal is paged by cursor (a single zero-cursor ReadFrom returns
-// the OLDEST batch, silently truncating the export); a non-seekable journal
-// falls back to one ReadAll, the only shape it offers. The export is the
-// complete audit trail — truncation is the bug this replaces. A cursor that
-// stalls (a full batch whose last ID never moves) fails fast instead of
-// hanging the export.
-//
-//nolint:dupl // deliberate command/query twin — journal interfaces carry different ID types, no shared generic seam
+// commandAuditJournal adapts the command journal to the audit seam.
+func commandAuditJournal(journal command.CommandJournal) auditJournal[*command.PersistedCommand, id.CommandID] {
+	var readPage func(ctx context.Context, after id.CommandID, limit int) ([]*command.PersistedCommand, error)
+
+	if seekable, ok := journal.(command.SeekableCommandJournal); ok {
+		readPage = seekable.ReadFrom
+	}
+
+	return auditJournal[*command.PersistedCommand, id.CommandID]{
+		readAll:  journal.ReadAll,
+		readPage: readPage,
+		cursorOf: (*command.PersistedCommand).ID,
+
+		readAllFailedCode: "dashboardui.audit.commands_read_all_failed",
+		readAllFailedDesc: "read command journal for export",
+		readFailedCode:    "dashboardui.audit.commands_read_failed",
+		readFailedDesc:    "read command journal for export",
+		cursorStalledCode: "dashboardui.audit.commands_cursor_stalled",
+		cursorStalledDesc: "command journal cursor did not advance while paging the export",
+	}
+}
+
+// queryAuditJournal adapts the query journal to the audit seam.
+func queryAuditJournal(journal query.QueryJournal) auditJournal[*query.PersistedQuery, id.RequestID] {
+	var readPage func(ctx context.Context, after id.RequestID, limit int) ([]*query.PersistedQuery, error)
+
+	if seekable, ok := journal.(query.SeekableQueryJournal); ok {
+		readPage = seekable.ReadQueriesFrom
+	}
+
+	return auditJournal[*query.PersistedQuery, id.RequestID]{
+		readAll:  journal.ReadAllQueries,
+		readPage: readPage,
+		cursorOf: (*query.PersistedQuery).ID,
+
+		readAllFailedCode: "dashboardui.audit.queries_read_all_failed",
+		readAllFailedDesc: "read query journal for export",
+		readFailedCode:    "dashboardui.audit.queries_read_failed",
+		readFailedDesc:    "read query journal for export",
+		cursorStalledCode: "dashboardui.audit.queries_cursor_stalled",
+		cursorStalledDesc: "query journal cursor did not advance while paging the export",
+	}
+}
+
+// loadAll walks the journal from the head to the tail. A seekable journal is
+// paged by cursor, because a single zero-cursor page returns only the OLDEST
+// batch and would silently truncate the result; a journal that cannot seek
+// falls back to one ReadAll, the only shape it offers. A cursor that stalls
+// (a full batch whose last cursor never moves) fails fast instead of hanging
+// the walk.
+func (j auditJournal[T, C]) loadAll(ctx context.Context) ([]T, error) {
+	if j.readPage == nil {
+		rows, err := j.readAll(ctx)
+		if err != nil {
+			return nil, errorfamily.WrapInfrastructure(err, j.readAllFailedCode, j.readAllFailedDesc)
+		}
+
+		return rows, nil
+	}
+
+	var (
+		all   []T
+		after C
+	)
+
+	for {
+		batch, err := j.readPage(ctx, after, exportBatch)
+		if err != nil {
+			return nil, errorfamily.WrapInfrastructure(err, j.readFailedCode, j.readFailedDesc).
+				WithContextAny("batch_size", exportBatch)
+		}
+
+		all = append(all, batch...)
+
+		if len(batch) < exportBatch {
+			break
+		}
+
+		next := j.cursorOf(batch[len(batch)-1])
+		if next == after {
+			return nil, errorfamily.NewInfrastructure(j.cursorStalledCode, j.cursorStalledDesc)
+		}
+
+		after = next
+	}
+
+	return all, nil
+}
+
+// rowsAfter seeks a ReadAll result past the cursor. The non-seekable fallback
+// must honor the after cursor or the Next link re-serves page one forever; a
+// cursor that no longer exists restarts from the head.
+func (j auditJournal[T, C]) rowsAfter(rows []T, after C) []T {
+	var zero C
+
+	if after == zero {
+		return rows
+	}
+
+	for i, row := range rows {
+		if j.cursorOf(row) == after {
+			return rows[i+1:]
+		}
+	}
+
+	return rows
+}
+
+// page returns the rows after the cursor, cut to pageSize, whether a next
+// page exists and, when it does, the cursor of the last returned row. A
+// journal that cannot seek reads everything once and seeks in memory instead.
+func (j auditJournal[T, C]) page(
+	ctx context.Context,
+	after C,
+	pageSize int,
+) ([]T, bool, string, error) {
+	var (
+		rows []T
+		err  error
+	)
+
+	if j.readPage == nil {
+		rows, err = j.readAll(ctx)
+		rows = j.rowsAfter(rows, after)
+	} else {
+		rows, err = j.readPage(ctx, after, pageSize+1)
+	}
+
+	if err != nil {
+		return nil, false, "", err
+	}
+
+	hasNext := len(rows) > pageSize
+	if hasNext {
+		rows = rows[:pageSize]
+	}
+
+	var nextCursor string
+	if hasNext && len(rows) > 0 {
+		nextCursor = j.cursorOf(rows[len(rows)-1]).String()
+	}
+
+	return rows, hasNext, nextCursor, nil
+}
+
+// loadAllCommands returns every command in the journal, head to tail.
 func loadAllCommands(
 	ctx context.Context,
 	journal command.CommandJournal,
 ) ([]*command.PersistedCommand, error) {
-	seekable, ok := journal.(command.SeekableCommandJournal)
-	if !ok {
-		cmds, err := journal.ReadAll(ctx)
-		if err != nil {
-			return nil, errorfamily.WrapInfrastructure(err,
-				"dashboardui.audit.commands_read_all_failed", "read command journal for export")
-		}
-
-		return cmds, nil
-	}
-
-	var (
-		all   []*command.PersistedCommand
-		after id.CommandID
-	)
-	for {
-		batch, err := seekable.ReadFrom(ctx, after, exportBatch)
-		if err != nil {
-			return nil, errorfamily.WrapInfrastructure(err,
-				"dashboardui.audit.commands_read_failed", "read command journal for export").
-				WithContextAny("batch_size", exportBatch)
-		}
-
-		all = append(all, batch...)
-
-		if len(batch) < exportBatch {
-			break
-		}
-
-		next := batch[len(batch)-1].ID()
-		if next == after {
-			return nil, errorfamily.NewInfrastructure("dashboardui.audit.commands_cursor_stalled",
-				"command journal cursor did not advance while paging the export")
-		}
-
-		after = next
-	}
-
-	return all, nil
+	return commandAuditJournal(journal).loadAll(ctx)
 }
 
-// loadAllQueries is the query-journal twin of loadAllCommands.
-//
-//nolint:dupl // deliberate command/query twin — journal interfaces carry different ID types, no shared generic seam
+// loadAllQueries returns every query in the journal, head to tail.
 func loadAllQueries(
 	ctx context.Context,
 	journal query.QueryJournal,
 ) ([]*query.PersistedQuery, error) {
-	seekable, ok := journal.(query.SeekableQueryJournal)
-	if !ok {
-		queries, err := journal.ReadAllQueries(ctx)
-		if err != nil {
-			return nil, errorfamily.WrapInfrastructure(err,
-				"dashboardui.audit.queries_read_all_failed", "read query journal for export")
-		}
-
-		return queries, nil
-	}
-
-	var (
-		all   []*query.PersistedQuery
-		after id.RequestID
-	)
-	for {
-		batch, err := seekable.ReadQueriesFrom(ctx, after, exportBatch)
-		if err != nil {
-			return nil, errorfamily.WrapInfrastructure(err,
-				"dashboardui.audit.queries_read_failed", "read query journal for export").
-				WithContextAny("batch_size", exportBatch)
-		}
-
-		all = append(all, batch...)
-
-		if len(batch) < exportBatch {
-			break
-		}
-
-		next := batch[len(batch)-1].ID()
-		if next == after {
-			return nil, errorfamily.NewInfrastructure("dashboardui.audit.queries_cursor_stalled",
-				"query journal cursor did not advance while paging the export")
-		}
-
-		after = next
-	}
-
-	return all, nil
+	return queryAuditJournal(journal).loadAll(ctx)
 }
 
+// commandsIndexHandler is the deliberate parallel twin of queriesIndexHandler
+// (the reasoning is on that handler): the journal access is shared through
+// auditJournal, while the page builder, the exporters and the ID parser stay
+// two-typed.
 //
-//nolint:cyclop,dupl // export branching; deliberate parallel twin — see queriesIndexHandler
+//nolint:dupl // deliberate parallel twin, see queriesIndexHandler
 func (d *Dashboard) commandsIndexHandler(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -195,35 +252,22 @@ func (d *Dashboard) commandsIndexHandler(
 	}
 
 	var (
-		cmds    []*command.PersistedCommand
-		hasNext bool
+		cmds       []*command.PersistedCommand
+		hasNext    bool
+		nextCursor string
 	)
 
 	if d.config.CommandJournal != nil {
 		var err error
 
-		if seekable, ok := d.config.CommandJournal.(command.SeekableCommandJournal); ok {
-			cmds, err = seekable.ReadFrom(r.Context(), after, pageSize+1)
-		} else {
-			cmds, err = d.config.CommandJournal.ReadAll(r.Context())
-			cmds = commandsAfter(cmds, after)
-		}
+		journal := commandAuditJournal(d.config.CommandJournal)
 
+		cmds, hasNext, nextCursor, err = journal.page(r.Context(), after, pageSize)
 		if err != nil {
 			d.renderError(w, r, http.StatusInternalServerError, "failed to load commands")
 
 			return
 		}
-
-		hasNext = len(cmds) > pageSize
-		if hasNext {
-			cmds = cmds[:pageSize]
-		}
-	}
-
-	var nextCursor string
-	if hasNext && len(cmds) > 0 {
-		nextCursor = cmds[len(cmds)-1].ID().String()
 	}
 
 	renderPage(w, r, commandsPage(p, cmds, paginationState{
@@ -233,16 +277,15 @@ func (d *Dashboard) commandsIndexHandler(
 }
 
 // queriesIndexHandler is a deliberate parallel twin of commandsIndexHandler
-// (accepted duplication, art-dupl round 2026-10-07): the journal interfaces
-// diverge (SeekableCommandJournal.ReadFrom + CommandJournal.ReadAll +
-// id.CommandID vs their query equivalents), as do the persisted types, the
-// exporters (exportCommands*/exportQueries*), and the ID parsers
-// (id.ParseCommandID vs id.ParseRequestID) — a shared template would need
-// ~6 callbacks plus generics over two unrelated persisted types, more
-// machinery than the mirrored lines save. dupl is suppressed on both
-// handlers; change one, then mirror the change deliberately.
+// (accepted duplication, art-dupl round 2026-10-07): journal access is
+// shared through auditJournal, but the page builders (commandsPage and
+// queriesPage), the exporters (exportCommands* and exportQueries*), and the
+// ID parsers (id.ParseCommandID and id.ParseRequestID) stay two-typed, and a
+// handler template over those would need about six callbacks, more machinery
+// than the mirrored lines save. dupl is suppressed on both handlers; change
+// one, then mirror the change deliberately.
 //
-//nolint:cyclop,dupl // export branching; deliberate parallel twin — see rationale above
+//nolint:dupl // deliberate parallel twin, see commandsIndexHandler
 func (d *Dashboard) queriesIndexHandler(
 	w http.ResponseWriter,
 	r *http.Request,
@@ -284,35 +327,22 @@ func (d *Dashboard) queriesIndexHandler(
 	}
 
 	var (
-		queries []*query.PersistedQuery
-		hasNext bool
+		queries    []*query.PersistedQuery
+		hasNext    bool
+		nextCursor string
 	)
 
 	if d.config.QueryJournal != nil {
 		var err error
 
-		if seekable, ok := d.config.QueryJournal.(query.SeekableQueryJournal); ok {
-			queries, err = seekable.ReadQueriesFrom(r.Context(), after, pageSize+1)
-		} else {
-			queries, err = d.config.QueryJournal.ReadAllQueries(r.Context())
-			queries = queriesAfter(queries, after)
-		}
+		journal := queryAuditJournal(d.config.QueryJournal)
 
+		queries, hasNext, nextCursor, err = journal.page(r.Context(), after, pageSize)
 		if err != nil {
 			d.renderError(w, r, http.StatusInternalServerError, "failed to load queries")
 
 			return
 		}
-
-		hasNext = len(queries) > pageSize
-		if hasNext {
-			queries = queries[:pageSize]
-		}
-	}
-
-	var nextCursor string
-	if hasNext && len(queries) > 0 {
-		nextCursor = queries[len(queries)-1].ID().String()
 	}
 
 	renderPage(w, r, queriesPage(p, queries, paginationState{

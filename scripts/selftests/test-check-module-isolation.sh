@@ -104,8 +104,8 @@ printf 'package delta\n\nimport "fmt"\n\nfunc Speak() { fmt.Printf("%%d", "text"
 
 # Case 1: clean tree, test leg off (neither module is on the default list).
 write_work alpha beta
-if out=$(run_gate __unset__) && printf '%s' "$out" | grep -q 'example.com/alpha \.\.\. OK$' &&
-  ! printf '%s' "$out" | grep -q 'vet, test'; then
+if out=$(run_gate __unset__) && grep -q 'example.com/alpha \.\.\. OK$' <<<"$out" &&
+  ! grep -q 'vet, test' <<<"$out"; then
   ok 1 "clean tree passes without the test leg"
 else
   bad 1 "clean tree should pass with plain OK lines; output:
@@ -113,9 +113,9 @@ $(printf '%s\n' "$out" | sed 's/^/      /')"
 fi
 
 # Case 2: clean tree, both modules on the test list.
-if out=$(run_gate "alpha beta") && printf '%s' "$out" | grep -q 'example.com/alpha \.\.\. OK (build, vet, test)' &&
-  printf '%s' "$out" | grep -q 'example.com/beta \.\.\. OK (build, vet, test)' &&
-  printf '%s' "$out" | grep -q 'tests ran hermetically for: alpha, beta'; then
+if out=$(run_gate "alpha beta") && grep -q 'example.com/alpha \.\.\. OK (build, vet, test)' <<<"$out" &&
+  grep -q 'example.com/beta \.\.\. OK (build, vet, test)' <<<"$out" &&
+  grep -q 'tests ran hermetically for: alpha, beta' <<<"$out"; then
   ok 2 "listed modules report the test verdict and the summary names them"
 else
   bad 2 "both listed modules should report OK (build, vet, test); output:
@@ -128,10 +128,10 @@ printf '%s' "$beta_test_failing" >"$ROOT/beta/beta_test.go"
 if out=$(run_gate "alpha beta"); then
   bad 3 "a failing test on the list must fail the gate; output:
 $(printf '%s\n' "$out" | sed 's/^/      /')"
-elif printf '%s' "$out" | grep -q 'example.com/beta \.\.\. FAIL (test)' &&
-  printf '%s' "$out" | grep -q 'cd beta && GOWORK=off go test' &&
-  printf '%s' "$out" | grep -q 'gotcha 30' &&
-  printf '%s' "$out" | grep -q 'example.com/alpha \.\.\. OK (build, vet, test)'; then
+elif grep -q 'example.com/beta \.\.\. FAIL (test)' <<<"$out" &&
+  grep -q 'cd beta && GOWORK=off go test' <<<"$out" &&
+  grep -q 'gotcha 30' <<<"$out" &&
+  grep -q 'example.com/alpha \.\.\. OK (build, vet, test)' <<<"$out"; then
   ok 3 "a failing listed test fails the gate with the reproduce hint; the sibling stays OK"
 else
   bad 3 "wrong failure output; output:
@@ -139,7 +139,7 @@ $(printf '%s\n' "$out" | sed 's/^/      /')"
 fi
 
 # Case 4: the same failing test with the list unset (the default list names integration_test only).
-if out=$(run_gate __unset__) && printf '%s' "$out" | grep -q 'example.com/beta \.\.\. OK$'; then
+if out=$(run_gate __unset__) && grep -q 'example.com/beta \.\.\. OK$' <<<"$out"; then
   ok 4 "the list gates the leg: an unlisted failing test does not run"
 else
   bad 4 "unlisted failing test should not fail the gate; output:
@@ -147,7 +147,7 @@ $(printf '%s\n' "$out" | sed 's/^/      /')"
 fi
 
 # Case 5: the explicit `none`.
-if out=$(run_gate none) && printf '%s' "$out" | grep -q 'example.com/beta \.\.\. OK$'; then
+if out=$(run_gate none) && grep -q 'example.com/beta \.\.\. OK$' <<<"$out"; then
   ok 5 "the literal none disables the leg"
 else
   bad 5 "none should disable the leg; output:
@@ -159,7 +159,7 @@ write_work alpha gamma
 if out=$(run_gate none); then
   bad 6 "a build failure must fail the gate; output:
 $(printf '%s\n' "$out" | sed 's/^/      /')"
-elif printf '%s' "$out" | grep -q 'example.com/gamma \.\.\. FAIL (build)'; then
+elif grep -q 'example.com/gamma \.\.\. FAIL (build)' <<<"$out"; then
   ok 6 "a build failure reports FAIL (build)"
 else
   bad 6 "wrong failure output; output:
@@ -171,7 +171,7 @@ write_work alpha delta
 if out=$(run_gate none); then
   bad 7 "a vet failure must fail the gate; output:
 $(printf '%s\n' "$out" | sed 's/^/      /')"
-elif printf '%s' "$out" | grep -q 'example.com/delta \.\.\. FAIL (vet)'; then
+elif grep -q 'example.com/delta \.\.\. FAIL (vet)' <<<"$out"; then
   ok 7 "a vet failure reports FAIL (vet)"
 else
   bad 7 "wrong failure output; output:
@@ -184,7 +184,7 @@ printf '%s' "$beta_test_passing" >"$ROOT/beta/beta_test.go"
 if out=$(run_gate none --bogus); then
   bad 8 "an unknown flag must exit 2; output:
 $(printf '%s\n' "$out" | sed 's/^/      /')"
-elif [ "$?" -eq 2 ] && printf '%s' "$out" | grep -q 'usage:'; then
+elif [ "$?" -eq 2 ] && grep -q 'usage:' <<<"$out"; then
   ok 8 "an unknown flag exits 2 with a usage line"
 else
   bad 8 "wrong usage output (rc $?); output:
@@ -192,8 +192,8 @@ $(printf '%s\n' "$out" | sed 's/^/      /')"
 fi
 
 # Case 9: --examples with the test leg.
-if out=$(run_gate alpha --examples) && printf '%s' "$out" | grep -q 'incl. e2e/ + examples/' &&
-  printf '%s' "$out" | grep -q 'example.com/alpha \.\.\. OK (build, vet, test)'; then
+if out=$(run_gate alpha --examples) && grep -q 'incl. e2e/ + examples/' <<<"$out" &&
+  grep -q 'example.com/alpha \.\.\. OK (build, vet, test)' <<<"$out"; then
   ok 9 "--examples keeps the test leg"
 else
   bad 9 "--examples with a listed module should pass; output:

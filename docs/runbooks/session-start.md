@@ -31,6 +31,7 @@ bash scripts/checks/check-docs-tail-budget.sh --ratchet && bash scripts/checks/c
 > **Verify documentation against the PUBLISHED API:** `GOWORK=off GOEXPERIMENT=jsonv2 go doc -short
 <pkg> <Sym>` from the module directory — workspace mode resolves `go.work` replaces to
 > unreleased trees and shows symbols no consumer can call.
+> **Hermetic before trusting a workspace run:** a workspace-mode green is not a receipt while the hermetic build is red; run `GOWORK=off go build ./...` and `GOWORK=off go vet ./...` from the module directory first (2026-11-30: about an hour of green workspace tests over a red hermetic build).
 
 ## What is loaded automatically (and what is not)
 

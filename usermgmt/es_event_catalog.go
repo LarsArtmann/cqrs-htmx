@@ -305,7 +305,11 @@ var eventCatalogSpecs = []eventCatalogSpec{ //nolint:gochecknoglobals // single-
 // ExternalAccountCore) are walked, so promoted fields appear exactly like
 // declared ones — the drift class the hand-maintained lists missed.
 func payloadFieldsFrom[T any]() []eventcatalog.PayloadField {
-	t := reflect.TypeOf(*new(T))
+	return payloadFieldsOf(reflect.TypeOf(*new(T)))
+}
+
+// payloadFieldsOf walks every field of a struct type in declaration order.
+func payloadFieldsOf(t reflect.Type) []eventcatalog.PayloadField {
 	fields := make([]eventcatalog.PayloadField, 0, t.NumField())
 	for field := range t.Fields() {
 		fields = append(fields, fieldsFromStructField(field)...)
@@ -322,11 +326,7 @@ func fieldsFromStructField(f reflect.StructField) []eventcatalog.PayloadField {
 		if t.Kind() != reflect.Struct {
 			return nil
 		}
-		embedded := make([]eventcatalog.PayloadField, 0, t.NumField())
-		for field := range t.Fields() {
-			embedded = append(embedded, fieldsFromStructField(field)...)
-		}
-		return embedded
+		return payloadFieldsOf(t)
 	}
 
 	tag := f.Tag.Get("json")

@@ -21,12 +21,7 @@ func TestUsersIndex_AccessColumn(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	granted, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-granted"), Email: "granted@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	granted := mustRegister(t, svc, "u-granted", "granted@example.com")
 	if _, err := svc.Register(ctx, usermgmt.RegisterRequest{
 		ID: identitymodel.SyntheticUserID("u-plain"), Email: "plain@example.com",
 	}); err != nil {
@@ -86,12 +81,7 @@ func TestUsersIndex_AdministratorsChip(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	granted, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-boss"), Email: "boss@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	granted := mustRegister(t, svc, "u-boss", "boss@example.com")
 	if _, err := svc.Register(ctx, usermgmt.RegisterRequest{
 		ID: identitymodel.SyntheticUserID("u-nobody"), Email: "nobody@example.com",
 	}); err != nil {

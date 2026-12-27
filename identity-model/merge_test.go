@@ -277,18 +277,26 @@ func TestMergePayloads_RoundTripJSON(t *testing.T) {
 		in   any
 		out  any
 	}{
-		{"UserMerged",
+		{
+			"UserMerged",
 			&UserMergedPayload{SchemaVersion: CurrentSchemaVersion, LoserIDs: []UserID{user}, Reason: "duplicate"},
-			&UserMergedPayload{}},
-		{"UserMergedInto",
+			&UserMergedPayload{},
+		},
+		{
+			"UserMergedInto",
 			&UserMergedIntoPayload{SchemaVersion: CurrentSchemaVersion, SurvivorID: user, Reason: "duplicate"},
-			&UserMergedIntoPayload{}},
-		{"BotTransferred",
+			&UserMergedIntoPayload{},
+		},
+		{
+			"BotTransferred",
 			&BotTransferredPayload{SchemaVersion: CurrentSchemaVersion, OwnerID: user, Reason: "owner merged"},
-			&BotTransferredPayload{}},
-		{"TenantRenamed",
+			&BotTransferredPayload{},
+		},
+		{
+			"TenantRenamed",
 			&TenantRenamedPayload{SchemaVersion: CurrentSchemaVersion, DisplayName: "ACME Corp"},
-			&TenantRenamedPayload{}},
+			&TenantRenamedPayload{},
+		},
 		{
 			"TenantMerged",
 			&TenantMergedPayload{
@@ -298,9 +306,11 @@ func TestMergePayloads_RoundTripJSON(t *testing.T) {
 			},
 			&TenantMergedPayload{},
 		},
-		{"TenantMergedInto",
+		{
+			"TenantMergedInto",
 			&TenantMergedIntoPayload{SchemaVersion: CurrentSchemaVersion, SurvivorID: tenantA, Reason: "duplicate"},
-			&TenantMergedIntoPayload{}},
+			&TenantMergedIntoPayload{},
+		},
 	}
 
 	for _, tc := range cases {

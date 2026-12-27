@@ -139,13 +139,15 @@ func OOB[T any](id string, component func(T) TemplComponent, swapStrategy ...Swa
 // request.
 //
 // Inside a QuerySet handler the selection also runs BEFORE the loaders: an
-// unroutable request is refused without paying for a single read.
+// unroutable request is refused without paying for a single read, and the
+// selected view is recorded on the LoadReport the OnLoad hooks receive.
 func Views[T any](views ...View[T]) HandlerOption {
 	set := newViewSet(views)
 
 	return func(config *handlerConfig) {
 		config.render = set.render
 		config.beforeLoad = set.requireRoutable
+		config.viewSelection = set.selection
 	}
 }
 
@@ -155,6 +157,10 @@ type viewSet[T any] struct {
 	regions      []View[T]
 	defaultIndex int
 	oobs         []View[T]
+	// pageName and regionNames are the views' diagnostic names, computed
+	// once here so a LoadReport can record a selection without allocating.
+	pageName    string
+	regionNames []string
 }
 
 func newViewSet[T any](views []View[T]) *viewSet[T] {
@@ -164,6 +170,13 @@ func newViewSet[T any](views []View[T]) *viewSet[T] {
 	if len(problems) > 0 {
 		//cqrs-lint:ignore(C009) programmer error: a misdeclared view set cannot be repaired per request
 		panic("cqrs-htmx: Views declaration is invalid: " + strings.Join(problems, "; "))
+	}
+
+	set.pageName = set.page.String()
+	set.regionNames = make([]string, len(set.regions))
+
+	for index, region := range set.regions {
+		set.regionNames[index] = region.String()
 	}
 
 	return set
@@ -363,13 +376,48 @@ func (s *viewSet[T]) describe() string {
 }
 
 func (s *viewSet[T]) regionFor(target string) (View[T], bool) {
-	for _, region := range s.regions {
-		if selectorsMatch(region.selector, target) {
-			return region, true
-		}
+	if index, ok := s.regionIndexFor(target); ok {
+		return s.regions[index], true
 	}
 
 	return View[T]{}, false
+}
+
+// regionIndexFor is the position of the region whose selector matches the
+// request's HX-Target, if any.
+func (s *viewSet[T]) regionIndexFor(target string) (int, bool) {
+	for index, region := range s.regions {
+		if selectorsMatch(region.selector, target) {
+			return index, true
+		}
+	}
+
+	return 0, false
+}
+
+// selection names the view that answers the request and reports whether the
+// Default region stands in for a target that matched no region. It is the
+// one decision selectView makes, read through the names computed once per
+// set, so a LoadReport can record it before the render without allocating.
+// A request the set cannot route names no view.
+func (s *viewSet[T]) selection(r *http.Request) (string, bool) {
+	view, err := s.selectView(r, LoadScopeFor(r))
+	if err != nil {
+		return "", false
+	}
+
+	switch view.kind {
+	case viewKindPage:
+		return s.pageName, false
+	case viewKindRegion:
+		if index, ok := s.regionIndexFor(view.selector); ok {
+			return s.regionNames[index], view.isDefault
+		}
+	case viewKindOOB, viewKindInvalid:
+		// selectView returns a page or a region only.
+	}
+
+	return "", false
 }
 
 func (s *viewSet[T]) defaultRegion() (View[T], bool) {
@@ -386,25 +434,23 @@ func selectorsMatch(selector, target string) bool {
 	return strings.TrimPrefix(selector, "#") == strings.TrimPrefix(target, "#")
 }
 
-// LoadScope tells a [QuerySet] which loaders a request actually needs.
+// LoadScope tells a [QuerySet] which loaders a request actually needs. It is
+// the QuerySet spelling of [htmx.LoadScope]: a distinct type over the same
+// values, derived from htmx so the two cannot drift before v5 merges them.
 type LoadScope int
 
 const (
 	// ScopePage is a full-page render: every loader runs, including the
 	// page-only ones.
-	ScopePage LoadScope = iota
+	ScopePage LoadScope = LoadScope(htmx.ScopePage)
 	// ScopeFragment is a region or out-of-band render: page-only loaders are
 	// skipped.
-	ScopeFragment
+	ScopeFragment LoadScope = LoadScope(htmx.ScopeFragment)
 )
 
 // String names the scope for logs and test failure messages.
 func (s LoadScope) String() string {
-	if s == ScopeFragment {
-		return "fragment"
-	}
-
-	return "page"
+	return htmx.LoadScope(s).String()
 }
 
 // LoadScopeFor derives the load scope from the request, using the same rules
@@ -413,6 +459,9 @@ func (s LoadScope) String() string {
 //   - a boosted navigation or a history restore is a page;
 //   - a targeted HTMX request is a fragment;
 //   - everything else is a page.
+//
+// The decision is [htmx.LoadScopeFor], the one the partial-or-full render
+// helpers use, so a page's view selection and its loaders always agree.
 //
 // It is exported so a consumer can reason about (and test) the cost model of
 // page-only loaders without going through the handler.
@@ -423,11 +472,7 @@ func (s LoadScope) String() string {
 // none exists — in a QuerySet handler that refusal happens before any loader
 // runs, so an unroutable request never pays for reads.
 func LoadScopeFor(r *http.Request) LoadScope {
-	if htmx.IsBoosted(r) || htmx.IsHistoryRestore(r) {
-		return ScopePage
-	}
-
-	if htmx.RenderPartial(r) {
+	if htmx.LoadScopeFor(r) == htmx.ScopeFragment {
 		return ScopeFragment
 	}
 

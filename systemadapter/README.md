@@ -1,7 +1,7 @@
 # systemadapter
 
 Bridges [cqrs-htmx](https://github.com/larsartmann/cqrs-htmx)'s identity domain
-(User/Membership/Tenant/Bot/Auth — 4 deciders, 21 commands, 27 event types) into
+(User/Membership/Tenant/Bot/Auth — 4 deciders, 27 commands, 33 event types) into
 [go-cqrs-lite](https://github.com/larsartmann/go-cqrs-lite)'s `system.New()`
 composition root and `metaengine` projection planner.
 
@@ -100,7 +100,7 @@ only while migrating.
 `DomainConfig()` registers all 27 commands (the merge six:
 MergeUsers/MergeUserInto/RenameTenant/MergeTenants/MergeTenantInto/
 TransferBot), `EventTypeDecoder()` maps all 33 event types, and
-`EventSchemas()` declares the 30-event envelope universe. The declarative
+`EventSchemas()` declares the 33-event envelope universe. The declarative
 projections follow the merge semantics: `UserMergedInto` removes the user
 AND policy rows, `TenantMergedInto` removes the tenant row, `TenantRenamed`
 updates the display name, `BotTransferred` moves the owner. NOTE: the

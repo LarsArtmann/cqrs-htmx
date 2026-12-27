@@ -8,10 +8,12 @@ const dashboardCSS = `
 /* v1.27.2 display.Grid moved the min column width into an inline
    style="--tc-grid-min:…" attribute, which a nonce CSP blocks (style
    attributes fall under style-src-attr and the nonce never matches them —
-   the --tc-sidebar-w precedent). Every grid in this dashboard uses the
+   the --tc-sidebar-w precedent). templ-components v1.30.1 added a 240px
+   fallback inside the utility class (--tc-grid-min,240px); the substring
+   selector matches both forms. Every grid in this dashboard uses the
    same 190px, so the stylesheet defines the variable for exactly those
    elements; the inline definition stays for CSP-less consumers. */
-[class*="minmax(var(--tc-grid-min)"] {
+[class*="minmax(var(--tc-grid-min"] {
 	--tc-grid-min: 190px;
 }
 :root {

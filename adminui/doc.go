@@ -37,5 +37,5 @@
 // embedded stylesheet ([assets/admin-tw.css]) provides the look, with automatic
 // light/dark theming. No JavaScript framework — just HTMX, Tailwind v4, and a binary.
 //
-//go:generate templ generate
+//go:generate go run github.com/a-h/templ/cmd/templ generate
 package adminui

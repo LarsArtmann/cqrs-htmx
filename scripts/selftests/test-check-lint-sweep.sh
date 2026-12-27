@@ -109,7 +109,7 @@ unset RC
 echo "== all-clean workspace is green"
 rm -rf "$SCRATCH/root2"
 mkdir -p "$SCRATCH/root2"
-cp -r "$SCRATCH/root/clean" "$SCRATCH/root2/clean"
+cp -R "$SCRATCH/root/clean" "$SCRATCH/root2/clean"
 (cd "$SCRATCH/root2" && env GOWORK= go work init ./clean) >/dev/null 2>&1
 OUT="$(LINT_SWEEP_ROOT="$SCRATCH/root2" bash "$SWEEP" 2>&1)" || RC=$?
 if [ "${RC:-0}" -eq 0 ] && grep -q "1 module(s) clean" <<<"$OUT"; then

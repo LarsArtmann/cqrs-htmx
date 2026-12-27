@@ -7,7 +7,10 @@
 # the gotcha-6 advisory/strict split-brain lesson).
 #
 # Tool contract (verified empirically 2026-10-05 vs branching-flow 0.2.0):
-#   rc 0     = no NEW findings (modified/removed findings do NOT fail)
+#   rc 0     = no NEW findings (removed findings do NOT fail; since tool 0.6.7
+#              a LINE SHIFT counts as NEW — the differ's key is
+#              rule:file:line:column, so re-pin after insertions above
+#              frozen findings; docs/analysis/triage-decisions.md)
 #   rc 1     = new findings since the baseline (+N added)
 #   rc 69/...= tool failure, e.g. the experimental panic linter cannot load
 #              packages when `go` on PATH is below the go.work floor

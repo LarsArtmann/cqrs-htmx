@@ -67,7 +67,7 @@ if [ -n "$STILL" ]; then
   sleep 1
   LEFT=""
   for port in $PORTS; do
-    ss -tlnH "sport = :$port" 2>/dev/null | grep -q . && LEFT="$LEFT $port"
+    [ -n "$(ss -tlnH "sport = :$port" 2>/dev/null)" ] && LEFT="$LEFT $port"
   done
   if [ -n "$LEFT" ]; then
     echo "✗ e2e-kill-strays: ports still occupied after TERM:$LEFT" >&2

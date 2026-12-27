@@ -32,7 +32,9 @@ DECLARED gate (self-skips under CI: runners have no browser provisioning;
 `TRAIN_PREFLIGHT_SKIP_E2E=1` is the explicit local opt-out). The e2e stage
 exists because the 2026-10-13 wave cut 7 tags and ran the battery AFTER —
 passing later does not make the order right, so the gate now lives where
-the train starts.
+the train starts. Before a train push, run `nix run .#e2e-fast-slice`, the
+roughly three-minute chromium slice, as the release-train gate's browser leg
+(the render-touching rule of `docs/runbooks/dependency-train-bump.md`).
 
 Every heavy stage carries a candidate-count guard: a lint/test stage that
 printed zero per-module markers, or a train check without its requires

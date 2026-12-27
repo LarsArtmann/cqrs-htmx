@@ -142,7 +142,7 @@ while IFS= read -r script; do
   fi
   if [ -z "$ceiling" ]; then
     unbudgeted+=("$script")
-  elif ! printf '%s' "$ceiling" | grep -Eq '^[0-9]+$'; then
+  elif ! grep -Eq '^[0-9]+$' <<<"$ceiling"; then
     echo "✗ browser-script-size: budget row for $script has a non-numeric ceiling \"$ceiling\" (rc=2)" >&2
     exit 2
   elif [ "$raw" -gt "$ceiling" ]; then
@@ -153,7 +153,7 @@ done <<<"$scripts"
 if [ "$MODE" = gate ]; then
   while IFS= read -r budgeted; do
     [ -z "$budgeted" ] && continue
-    if ! printf '%s' "$inscope" | grep -qxF "$budgeted"; then
+    if ! grep -qxF "$budgeted" <<<"$inscope"; then
       stale+=("$budgeted")
     fi
   done < <(awk -F'\t' '!/^[[:space:]]*(#|$)/ {print $1}' "$BUDGET")

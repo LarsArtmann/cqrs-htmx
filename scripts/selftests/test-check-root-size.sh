@@ -56,7 +56,7 @@ mkroot "$r" 10 2
 echo '2 20' >"$r/baseline"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '2 production files / 20 LOC'; then
+if [ "$rc" -eq 0 ] && grep -q '2 production files / 20 LOC' <<<"$out"; then
   ok "tree at baseline passes with the canonical sentence"
 else
   bad "at baseline" "rc=$rc out=$out"
@@ -69,7 +69,7 @@ echo '2 20' >"$r/baseline"
 printf 'package root\n' >>"$r/file1.go"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'grew'; then
+if [ "$rc" -eq 1 ] && grep -q 'grew' <<<"$out"; then
   ok "LOC growth fails and names the growth"
 else
   bad "LOC growth" "rc=$rc out=$out"
@@ -90,7 +90,7 @@ mkroot "$r" 10 2
 echo '3 40' >"$r/baseline"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'lower the baseline'; then
+if [ "$rc" -eq 0 ] && grep -q 'lower the baseline' <<<"$out"; then
   ok "shrink passes and hints at the lower baseline"
 else
   bad "shrink" "rc=$rc out=$out"
@@ -103,7 +103,7 @@ echo '2 20' >"$r/baseline"
 printf 'package root\n' >>"$r/file1.go"
 out="$(run "$r" --advisory)"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'WARNING'; then
+if [ "$rc" -eq 0 ] && grep -q 'WARNING' <<<"$out"; then
   ok "--advisory warns instead of failing"
 else
   bad "advisory" "rc=$rc out=$out"
@@ -152,7 +152,7 @@ printf 'package root\n' >"$r/page_templ.go"
 echo '1 10' >"$r/baseline"
 out="$(run "$r")"
 rc=$?
-if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q '1 production files / 10 LOC'; then
+if [ "$rc" -eq 0 ] && grep -q '1 production files / 10 LOC' <<<"$out"; then
   ok "test and _templ files are excluded from the measurement"
 else
   bad "production only" "rc=$rc out=$out"

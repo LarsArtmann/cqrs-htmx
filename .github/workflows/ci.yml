@@ -447,7 +447,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        module: [".", "usermgmt", "adminui", "identity-model", "dashboardui", "loginpage", "datastar", "huma", "setup", "systemadapter", "health", "auditlog"]
+        module: [".", "usermgmt", "adminui", "identity-model", "dashboardui", "loginpage", "datastar", "huma", "setup", "systemadapter", "health", "auditlog", "e2e/server"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -477,7 +477,7 @@ jobs:
         run: git clone --depth 1 https://github.com/LarsArtmann/go-cqrs-lite.git "${GITHUB_WORKSPACE}/../go-cqrs-lite"
 
       - name: golangci-lint (${{ matrix.module }})
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           # v2.13.2 cannot read Go 1.27.2 export data ("export data version 5
           # is greater than maximum supported version 4"); v2.15.0 parses the
@@ -1049,7 +1049,12 @@ jobs:
     # raw baseline is machine-pinned and CI runners are a different machine
     # population. Rationale + re-pin flow: docs/benchmarks/README.md.
     steps:
+      # check-readme-unreleased.sh resolves README claims against the newest
+      # root semver tag and exits 2 ("the scan verified nothing") when no tag
+      # exists in the checkout; the default shallow checkout fetches no tags.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-tags: true
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
@@ -1082,7 +1087,7 @@ jobs:
           # runners (no /mnt mount there) and shellcheck exited 3 on an empty
           # file list.
           mapfile -t files < <(cd scripts && find . -name '*.sh' | sort | sed 's|^\./|/mnt/scripts/|')
-          docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable "${files[@]}"
+          docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:v0.12.0 "${files[@]}"
 
       - name: Actionlint workflow
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest -color
@@ -1153,6 +1158,15 @@ jobs:
 
       - name: Conflict marker gate self-test
         run: bash scripts/selftests/test-check-conflict-markers.sh
+
+      # Self-referential-symlink gate: the daemon committed five absolute-path
+      # <module>/<module> links on 2026-12-08 (ee497fb0); jscpd follows
+      # symlinked dirs and died with ELOOP on the recursion.
+      - name: Self-symlink cycle gate
+        run: bash scripts/checks/check-no-self-symlinks.sh
+
+      - name: Self-symlink cycle gate self-test
+        run: bash scripts/selftests/test-check-no-self-symlinks.sh
 
       # zz_* scratch files are never a valid committed state: the daemon
       # sweeps the tree continuously, so a debug file that outlives its edit
@@ -1278,22 +1292,59 @@ jobs:
         env:
           GOEXPERIMENT: jsonv2
 
+      # A README bullet naming a symbol go get cannot deliver until the next root
+      # tag is a lie; such a bullet must say "unreleased".
+      - name: README unreleased-symbol gate
+        run: bash scripts/checks/check-readme-unreleased.sh
+
+      - name: README unreleased-symbol gate self-test
+        run: bash scripts/selftests/test-check-readme-unreleased.sh
+
+      # A FEATURES row that names a symbol nobody can import sells a contract
+      # the code does not keep.
+      - name: FEATURES.md root-symbol claims gate
+        run: bash scripts/checks/check-features-claims.sh
+
+      - name: FEATURES.md root-symbol claims gate self-test
+        run: bash scripts/selftests/test-check-features-claims.sh
+
+      # Dependency-footprint table renderer: the gate itself needs
+      # `GOWORK=off go list -m all` over 32 modules and stays out of the
+      # composite; only its fixture self-test runs here.
+      - name: Dependency footprint self-test
+        run: bash scripts/selftests/test-dep-footprint.sh
+
+      # Gotcha 73 mechanized: one-patch landing (new files + staged renames),
+      # rejected-patch byte-identity, resync onto a moved shared HEAD.
+      - name: Landing helpers self-test
+        run: bash scripts/selftests/test-landing-helpers.sh
+
   security:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       security-events: write
+    # Ahead of the fleet while the ADR-0003 nixpkgs rev ships an older Go:
+    # GO-2026-6859 (net/http) needed go1.27.4, and GO-2026-7052
+    # (net/http/internal/http2) and GO-2026-7038 (encoding/json/v2) are fixed
+    # in go1.27.5 only. setup-go resolves the MAJOR.MINOR of go.mod to the
+    # newest patch of its own manifest, which was still 1.27.4 on 2026-12-14,
+    # and it exports GOTOOLCHAIN=local, which wins over a job-level env and
+    # pinned the scan to 1.27.4 in run 49762935860. The step after setup-go
+    # therefore writes GOTOOLCHAIN=go1.27.5 to GITHUB_ENV: every later step
+    # downloads go1.27.5 through the toolchain switch. The
+    # check-go-toolchain gate compares the go.work directive with the ambient
+    # Go: 1.27 <= 1.27.5. Drop that step when the fleet rev and the manifest
+    # ship >= 1.27.5 (tracked in TODO_LIST).
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # GO-2026-6859 (net/http, fixed in go1.27.4): pinned while the ADR-0003
-      # fleet nixpkgs rev still ships 1.27.3 — go.work stays 1.27.3 (the
-      # check-go-toolchain gate forbids directive > flake toolchain under
-      # GOTOOLCHAIN=local). Revert to go-version-file when the fleet rev
-      # ships >= 1.27.4 (tracked in TODO_LIST).
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.4"
+          go-version-file: go.mod
+
+      - name: Pin the Go patch of the security scan
+        run: echo "GOTOOLCHAIN=go1.27.5" >> "$GITHUB_ENV"
 
       # Canonical zero-pseudo scan (scripts/checks/check-require-tags.sh) replaces
       # the former inline grep copy in this job.

@@ -27,6 +27,22 @@ func seedDirectoryMemberships(t *testing.T, svc *usermgmt.Service) {
 	mustAddMember(t, svc, bob.User.ID, identitymodel.NewTenantID("globex"), identitymodel.RoleOwner)
 }
 
+func directoryGet(t *testing.T, h http.Handler, query string) *httptest.ResponseRecorder {
+	t.Helper()
+
+	target := "/admin/members"
+	if query != "" {
+		target += "?" + query
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, target, nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET %s: status %d", target, rec.Code)
+	}
+
+	return rec
+}
+
 func TestPanel_MembersDirectoryRenders(t *testing.T) {
 	t.Parallel()
 
@@ -34,11 +50,7 @@ func TestPanel_MembersDirectoryRenders(t *testing.T) {
 	h, svc := newTestPanel(t, user)
 	seedDirectoryMemberships(t, svc)
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("directory: status %d, body %s", rec.Code, rec.Body.String())
-	}
+	rec := directoryGet(t, h, "")
 	body := rec.Body.String()
 	for _, want := range []string{"Membership directory", "alice@acme.com", "bob@globex.com", "globex"} {
 		if !strings.Contains(body, want) {
@@ -57,11 +69,7 @@ func TestPanel_MembersDirectoryEmpty(t *testing.T) {
 	user := mustUser(t, "root@example.com")
 	h, _ := newTestPanel(t, user)
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("empty directory: status %d", rec.Code)
-	}
+	rec := directoryGet(t, h, "")
 	if !strings.Contains(rec.Body.String(), "No memberships yet") {
 		t.Error("empty directory must show the explicit empty note, not a blank table")
 	}
@@ -74,11 +82,7 @@ func TestPanel_MembersDirectoryFilteredEmpty(t *testing.T) {
 	h, svc := newTestPanel(t, user)
 	seedDirectoryMemberships(t, svc)
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members?q=zebra", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("filtered empty: status %d", rec.Code)
-	}
+	rec := directoryGet(t, h, "q=zebra")
 	if !strings.Contains(rec.Body.String(), "No memberships match your filters") {
 		t.Error("filtered-empty directory must say so explicitly")
 	}
@@ -91,11 +95,7 @@ func TestPanel_MembersDirectorySearch(t *testing.T) {
 	h, svc := newTestPanel(t, user)
 	seedDirectoryMemberships(t, svc)
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members?q=alice", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("search: status %d", rec.Code)
-	}
+	rec := directoryGet(t, h, "q=alice")
 	body := rec.Body.String()
 	if !strings.Contains(body, "alice@acme.com") {
 		t.Error("search should keep alice")
@@ -112,11 +112,7 @@ func TestPanel_MembersDirectoryTenantFilter(t *testing.T) {
 	h, svc := newTestPanel(t, user)
 	seedDirectoryMemberships(t, svc)
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members?tenant=globex", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("tenant filter: status %d", rec.Code)
-	}
+	rec := directoryGet(t, h, "tenant=globex")
 	body := rec.Body.String()
 	if !strings.Contains(body, "bob@globex.com") {
 		t.Error("globex filter should keep bob")
@@ -133,11 +129,7 @@ func TestPanel_MembersDirectoryRoleFilter(t *testing.T) {
 	h, svc := newTestPanel(t, user)
 	seedDirectoryMemberships(t, svc)
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members?role=owner", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("role filter: status %d", rec.Code)
-	}
+	rec := directoryGet(t, h, "role=owner")
 	body := rec.Body.String()
 	if !strings.Contains(body, "bob@globex.com") {
 		t.Error("owner filter should keep bob")
@@ -154,11 +146,7 @@ func TestPanel_MembersDirectoryUnknownRoleDegrades(t *testing.T) {
 	h, svc := newTestPanel(t, user)
 	seedDirectoryMemberships(t, svc)
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members?role=wild", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("unknown role: status %d", rec.Code)
-	}
+	rec := directoryGet(t, h, "role=wild")
 	// An unknown chip value degrades to the unfiltered directory, not an
 	// empty table that would read as "no memberships exist".
 	if !strings.Contains(rec.Body.String(), "alice@acme.com") {
@@ -178,11 +166,7 @@ func TestPanel_MembersDirectoryPager(t *testing.T) {
 		mustAddMember(t, svc, u.User.ID, identitymodel.NewTenantID("t"+string(rune('a'+i))), identitymodel.RoleUser)
 	}
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("pager page 1: status %d", rec.Code)
-	}
+	rec := directoryGet(t, h, "")
 	body := rec.Body.String()
 	if !strings.Contains(body, "Showing page") || !strings.Contains(body, "pagera@x.com") {
 		t.Error("page 1 should show the pager and the first rows")
@@ -192,11 +176,7 @@ func TestPanel_MembersDirectoryPager(t *testing.T) {
 	}
 
 	// Page 2 keeps the state and shows the tail.
-	rec = httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members?page=2", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("pager page 2: status %d", rec.Code)
-	}
+	rec = directoryGet(t, h, "page=2")
 	if !strings.Contains(rec.Body.String(), "pagerl@x.com") {
 		t.Error("page 2 should show the tail rows")
 	}
@@ -214,11 +194,7 @@ func TestPanel_MembersDirectoryModeAbsence(t *testing.T) {
 	member := mustRegister(t, svc, "u-roster", "roster@acme.com")
 	mustAddMember(t, svc, member.User.ID, identitymodel.NewTenantID("acme"), identitymodel.RoleUser)
 
-	rec := httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/admin/members", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("tenant roster: status %d", rec.Code)
-	}
+	rec := directoryGet(t, h, "")
 	body := rec.Body.String()
 	if strings.Contains(body, "Membership directory") {
 		t.Error("tenant mode must NOT serve the global directory at /members")

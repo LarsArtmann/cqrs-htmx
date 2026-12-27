@@ -6,6 +6,8 @@ import (
 	"time"
 
 	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
+	"github.com/larsartmann/go-cqrs-lite/query/v4"
+	search "github.com/larsartmann/go-cqrs-lite/search/v4"
 	"github.com/larsartmann/httputil"
 )
 
@@ -151,6 +153,32 @@ var (
 	_ string                                                                     = cqrshtmx.HeaderClientID
 	_                                                                            = (*cqrshtmx.TrackReceipt)(nil)
 	_ trackingSinkShape                                                          = cqrshtmx.TrackingSink(nil)
+)
+
+// Search page: one decoded request and one rendered region.
+var (
+	_ func(*http.Request) (search.Request, error)            = cqrshtmx.DecodeSearch
+	_ func(*http.Request) (search.Request, error)            = cqrshtmx.DecodeSearchBody
+	_ func(search.Request) string                            = cqrshtmx.EncodeSearch
+	_ func(string, search.Request) string                    = cqrshtmx.SearchURL
+	_ func(cqrshtmx.SearchViews[int]) cqrshtmx.HandlerOption = cqrshtmx.RenderSearch[int]
+	_ string                                                 = cqrshtmx.SearchTriggerEvent
+	_ int                                                    = cqrshtmx.MaxSearchBody
+	_ error                                                  = cqrshtmx.ErrSearchBody
+	_ uint                                                   = cqrshtmx.SearchTriggerDetail{}.Total
+	_ string                                                 = cqrshtmx.SearchTriggerDetail{}.Via
+	_ func(search.Result[int]) cqrshtmx.TemplComponent       = cqrshtmx.SearchViews[int]{}.Results
+	_ func(search.Result[int]) cqrshtmx.TemplComponent       = cqrshtmx.SearchViews[int]{}.Page
+	_ func(search.Result[int]) cqrshtmx.TemplComponent       = cqrshtmx.SearchViews[int]{}.Count
+	_ string                                                 = cqrshtmx.SearchViews[int]{}.CountID
+	_ func(search.Result[int]) cqrshtmx.TemplComponent       = cqrshtmx.SearchViews[int]{}.Pager
+	_ string                                                 = cqrshtmx.SearchViews[int]{}.PagerID
+	_ string                                                 = cqrshtmx.SearchViews[int]{}.Path
+	_ func(string) cqrshtmx.HandlerOption                    = cqrshtmx.DecodeSearchQuery
+	_ func(string) cqrshtmx.HandlerOption                    = cqrshtmx.DecodeSearchBodyQuery
+	_ func(cqrshtmx.SearchQuery) query.Type                  = cqrshtmx.SearchQuery.Type
+	_ search.Request                                         = cqrshtmx.SearchQuery{}.Request
+	_ query.Type                                             = cqrshtmx.SearchQuery{}.Name
 )
 
 // trackingSinkShape is the exact method set a cqrshtmx.TrackingSink must have.

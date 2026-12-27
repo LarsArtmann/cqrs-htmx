@@ -58,8 +58,8 @@ out=$(
 rc=$?
 ok=0
 [ "$rc" -eq 1 ] || ok=1
-echo "$out" | grep -q "usermgmt/oauth2's latest tag is 2026-10-11, older than the" || ok=1
-echo "$out" | grep -q "usermgmt/totp" && ok=1 # totp's tag is AFTER the fix -> no reminder
+grep -q "usermgmt/oauth2's latest tag is 2026-10-11, older than the" <<<"$out" || ok=1
+grep -q "usermgmt/totp" <<<"$out" && ok=1 # totp's tag is AFTER the fix -> no reminder
 report $ok "F1 stranded nested module reminds, clean one stays silent (got rc=$rc)"
 
 # F2 never-tagged nested module requiring the dep -> reminder.
@@ -75,7 +75,7 @@ out=$(cd "$tree" && REPO_ROOT_OVERRIDE="$tree" bash "$GATE" github.com/larsartma
 rc=$?
 ok=0
 [ "$rc" -eq 1 ] || ok=1
-echo "$out" | grep -q "usermgmt/webauthn requires.*but has NEVER been tagged" || ok=1
+grep -q "usermgmt/webauthn requires.*but has NEVER been tagged" <<<"$out" || ok=1
 report $ok "F2 never-tagged nested module reminds (got rc=$rc)"
 
 # F3 clean tree: drop the never-tagged module (F2's fixture), fix date
@@ -85,7 +85,7 @@ out=$(cd "$tree" && REPO_ROOT_OVERRIDE="$tree" bash "$GATE" github.com/larsartma
 rc=$?
 ok=0
 [ "$rc" -eq 0 ] || ok=1
-echo "$out" | grep -q "every nested module requiring.*is tagged at or after" || ok=1
+grep -q "every nested module requiring.*is tagged at or after" <<<"$out" || ok=1
 report $ok "F3 all tags at/after the fix date exits 0 (got rc=$rc)"
 
 # F4 usage errors -> exit 2.

@@ -27,7 +27,7 @@ type UserReadModel struct {
 	// mergedInto maps each merged-away user's stream to the survivor it points
 	// at. Merged-away rows leave `users`, so this is the only trace they keep.
 	//cqrs-lint:ignore(P011) bounded by finite user count; in-memory dev/test default
-	mergedInto map[id.StreamID]id.StreamID
+	mergedInto mergePointers
 }
 
 // externalAccountKey is the composite key for the global provider+subject → user index.
@@ -60,7 +60,7 @@ func NewUserReadModel() *UserReadModel {
 		users:            make(map[id.StreamID]*User),
 		emails:           make(map[string]id.StreamID),
 		externalAccounts: make(map[externalAccountKey]id.StreamID),
-		mergedInto:       make(map[id.StreamID]id.StreamID),
+		mergedInto:       make(mergePointers),
 	}
 }
 
@@ -240,8 +240,7 @@ func (m *UserReadModel) dropOnRetiredStream(aggID id.StreamID, evt event.Event) 
 // isRetired reports whether the stream was merged away. Callers hold at least
 // a read lock.
 func (m *UserReadModel) isRetired(aggID id.StreamID) bool {
-	_, retired := m.mergedInto[aggID]
-	return retired
+	return m.mergedInto.isRetired(aggID)
 }
 
 // Retired reports whether the stream was merged away into a survivor. Unlike
@@ -321,13 +320,6 @@ func evict[K comparable](index map[K]id.StreamID, owner id.StreamID) {
 			delete(index, key)
 		}
 	}
-}
-
-// mergeChainLimit bounds how many pointers one lookup follows: one per
-// pointer in the map. A chain cannot be longer, so a walk that reaches the
-// limit sits on a cycle.
-func (m *UserReadModel) mergeChainLimit() int {
-	return len(m.mergedInto) + 1
 }
 
 func (m *UserReadModel) handleEmailVerified(aggID id.StreamID, evt event.Event) error {
@@ -445,21 +437,10 @@ func (m *UserReadModel) FindByExternalAccount(provider, subject string) (*User, 
 	return m.live(m.resolve(aggID))
 }
 
-// resolve follows the merge chain from a stream to the live survivor at its
-// end; a stream that was not merged away answers with itself. Every pointer
-// names the direct survivor of one merge, so a chain is at most as long as the
-// pointer map: a walk that used every hop and is still on a merged stream
-// found a cycle, where no stream is live, and answers with the zero ID.
-// Callers hold at least a read lock.
+// resolve follows the merge chain to the live survivor. Callers hold at least
+// a read lock.
 func (m *UserReadModel) resolve(aggID id.StreamID) id.StreamID {
-	for range m.mergeChainLimit() {
-		survivor, merged := m.mergedInto[aggID]
-		if !merged {
-			return aggID
-		}
-		aggID = survivor
-	}
-	return id.StreamID{}
+	return m.mergedInto.resolve(aggID)
 }
 
 // live returns a copy of the live user on aggID. Callers hold at least a read
@@ -480,11 +461,7 @@ func (m *UserReadModel) live(aggID id.StreamID) (*User, bool) {
 func (m *UserReadModel) row(aggID id.StreamID) (*User, bool) {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
-	u, ok := m.users[aggID]
-	if !ok {
-		return nil, false
-	}
-	return u.Clone(), true
+	return m.live(aggID)
 }
 
 func (m *UserReadModel) Count() int {

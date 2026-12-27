@@ -75,7 +75,7 @@ expect() {
   local name="$1" r="$2" want_rc="$3" needle="$4" out rc
   out="$(run "$r" "${@:5}")"
   rc=$?
-  if [ "$rc" -eq "$want_rc" ] && printf '%s' "$out" | grep -qF -- "$needle"; then
+  if [ "$rc" -eq "$want_rc" ] && grep -qF -- "$needle" <<<"$out"; then
     ok "$name"
   else
     bad "$name" "rc=$rc (want $want_rc) out=$out"
@@ -90,7 +90,7 @@ new_repo "$r"
 budget "$r" "$APP_ROW"
 expect "embedded script within budget passes" "$r" 0 "✓ browser-script-size: 1 script(s) within budget"
 out="$(run "$r")"
-if printf '%s\n' "$out" | grep -Eq '^ +200 +[0-9]+ +[-0-9]+ +300 +pkg/assets/app\.js$'; then
+if grep -Eq '^ +200 +[0-9]+ +[-0-9]+ +300 +pkg/assets/app\.js$' <<<"$out"; then
   ok "table row carries the exact raw size (200) and the ceiling (300)"
 else
   bad "table row carries the exact raw size (200) and the ceiling (300)" "out=$out"

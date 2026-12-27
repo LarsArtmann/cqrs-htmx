@@ -4,7 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [v4.19.2] - 2026-12-15
+
+### Added
+
+- **Full-page render golden `testdata/page.golden.html` (2026-12-04).** Pins the entire rendered login HTML exactly as mounted (layout shell, favicon, stylesheet, light-theme body class, passkey form, OAuth2 buttons, registration section, nonce-stamped scripts) so markup drift that could break the JS contract (the `lp-*` IDs), the CSP nonce attributes, or compiled Tailwind class coverage fails loudly with the first differing line; deterministic (constant nonce, fixed theme), regenerate with `go test . -run TestPage_FullRenderGolden -update`.
+
+### Fixed
+
+- **The passkey fallback names the cause it saw instead of blaming the browser (2026-12-06).** The embedded script treated a missing `PublicKeyCredential` as "your browser does not support passkeys", but WebAuthn is a secure-context API: every modern browser withholds it on a plain-`http://` origin that is not `localhost` (a LAN IP, a machine name). Visitors on such an address were sent looking for a browser problem that did not exist (reported twice from a LAN-addressed dev server). The script now separates the two causes with `window.isSecureContext`, falling back to the address scheme on engines without the property. An untrusted origin gets "Passkeys are switched off on this page" with the refused address and a link to the same page on `http://localhost:<port>` (plus the port-forwarding hint for other devices); a trusted origin without the API keeps the previous message. Both notices are server-rendered and hidden until the script reveals one; the script fills the address and the link target through `textContent` and `href` only. On the way: the "Don't have an account?" prompt is now hidden as a whole (it used to lose only its link), and on a `Config.RegisterFirst` page the unusable registration form is hidden too (previously only the login form was). Pinned by the Node probe tests, `TestPage_PasskeyUnavailableNotices` and `TestPage_JSHooksRender` (every selector the script resolves must exist in the markup), and by the browser spec `e2e/tests/loginpage-insecure-origin.spec.ts` (a request-routed untrusted host in real Chromium, with a localhost control in the same browser); both render goldens (Go and Playwright) were regenerated. README § Browser support rewritten.
+
+## [v4.19.1] - 2026-11-24
+
+### Changed
+
+- **go.mod-only chore (2026-11-24 family re-tag wave, commit `619ddb57`): the `go` directive written in minor form and dependency pins aligned.** `go 1.27.3` → `go 1.27`; the two direct internal pins bump one patch each (`cqrs-htmx/v4` v4.19.0 → v4.19.1, `usermgmt/v4` v4.21.0 → v4.21.1) and the 12 indirect internal pins (`identity-model/v4` and 11 `go-cqrs-lite` submodule pins, each +0.1 patch: catalog v4.15.1, command v4.14.2, commandlifecycle v4.3.2, event v4.15.3, id v4.7.6, kv v4.4.1, otel v4.5.4, projectionhost v4.7.2, schema v4.7.2, stack v4.5.2, storage v4.11.2); templ and external pins untouched; no code change in this module.
 
 ## [v4.19.0] - 2026-11-21
 

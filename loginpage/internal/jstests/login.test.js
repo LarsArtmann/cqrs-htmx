@@ -201,3 +201,87 @@ test("prepare* unwraps usermgmt's {publicKey: {...}} begin envelope", () => {
     challenge: "AA",
   });
 });
+
+// Passkey detection names the cause it sees. A browser that supports
+// passkeys still withholds PublicKeyCredential on a plain-http origin that is
+// not localhost, and "Your browser does not support passkeys" sent a real
+// visitor hunting for a browser problem that did not exist (reported twice
+// from a LAN-addressed dev server, 2026-07 and 2026-12).
+const location = (protocol, hostname, port = "") => ({
+  protocol,
+  hostname,
+  port,
+  host: port ? `${hostname}:${port}` : hostname,
+  pathname: "/login",
+  search: "",
+  hash: "",
+});
+
+test("probePasskeys: the API is present -> available, whatever the context", () => {
+  assert.strictEqual(
+    loginJS.probePasskeys({ PublicKeyCredential: function () {}, isSecureContext: true }, location("https:", "app.example")),
+    "available",
+  );
+  assert.strictEqual(
+    loginJS.probePasskeys({ PublicKeyCredential: function () {}, isSecureContext: false }, location("http:", "192.168.1.150", "41157")),
+    "available",
+  );
+});
+
+test("probePasskeys: API missing on an untrusted origin -> insecure-origin", () => {
+  // The browser states it outright.
+  assert.strictEqual(
+    loginJS.probePasskeys({ isSecureContext: false }, location("http:", "192.168.1.150", "41157")),
+    "insecure-origin",
+  );
+  // No verdict from the browser: a plain-http LAN address or machine name is
+  // never trustworthy, so the address decides.
+  for (const hostname of ["192.168.1.150", "evo-x2.home.lan", "10.0.0.2", "127.0.0.2"]) {
+    assert.strictEqual(
+      loginJS.probePasskeys({}, location("http:", hostname, "41157")),
+      "insecure-origin",
+      hostname,
+    );
+  }
+});
+
+test("probePasskeys: API missing on a trusted origin -> unsupported-browser", () => {
+  assert.strictEqual(
+    loginJS.probePasskeys({ isSecureContext: true }, location("https:", "app.example")),
+    "unsupported-browser",
+  );
+  // Without a verdict, https and the loopback hosts are trusted.
+  for (const [protocol, hostname] of [
+    ["https:", "app.example"],
+    ["http:", "localhost"],
+    ["http:", "app.localhost"],
+    ["http:", "127.0.0.1"],
+    ["http:", "[::1]"],
+  ]) {
+    assert.strictEqual(
+      loginJS.probePasskeys({}, location(protocol, hostname, "41157")),
+      "unsupported-browser",
+      `${protocol}//${hostname}`,
+    );
+  }
+});
+
+test("localhostURL: the same page on localhost keeps port, path, query and hash", () => {
+  const lan = location("http:", "192.168.1.150", "41157");
+  lan.search = "?error=x";
+  lan.hash = "#top";
+  assert.strictEqual(loginJS.localhostURL(lan), "http://localhost:41157/login?error=x#top");
+  assert.strictEqual(loginJS.localhostURL(location("http:", "evo-x2.home.lan")), "http://localhost/login");
+});
+
+test("localhostURL: empty where localhost is no alternative", () => {
+  for (const [protocol, hostname] of [
+    ["https:", "app.example"],
+    ["http:", "localhost"],
+    ["http:", "127.0.0.1"],
+    ["http:", "[::1]"],
+    ["file:", ""],
+  ]) {
+    assert.strictEqual(loginJS.localhostURL(location(protocol, hostname, "41157")), "", `${protocol}//${hostname}`);
+  }
+});

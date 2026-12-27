@@ -79,13 +79,12 @@ def parse_jobs(text: str) -> list[dict]:
         if current is None:
             continue
         indent = len(line) - len(line.lstrip())
-        if line.strip() and indent <= 2:
+        if line.strip() and indent <= 2 and not line.startswith("  "):
             # next top-level key ends the jobs block
-            if not line.startswith("  "):
-                jobs.append(current)
-                current = None
-                in_jobs = False
-                continue
+            jobs.append(current)
+            current = None
+            in_jobs = False
+            continue
         if current is not None:
             if body_indent is None and line.strip():
                 body_indent = indent

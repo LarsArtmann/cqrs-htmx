@@ -6,6 +6,7 @@ import (
 	"github.com/larsartmann/templ-components/display"
 	"github.com/larsartmann/templ-components/feedback"
 	"github.com/larsartmann/templ-components/forms"
+	"github.com/larsartmann/templ-components/htmx"
 	"github.com/larsartmann/templ-components/icons"
 	"github.com/larsartmann/templ-components/utils"
 	"github.com/larsartmann/templ-components/utils/svg"
@@ -177,6 +178,95 @@ templ totpBadge(enabled bool) {
 // classes mirror the library Pagination this replaces (its windowing was
 // fixed-width and its window math untestable from the panel; the pure
 // pagerWindow is).
+// compactTable is the panel's standard table: hover rows, flush inside its
+// card, compact cells.
+templ compactTable(headers []string, body templ.Component) {
+	@display.Table(display.TableProps{
+		Headers:     headers,
+		Hover:       true,
+		Body:        body,
+		Flush:       true,
+		CellPadding: display.TableCellPaddingCompact,
+	})
+}
+
+// filterChipLink is one filter chip on a list page (user status, audit actor
+// kind); the active one toggles itself OFF, so its href points at the
+// unfiltered list and keeps every other filter.
+templ filterChipLink(chip filterChip) {
+	if chip.Active {
+		<a
+			class="rounded-full bg-gray-900 px-2.5 py-1 text-xs font-medium text-white no-underline dark:bg-white dark:text-gray-900"
+			href={ chip.Href }
+			aria-current="true"
+		>{ chip.Label }</a>
+	} else {
+		<a
+			class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-600 no-underline hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+			href={ chip.Href }
+		>{ chip.Label }</a>
+	}
+}
+
+// sortLink is one half of an ordering toggle: the current ordering renders as
+// plain text, every other as a link.
+templ sortLink(active bool, href, label string) {
+	if active {
+		<span class="font-medium text-gray-900">{ label }</span>
+	} else {
+		<a
+			class="text-gray-600 no-underline hover:text-gray-900 dark:text-gray-400"
+			href={ href }
+		>{ label }</a>
+	}
+}
+
+// roleEditor is one role-change cell of a roster or access table: the roles a
+// member holds, beside the form that changes them. Confirm and ConfirmTitle
+// guard the submit, because a downgrade can strand a tenant.
+type roleEditor struct {
+	Roles        []identitymodel.Role
+	Assignable   []identitymodel.Role
+	PostURL      string
+	CheckboxAria string
+	Confirm      string
+	ConfirmTitle string
+}
+
+templ roleEditorCell(e roleEditor) {
+	<td class="px-4 py-2">
+		<div class="flex flex-wrap items-center gap-1.5">
+			for _, r := range e.Roles {
+				@roleBadge(string(r))
+			}
+			<form class="flex items-center gap-1.5" hx-post={ e.PostURL }>
+				@roleCheckboxGroup(e.Assignable, e.Roles, e.CheckboxAria)
+				@display.Button(display.ButtonProps{
+					Type:     display.ButtonHTMLSubmit,
+					Variant:  display.ButtonSecondary,
+					Size:     display.ButtonSizeSM,
+					Children: htmx.LoadingButton("Set", "Saving…", feedback.Spinner(feedback.SpinnerProps{Size: feedback.SpinnerSM})),
+					BaseProps: utils.BaseProps{Attrs: templ.Attributes{
+						"data-confirm":       e.Confirm,
+						"data-confirm-title": e.ConfirmTitle,
+					}},
+				})
+			</form>
+		</div>
+	</td>
+}
+
+// primaryLoadingSubmit is the primary submit of a small form: its label swaps
+// for busy with a spinner while the POST runs.
+templ primaryLoadingSubmit(label, busy string) {
+	@display.Button(display.ButtonProps{
+		Type:     display.ButtonHTMLSubmit,
+		Variant:  display.ButtonPrimary,
+		Size:     display.ButtonSizeSM,
+		Children: htmx.LoadingButton(label, busy, feedback.Spinner(feedback.SpinnerProps{Size: feedback.SpinnerSM, Color: "text-white"})),
+	})
+}
+
 templ listPager(baseURL string, page, totalPages int) {
 	if totalPages > 1 {
 		<div class="mt-4">

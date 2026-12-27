@@ -67,7 +67,7 @@ while IFS= read -r mod; do
 done <<<"$MODULES"
 
 if [ "$failures" -gt 0 ]; then
-  echo "✗ tidy-gate: $failures of $checked module(s) would change under go mod tidy — run 'go mod tidy' in the named module(s) and commit together"
+  echo "✗ tidy-gate: $failures of $checked module(s) would change under go mod tidy; fix with 'bash scripts/tools/tidy-sweep.sh --fix' (hermetic per module, testdata excluded) and commit the result together; never fix this from the workspace root with a bare 'go mod tidy' (gotcha 78)"
   exit 1
 fi
 echo "✓ tidy-gate: $checked module(s) tidy-clean (GOWORK=off)"

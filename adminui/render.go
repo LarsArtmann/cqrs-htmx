@@ -8,6 +8,7 @@ import (
 
 	"github.com/a-h/templ"
 	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
+	"github.com/larsartmann/cqrs-htmx/v4/htmx"
 )
 
 // setHTMLNoStoreHeaders sets Content-Type and Cache-Control for HTML responses
@@ -19,11 +20,7 @@ func setHTMLNoStoreHeaders(w http.ResponseWriter) {
 
 // renderPage writes a full templ component (a page) as HTML.
 func renderPage(w http.ResponseWriter, r *http.Request, c templ.Component) {
-	setHTMLNoStoreHeaders(w)
-	if err := c.Render(r.Context(), w); err != nil {
-		slog.ErrorContext(r.Context(), "adminui: render page", "error", err)
-		http.Error(w, "render error", http.StatusInternalServerError)
-	}
+	renderHTML(w, r, "adminui: render page", c)
 }
 
 // renderPartial writes a templ fragment for an HTMX swap (no full document).
@@ -31,9 +28,15 @@ func renderPage(w http.ResponseWriter, r *http.Request, c templ.Component) {
 // swap a truncated fragment into the DOM silently, so the error path mirrors
 // renderPage's explicit 500.
 func renderPartial(w http.ResponseWriter, r *http.Request, c templ.Component) {
+	renderHTML(w, r, "adminui: render partial", c)
+}
+
+// renderHTML writes one templ component as a no-store HTML response. A render
+// failure is logged under logMsg and answered with an explicit 500.
+func renderHTML(w http.ResponseWriter, r *http.Request, logMsg string, c templ.Component) {
 	setHTMLNoStoreHeaders(w)
 	if err := c.Render(r.Context(), w); err != nil {
-		slog.ErrorContext(r.Context(), "adminui: render partial", "error", err)
+		slog.ErrorContext(r.Context(), logMsg, "error", err)
 		http.Error(w, "render error", http.StatusInternalServerError)
 	}
 }
@@ -76,4 +79,13 @@ func redirect(w http.ResponseWriter, r *http.Request, path string) {
 // safeRedirectPath delegates to the shared cqrshtmx.SafeRedirectPath.
 func safeRedirectPath(path string) string {
 	return cqrshtmx.SafeRedirectPath(path)
+}
+
+// wantsFragment reports whether a request wants a bare fragment instead of a
+// page: a targeted HTMX request does, a boosted navigation does not (hx-boost
+// swaps the whole body and needs the page, although htmx.RenderPartial is
+// true for it). The list pages decide with it, so a consumer shell that
+// wraps the panel in hx-boost keeps its frame (see [Config.Layout]).
+func wantsFragment(r *http.Request) bool {
+	return htmx.RenderPartial(r) && !htmx.IsBoosted(r)
 }

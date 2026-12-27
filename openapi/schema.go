@@ -1,5 +1,7 @@
 package openapi
 
+import "slices"
+
 // Schema is a subset of JSON Schema (draft 2020-12) sufficient for OpenAPI 3.1
 // request bodies, parameters, and responses. All fields are optional and
 // omitted from the serialized output when zero.
@@ -70,52 +72,28 @@ type Schema struct {
 // keeps consumer mutations from reaching collected spec state.
 func (s *Schema) Clone() Schema {
 	c := *s
-	c.Properties = cloneSchemaMap(s.Properties)
-	c.Required = cloneStrings(s.Required)
-	c.Enum = cloneAnySlice(s.Enum)
-
-	if s.Items != nil {
-		ic := s.Items.Clone()
-		c.Items = &ic
-	}
+	c.Properties = cloneEntryMap(s.Properties, clonedSchema)
+	c.Required = slices.Clone(s.Required)
+	c.Enum = slices.Clone(s.Enum)
+	c.Items = clonedSchema(s.Items)
 
 	if ap, ok := s.AdditionalProperties.(*Schema); ok && ap != nil {
-		ac := ap.Clone()
-		c.AdditionalProperties = &ac
+		c.AdditionalProperties = clonedSchema(ap)
 	}
 
 	return c
 }
 
-func cloneSchemaMap(source map[string]*Schema) map[string]*Schema {
+// clonedSchema returns a deep copy of source, or nil for nil, so a clone
+// never shares a Schema pointer with its origin.
+func clonedSchema(source *Schema) *Schema {
 	if source == nil {
 		return nil
 	}
 
-	out := make(map[string]*Schema, len(source))
-	for name, s := range source {
-		if s == nil {
-			out[name] = nil
+	sc := source.Clone()
 
-			continue
-		}
-
-		sc := s.Clone()
-		out[name] = &sc
-	}
-
-	return out
-}
-
-func cloneAnySlice(source []any) []any {
-	if source == nil {
-		return nil
-	}
-
-	out := make([]any, len(source))
-	copy(out, source)
-
-	return out
+	return &sc
 }
 
 // String returns a schema with type "string".

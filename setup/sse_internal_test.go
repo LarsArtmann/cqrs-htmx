@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -40,7 +41,7 @@ func TestBundle_SSEHandlerFilterScopesReplay(t *testing.T) {
 		t.Fatalf("Save: %v", err)
 	}
 
-	bundle, err := New(Config{
+	bundle := mustNewBundle(t, Config{
 		Title:      "Filtered",
 		SSEPath:    "/sse",
 		EventStore: store,
@@ -52,10 +53,6 @@ func TestBundle_SSEHandlerFilterScopesReplay(t *testing.T) {
 			return strings.Contains(e.Data, `"type":"user.created"`)
 		},
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -64,7 +61,7 @@ func TestBundle_SSEHandlerFilterScopesReplay(t *testing.T) {
 	req = req.WithContext(ctx)
 	req = req.WithContext(usermgmt.WithUser(req.Context(), &usermgmt.User{ID: usermgmt.GenerateUserID()}))
 
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 	go func() {
@@ -72,7 +69,9 @@ func TestBundle_SSEHandlerFilterScopesReplay(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(150 * time.Millisecond)
+	// The handler replays on its own goroutine: poll until the matching frame
+	// has flushed instead of sleeping past the write (5s deadline, 10ms tick).
+	waitUntilBodyContains(t, rec, evtKeep.ID().String())
 	cancel()
 	<-done
 
@@ -111,16 +110,12 @@ func TestBundle_SSEHandlerReplay(t *testing.T) {
 		t.Fatalf("Save: %v", err)
 	}
 
-	bundle, err := New(Config{
+	bundle := mustNewBundle(t, Config{
 		Title:      "Replay",
 		SSEPath:    "/sse",
 		EventStore: store,
 		EventBus:   bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.sseStore == nil {
 		t.Fatal("sseStore must be built when EventStore implements event.Journal")
@@ -136,7 +131,7 @@ func TestBundle_SSEHandlerReplay(t *testing.T) {
 	// Inject an authenticated user so requireSession passes.
 	req = req.WithContext(usermgmt.WithUser(req.Context(), &usermgmt.User{ID: usermgmt.GenerateUserID()}))
 
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 	go func() {
@@ -144,7 +139,9 @@ func TestBundle_SSEHandlerReplay(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(100 * time.Millisecond)
+	// The handler replays on its own goroutine: poll until the replayed frame
+	// has flushed instead of sleeping past the write (5s deadline, 10ms tick).
+	waitUntilBodyContains(t, rec, evt2.ID().String())
 	cancel()
 	<-done
 
@@ -177,16 +174,12 @@ func TestBundle_SSEHandlerInitialBackfill(t *testing.T) {
 		t.Fatalf("Save: %v", err)
 	}
 
-	bundle, err := New(Config{
+	bundle := mustNewBundle(t, Config{
 		Title:      "Backfill",
 		SSEPath:    "/sse",
 		EventStore: store,
 		EventBus:   bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -195,7 +188,7 @@ func TestBundle_SSEHandlerInitialBackfill(t *testing.T) {
 	req = req.WithContext(ctx)
 	req = req.WithContext(usermgmt.WithUser(req.Context(), &usermgmt.User{ID: usermgmt.GenerateUserID()}))
 
-	rec := httptest.NewRecorder()
+	rec := newStreamRecorder()
 
 	done := make(chan struct{})
 	go func() {
@@ -203,7 +196,9 @@ func TestBundle_SSEHandlerInitialBackfill(t *testing.T) {
 		close(done)
 	}()
 
-	time.Sleep(100 * time.Millisecond)
+	// The handler backfills on its own goroutine: poll until the backfilled
+	// frame has flushed instead of sleeping past the write (5s deadline).
+	waitUntilBodyContains(t, rec, evt.ID().String())
 	cancel()
 	<-done
 
@@ -222,17 +217,13 @@ func TestBundle_SSEHeartbeatEmission(t *testing.T) {
 	store := memorystorage.NewMemoryStore()
 	bus := eventtest.NewFakeBus()
 
-	bundle, err := New(Config{
+	bundle := mustNewBundle(t, Config{
 		Title:                "Heartbeat",
 		SSEPath:              "/sse",
 		SSEHeartbeatInterval: 10 * time.Millisecond,
 		EventStore:           store,
 		EventBus:             bus,
 	})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -295,5 +286,57 @@ func TestBundle_SSESubscribeAllFails(t *testing.T) {
 
 	if !strings.Contains(err.Error(), "subscribe") {
 		t.Errorf("error should mention subscribe, got: %v", err)
+	}
+}
+
+// streamRecorder wraps the recorder a handler goroutine streams into so the
+// test can poll the body while the stream is still open: bytes.Buffer is not
+// safe for concurrent use, so the wrapper is the synchronization point: one
+// mutex around every handler-side write and every test-side read.
+type streamRecorder struct {
+	*httptest.ResponseRecorder
+
+	mu sync.Mutex
+}
+
+func newStreamRecorder() *streamRecorder {
+	return &streamRecorder{ResponseRecorder: httptest.NewRecorder()}
+}
+
+func (w *streamRecorder) Write(p []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.ResponseRecorder.Write(p)
+}
+
+// body reads the recorded stream under the write lock, so it may be called
+// while the handler goroutine is still writing frames.
+func (w *streamRecorder) body() string {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+
+	return w.Body.String()
+}
+
+// waitUntilBodyContains replaces the fixed flush sleeps: the SSE handler runs
+// on its own goroutine, so instead of sleeping past the replay flush, poll
+// (5s deadline, 10ms tick) until the wanted frame has reached the body.
+func waitUntilBodyContains(t *testing.T, w *streamRecorder, want string) {
+	t.Helper()
+
+	deadline := time.Now().Add(5 * time.Second)
+
+	for {
+		body := w.body()
+		if strings.Contains(body, want) {
+			return
+		}
+
+		if time.Now().After(deadline) {
+			t.Fatalf("body never contained %q; got: %s", want, body)
+		}
+
+		time.Sleep(10 * time.Millisecond)
 	}
 }

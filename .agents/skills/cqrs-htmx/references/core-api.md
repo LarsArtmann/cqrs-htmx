@@ -127,6 +127,11 @@ cqrshtmx.RenderPartialOrFullFunc(partial, full)          // HTMX partial vs full
 cqrshtmx.RenderIf(check, match, noMatch)                 // custom predicate render selector
 cqrshtmx.Views[T](cqrshtmx.Page(fn), cqrshtmx.Region("#id", fn), cqrshtmx.OOB("id", fn)) // one props struct → page / region / OOB, selected from the request
 cqrshtmx.ETagResults()                                   // AFTER a renderer: strong FNV ETag over rendered bytes, 304 on If-None-Match
+cqrshtmx.DecodeSearch(r)                               // URL → search.Request: q, sort + dir, page; every other parameter is a facet
+cqrshtmx.DecodeSearchBody(r)                            // the QUERY/POST twin: the same parameters from a urlencoded body (64 KiB cap)
+cqrshtmx.DecodeSearchQuery(name) / cqrshtmx.DecodeSearchBodyQuery(name) // the handler options: URL / body → cqrshtmx.SearchQuery (a query.Query wrapping search.Request)
+cqrshtmx.EncodeSearch(req) / cqrshtmx.SearchURL(path, req) // a search.Request back into a URL query / a link
+cqrshtmx.RenderSearch(cqrshtmx.SearchViews[T]{...})     // results region + OOB count/pager for htmx, the page otherwise; fires search-results, pushes the URL, ETag on GET/HEAD
 cqrshtmx.Redirect(url)                                 // HTMX-aware (HX-Redirect for HTMX reqs)
 cqrshtmx.PushURL(url)                                  // HTMX address-bar update
 cqrshtmx.Trigger(event) / cqrshtmx.TriggerWithDetail(event, detail)  // HX-Trigger
@@ -354,8 +359,8 @@ htmx.ExtensionsHandler(names…)  // serve concatenated bundle of extensions
 htmx.ExtensionCDNScriptTag(name) // CDN <script> tag for one extension
 htmx.ExtensionVersion(name)     // "2.2.4" (sse), "0.8.0" (idiomorph), "1.0.0" (cqrs-query)
 htmx.ExtensionNames()           // ["cqrs-query", "idiomorph", "sse"]
-httputil.KeyExtractorFromRemoteAddr()   // default rate-limit key extractor
-httputil.DefaultKeyedRateLimiterConfig() // keyed limiter defaults (the root RateLimiter* names left with the httputil move)
+httputil.KeyExtractorFromRemoteAddr()   // key = r.RemoteAddr: per TCP connection (port included), not per client; httputil.DefaultKeyedRateLimiterConfig uses httputil.KeyExtractorFromClientIP instead, and a nil KeyExtractor means one shared global bucket
+httputil.DefaultKeyedRateLimiterConfig() // keyed limiter defaults (the root RateLimiter* names remain as deprecated aliases)
 httputil.SecurityHeaderSkip             // sentinel "-" to suppress a default security header
 httputil.RecommendedCSP / httputil.RecommendedHSTS // suggested header values (never auto-applied)
 cqrshtmx.SSEEventConnected / SSEEventHeartbeat // standard SSE event name constants

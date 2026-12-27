@@ -1,3 +1,11 @@
+// Package htmx holds the HTMX request facts, the header and swap constants
+// and the handlers that serve the htmx runtime and its extensions.
+//
+// The package is frozen. Its content was ported, name for name, into the
+// module github.com/larsartmann/go-htmx, which now owns the vocabulary:
+// changes land there first, and parity_test.go pins the constants and the
+// request parsing of the two packages against each other. In v5 this
+// package is deleted and cqrs-htmx imports go-htmx instead.
 package htmx
 
 import (
@@ -165,8 +173,9 @@ func IsHistoryRestore(r *http.Request) bool {
 }
 
 // RenderPartial returns true when the request is from HTMX and is not
-// a history restore. Use this to decide whether to render a partial
-// HTML fragment or a full page.
+// a history restore. It is also true for a boosted navigation, which
+// swaps the whole body and therefore needs the full page: decide what
+// to render with [LoadScopeFor], not with this function.
 func RenderPartial(r *http.Request) bool {
 	if h := FromContext(r.Context()); h != nil {
 		return h.RenderPartial()

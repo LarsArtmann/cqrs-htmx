@@ -4,7 +4,6 @@ import (
 	"encoding/json/v2"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -16,27 +15,10 @@ import (
 // HealthPath "-" opts the readiness endpoint out for consumers whose own
 // health stack owns probing.
 
-func newLivenessBundleServer(t *testing.T, cfg setup.Config) *httptest.Server {
-	t.Helper()
-
-	bundle, err := setup.New(cfg)
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	t.Cleanup(func() { _ = bundle.Close() })
-
-	mux := http.NewServeMux()
-	bundle.Mount(mux)
-	server := httptest.NewServer(mux)
-	t.Cleanup(server.Close)
-
-	return server
-}
-
 func TestMount_LivePath_Always200JSONWhileServing(t *testing.T) {
 	t.Parallel()
 
-	server := newLivenessBundleServer(t, setup.Config{Title: "Live", LivePath: "/health/live-x"})
+	server := newBundleServer(t, setup.Config{Title: "Live", LivePath: "/health/live-x"})
 
 	resp, err := server.Client().Get(server.URL + "/health/live-x")
 	if err != nil {
@@ -62,7 +44,7 @@ func TestMount_LivePath_Always200JSONWhileServing(t *testing.T) {
 func TestMount_LivePath_DefaultOff(t *testing.T) {
 	t.Parallel()
 
-	server := newLivenessBundleServer(t, setup.Config{Title: "No Liveness"})
+	server := newBundleServer(t, setup.Config{Title: "No Liveness"})
 
 	resp, err := server.Client().Get(server.URL + "/health/live-x")
 	if err != nil {
@@ -79,7 +61,7 @@ func TestMount_LivePath_DefaultOff(t *testing.T) {
 func TestMount_HealthPath_DashOptsOut(t *testing.T) {
 	t.Parallel()
 
-	server := newLivenessBundleServer(t, setup.Config{Title: "No Health", HealthPath: "-"})
+	server := newBundleServer(t, setup.Config{Title: "No Health", HealthPath: "-"})
 
 	// The default mount point must NOT exist: "-" is an explicit opt-out, so
 	// /health falls through to the login page catch-all (HTML, not the
@@ -103,7 +85,7 @@ func TestMount_HealthPath_DashOptsOut(t *testing.T) {
 func TestMount_HealthPath_EmptyStillDefaults(t *testing.T) {
 	t.Parallel()
 
-	server := newLivenessBundleServer(t, setup.Config{Title: "Default Health"})
+	server := newBundleServer(t, setup.Config{Title: "Default Health"})
 
 	resp, err := server.Client().Get(server.URL + "/health")
 	if err != nil {

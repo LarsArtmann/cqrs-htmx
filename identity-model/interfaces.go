@@ -68,7 +68,7 @@ type OAuth2Provider interface {
 
 	// FinishLogin exchanges the authorization code for tokens and extracts
 	// user info. Returns the user info as JSON (subject, email, email_verified,
-	// display_name).
+	// display_name, and optionally the full claim map under "claims").
 	FinishLogin(ctx context.Context, providerName, code, pkceVerifier string) (userInfoJSON []byte, err error)
 }
 
@@ -79,6 +79,10 @@ type OAuth2UserInfo struct {
 	Email         string `json:"email"`
 	EmailVerified bool   `json:"email_verified"`
 	DisplayName   string `json:"display_name"`
+	// Claims carries every claim the provider made about the identity, decoded
+	// from the verified ID token or the TLS-fetched UserInfo response. It is
+	// nil when the provider supplied none. Only a provider populates it.
+	Claims map[string]any `json:"claims,omitempty"`
 }
 
 // WebAuthnSessionStore manages WebAuthn challenge session data as opaque bytes.

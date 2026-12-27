@@ -18,6 +18,7 @@ Playwright-based browser tests for every client-facing cqrs-htmx surface: the of
 | `loginpage-webauthn.spec.ts`        | loginpage + usermgmt WebAuthn                             | e2e/server (:18923)             | CDP virtual authenticator — **Chromium-only**                         |
 | `loginpage-golden.spec.ts`          | loginpage render DOM                                      | e2e/server (:18923)             | regenerate with `WRITE_GOLDEN=1`                                      |
 | `loginpage-posture.spec.ts`         | /auth/me + logout session contract                        | e2e/server (:18923)             | 401 anonymous / 200 with session / revoked after logout               |
+| `loginpage-insecure-origin.spec.ts` | loginpage on an untrusted origin (plain-http LAN address) | e2e/server (:18923)             | request-routed untrusted host; localhost control in the same browser  |
 | `dashboard.spec.ts`                 | dashboardui static views                                  | e2e/server (:18923)             |                                                                       |
 | `dashboard-live.spec.ts`            | dashboardui live SSE views                                | e2e/server (:18923)             | journal replay, multi-tab, time-travel, `/api/debug/emit` driver      |
 | `bridges.spec.ts`                   | health dashboard + auditlog live viewer                   | e2e/server (:18923)             | `/api/debug/invoke` driver                                            |
@@ -33,6 +34,10 @@ bun install   # or: pnpm install
 
 # One spec
 ./node_modules/.bin/playwright test bridges.spec.ts --reporter=line
+
+# Loaded machine or CI-like parallel run: raise the sync catch-up ceiling
+# (default 30000 ms) — the offline-sync waits race machine load
+E2E_CATCHUP_CEILING_MS=60000 ./node_modules/.bin/playwright test sync.spec.ts
 
 # Both engines (chromium + firefox) — builds the nixpkgs lib forest the
 # prebuilt firefox needs on NixOS, locates the cached Playwright firefox
@@ -116,6 +121,20 @@ bash scripts/tools/e2e-kill-strays.sh
 you can signal, and a stray is defined by the battery ports, not by its name.
 The tool refuses while another session's battery is live; coordinate first,
 then pass `--force`.)
+
+The config now enforces this itself (T16 step 97): on a local run (`!CI`)
+`playwright.config.ts` runs the kill script once at config load, before any
+webServer starts or is reused (free ports make it a no-op); the runner
+process runs it, never the workers, which load the config again after
+the runner has started the battery's own webServers; in a worker the
+ports are held by our own servers, so the guard would throw. Exit 3 (the
+live-battery refusal) is fatal only when a battery port is still
+occupied after the refusal (or the port probe itself fails); clear
+ports mean the run continues with a notice (the self-detected battery
+case); an unclearable port still fails the run loudly instead of
+silently reusing. To clear a stray by hand, find the holder per port with
+`ss -tlnpH 'sport = :18923'` (substitute the port) and `kill <pid>`, or
+re-run the script with `--force` once the other session's battery is done.
 
 ### NixOS browser notes
 

@@ -85,7 +85,7 @@
 9. `.#check-dependabot-alerts` sweep.
 10. `.#check-readme-quickstart` + `.#check-readme-badges` post-train.
 11. `.#test-all` on the final tree (28 modules incl. e2e/examples).
-12. bench-spike re-pin on an idle machine (row 54's last leg; train changed code). <!-- fresh:skip: routed to TODO_LIST row 54 — the bench-spike re-pin leg, wording bound 2026-11-05 -->
+12. bench-spike re-pin on an idle machine (row 54's last leg; train changed code). <!-- fresh:skip: routed to TODO_LIST P2 row "round-45 (10-31 §f)" (line 97): the bench-spike re-pin at load < 6, existing standing row (twice-quiet rule); row 54 was retired 2026-12-04 when the E2E_CATCHUP_CEILING_MS knob landed, wording bound 2026-11-05 -->
 13. AGENTS.md updates at discovery time: bump-dep anchor semantics (`larsartmann/`-prefixed anchors after `github.com/`), go.work-replace-vs-CI class, the measured hook/daemon race numbers.
 14. Promote the **catalog-release blocker** from row 21's prose to its own TODO row so it survives row 21's closure.
 15. usermgmt **v4.16.0 dangling-below-latest tag**: document as inert noise (cannot delete — ruleset) so nobody pins it intentionally.

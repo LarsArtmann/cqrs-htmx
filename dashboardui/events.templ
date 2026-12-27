@@ -56,7 +56,7 @@ templ eventsTableRows(basePath, nonce string, events []event.Event) {
 			<td>{ evt.OccurredAt().Format("2006-01-02 15:04:05") }</td>
 			<td><a href={ basePath + "/events/" + evt.ID().String() }><code>{ string(evt.Type()) }</code></a></td>
 			<td>
-				<span class="mono">{ truncate(evt.StreamID().String(), listIDWidth) }</span> @copyButton(evt.StreamID().String(), "", nonce)
+				<span class="mono">{ truncate(evt.StreamID().Get(), listIDWidth) }</span> @copyButton(evt.StreamID().Get(), "", nonce)
 			</td>
 			<td>{ string(evt.StreamType()) }</td>
 			<td>{ evt.Version().String() }</td>

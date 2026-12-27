@@ -32,11 +32,7 @@ func drainAndClose(resp *http.Response) {
 func newAuthSeamBundle(t *testing.T, cfg setup.Config) (*setup.Bundle, *httptest.Server) {
 	t.Helper()
 
-	bundle, err := setup.New(cfg)
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	t.Cleanup(func() { _ = bundle.Close() })
+	bundle := mustNewBundle(t, cfg)
 
 	mux := http.NewServeMux()
 	bundle.Mount(mux)
@@ -231,7 +227,7 @@ func TestNew_AuthHandlerConfig_EmptyCookieNameInheritsFlattened(t *testing.T) {
 func TestNew_AuthHandlerConfig_ComposesWithServiceConfig(t *testing.T) {
 	t.Parallel()
 
-	bundle, err := setup.New(setup.Config{
+	bundle := mustNewBundle(t, setup.Config{
 		Title:         "Composed",
 		ServiceConfig: &usermgmt.ServiceConfig{},
 		AuthHandlerConfig: &usermgmt.HandlerConfig{
@@ -242,10 +238,6 @@ func TestNew_AuthHandlerConfig_ComposesWithServiceConfig(t *testing.T) {
 			},
 		},
 	})
-	if err != nil {
-		t.Fatalf("AuthHandlerConfig must compose with ServiceConfig: %v", err)
-	}
-	defer func() { _ = bundle.Close() }()
 
 	if bundle.Auth == nil {
 		t.Fatal("bundle must still construct the auth handler")

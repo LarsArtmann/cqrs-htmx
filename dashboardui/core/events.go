@@ -53,7 +53,7 @@ func (f EventFilter) Matches(evt event.Event) bool {
 		return false
 	}
 
-	if f.StreamID != "" && evt.StreamID().String() != f.StreamID {
+	if f.StreamID != "" && evt.StreamID().Get() != f.StreamID {
 		return false
 	}
 

@@ -160,9 +160,11 @@ func TestRoutes_MinimalConfigListsOnlyUnconditionalRoutes(t *testing.T) {
 
 	// 5 assets + 3 observability probes + the overview + 4 event routes
 	// (the index, the QUERY search rung, its POST twin, the detail page)
+	// + the aggregate browser index (withDefaults derives a StreamReader
+	// from the journal; the aggregate detail route still needs EventSource)
 	// + the command-fates window (journal-derived, same gate as events)
 	// + throughput.
-	const want = 15
+	const want = 16
 
 	if len(routes) != want {
 		t.Fatalf("Journal-only manifest has %d routes, want %d: %+v", len(routes), want, routes)
@@ -170,7 +172,7 @@ func TestRoutes_MinimalConfigListsOnlyUnconditionalRoutes(t *testing.T) {
 
 	for _, route := range routes {
 		switch route.Panel {
-		case "Assets", "Observability", "Overview", "Events", "Command fates", "Throughput":
+		case "Assets", "Observability", "Overview", "Events", "Aggregates", "Command fates", "Throughput":
 		default:
 			t.Errorf("Journal-only manifest must not list panel %q (route %s %s)",
 				route.Panel, route.Method, route.Pattern)

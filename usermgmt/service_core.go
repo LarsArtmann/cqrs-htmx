@@ -155,6 +155,17 @@ type ServiceConfig struct {
 	// PKCE flow. Defaults to 10 minutes. Ignored when OAuth2 is nil or when
 	// OAuth2StateStore is provided (the custom store manages its own TTL).
 	OAuth2StateTTL time.Duration
+	// OAuth2RoleMapper, when set, lets the identity provider decide which
+	// roles a user holds in the global ("*") domain. It runs on EVERY OAuth2
+	// login with the claims of the verified ID token (or the TLS-fetched
+	// UserInfo response) and the result replaces the user's global roles, so
+	// a user dropped from an IdP group loses the role at the next login.
+	// Nil keeps the fixed first-login roles (viewer, user).
+	//
+	// An empty result removes every global role (a plain user remains).
+	// Return an error to leave the roles untouched; the
+	// login still succeeds.
+	OAuth2RoleMapper OAuth2RoleMapper
 
 	// ReadModelDB, when set, creates SQL-backed read models (User, Membership,
 	// Tenant, Bot) that persist across restarts. Use [OptimizeSQLiteDB] to tune

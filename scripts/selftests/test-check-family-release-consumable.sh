@@ -31,7 +31,7 @@ check() { # check <case-no> <expect-rc> <needle> <actual-rc> <output>
     fail=$((fail + 1))
     return
   fi
-  if [ -n "$needle" ] && ! printf '%s' "$out" | grep -q "$needle"; then
+  if [ -n "$needle" ] && ! grep -q "$needle" <<<"$out"; then
     echo "  FAIL $no: output missing '$needle'; output:" >&2
     printf '%s\n' "$out" | sed 's/^/      /' >&2
     fail=$((fail + 1))
@@ -55,7 +55,7 @@ EOF
 out=$(bash "$GATE" --check-gomod "$WORK/clean.mod")
 rc=$?
 check 1 0 "OK: no placeholder requires" "$rc" "$out"
-if ! printf '%s' "$out" | grep -qE '\(2 requires scanned\)'; then
+if ! grep -qE '\(2 requires scanned\)' <<<"$out"; then
   echo "  FAIL 1b: candidate count not printed (got: $out)" >&2
   fail=$((fail + 1))
 else
@@ -77,7 +77,7 @@ EOF
 out=$(bash "$GATE" --check-gomod "$WORK/poison.mod")
 rc=$?
 check 2 1 "unconsumable (placeholder sub-requires)" "$rc" "$out"
-if ! printf '%s' "$out" | grep -q -- '-00010101000000-000000000000'; then
+if ! grep -q -- '-00010101000000-000000000000' <<<"$out"; then
   echo "  FAIL 2b: offending require line not quoted" >&2
   fail=$((fail + 1))
 else
@@ -206,7 +206,7 @@ EOF
 out=$(GOPROXY_BASE="file://$PROXY" bash "$GATE" github.com/example/family v1.4.4 2>&1)
 rc=$?
 check 11 0 "is consumable" "$rc" "$out"
-if printf '%s' "$out" | grep -q '=>'; then
+if grep -q '=>' <<<"$out"; then
   echo "  FAIL 11b: replace directive leaked into the walk output" >&2
   fail=$((fail + 1))
 else

@@ -233,10 +233,31 @@ visibility class).
 
 ## Browser support
 
-The page detects WebAuthn support at load time. If `navigator.credentials` or
-`PublicKeyCredential` is unavailable (older browsers, insecure contexts), the
-WebAuthn login/registration sections are hidden and a fallback message is shown
-with a link to OAuth2 buttons if configured.
+At load time the embedded script checks whether the browser exposes
+`PublicKeyCredential`. When it does, the passkey form works. When it does not,
+the passkey login and registration forms are hidden and replaced by the notice
+for the cause the script saw, because a missing API has two unrelated causes
+that need different fixes:
+
+- **Untrusted origin** — `window.isSecureContext` is `false` (on engines
+  without the property: plain `http://` on a host other than localhost). The
+  page shows "Passkeys are switched off on this page", the address the browser
+  refused, and a link to the same page on `http://localhost:<port>`, the one
+  host that enables passkeys without TLS. From another device the port has to
+  be forwarded to the server's machine first (an SSH tunnel does it).
+- **Browser without WebAuthn** — the origin is trusted and the API is still
+  missing. The page shows "Your browser does not support passkeys" and a
+  modern-browser hint.
+
+The first cause is the common one: WebAuthn is a secure-context API, so every
+modern browser withholds it on `http://<LAN-IP>:<port>` or
+`http://<machine-name>`. Signing in there needs the `localhost` address, a
+tunnel, or `https://`, and the WebAuthn relying-party ID and origins must
+match that address. OAuth2 buttons, when configured, stay visible either way.
+
+Both notices are server-rendered and start hidden; the script only fills the
+address and the link target (through `textContent` and `href`) and toggles the
+`hidden` class.
 
 ## What it does NOT do
 

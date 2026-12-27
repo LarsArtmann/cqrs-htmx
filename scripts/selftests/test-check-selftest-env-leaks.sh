@@ -28,7 +28,7 @@ check() { # check <case-no> <expect-rc> <needle> <rc> <output>
     fail=$((fail + 1))
     return
   fi
-  if [ -n "$needle" ] && ! printf '%s' "$out" | grep -q "$needle"; then
+  if [ -n "$needle" ] && ! grep -q "$needle" <<<"$out"; then
     echo "  FAIL $no: output missing '$needle'; output:" >&2
     printf '%s\n' "$out" | sed 's/^/      /' >&2
     fail=$((fail + 1))

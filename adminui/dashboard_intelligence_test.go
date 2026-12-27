@@ -254,12 +254,7 @@ func TestDashboard_AdoptionCards(t *testing.T) {
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
-	reg, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-adopt"), Email: "adopt@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	reg := mustRegister(t, svc, "u-adopt", "adopt@example.com")
 	if err := svc.AddCredential(ctx, reg.User.ID, identitymodel.WebAuthnCredential{
 		ID:        []byte("cred-1"),
 		PublicKey: []byte("pk"),

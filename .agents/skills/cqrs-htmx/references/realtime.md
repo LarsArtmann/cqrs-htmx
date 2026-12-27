@@ -2,7 +2,7 @@
 
 Import: `cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"` (and `sse "github.com/larsartmann/go-sse"` for the stream/event types). Realtime is **building blocks, not a server** — you own the HTTP handler, the library gives you the stream, fan-out, and the CQRS bridge.
 
-> WebSocket transport was removed in v5 (see ADR-0046); the library is SSE-only.
+> WebSocket transport was removed in v4.7.0 (see ADR-0046); the library is SSE-only.
 > SSE covers every realtime use case with strictly better operational properties:
 > plain HTTP, native auth/CSRF/cookies, proxy/CDN-friendly, and built-in
 > auto-reconnect via `Last-Event-ID`.
@@ -43,8 +43,8 @@ mux.HandleFunc("GET /events", func(w http.ResponseWriter, r *http.Request) {
 ```go
 //doc:api-tour
 stream := cqrshtmx.NewSSEStream(w, r)
-stream.Send(cqrshtmx.SSEEvent{Event: "x", Data: "...", ID: "...", Retry: "3000"})
-stream.SendHTML("itemUpdated", "<div>...</div>") // convenience
+stream.Send(cqrshtmx.SSEEvent{Event: "x", Data: "...", ID: "...", Retry: 3000})
+stream.SendData("itemUpdated", "<div>...</div>") // convenience
 stream.LastEventID()    // SSEEventID — from the Last-Event-ID header (reconnection cursor)
 stream.Context()        // cancelled when client disconnects
 stream.Heartbeat(ctx, 30*time.Second) // comment-frame pings; prevents proxy/LB idle disconnects
@@ -52,14 +52,16 @@ stream.OnDisconnect(fn func())        // register cleanup callbacks (fired on Cl
 stream.Close()
 ```
 
+Like `SSEEvent`, the root stream helpers `cqrshtmx.NewSSEStream`/`SSEStream`/`ReplayEvents`/`LastEventIDFromRequest` are deprecated aliases of the `sse` package (`sse.NewStream`, `sse.Stream`, `sse.Replay`, `sse.LastEventIDFromRequest`); the root names keep compiling.
+
 `sse.Event` (re-exported as the deprecated alias `cqrshtmx.SSEEvent`) has this shape:
 
 ```go
 type Event struct {
     Event string // event name; empty = default message event
     Data  string // multi-line data is auto-split per SSE spec; CRLF normalized to LF
-    ID    string // event id; must not contain newlines (branded SSEEventID rejects them)
-    Retry string // reconnection hint in ms
+    ID    EventID // branded ID (alias SSEEventID); ParseEventID rejects NUL and line terminators
+    Retry uint    // reconnection hint in ms
 }
 ```
 
@@ -191,7 +193,7 @@ if cmdID := cqrshtmx.CommandIDFromRequest(r); cmdID != "" {
 }
 ```
 
-`cqrshtmx.IdempotencyStore` / `MemoryIdempotencyStore` / `ErrDuplicateCommand` are thin aliases over `go-cqrs-lite/idempotency/v3`. For multi-instance deployments implement the same interface against Redis (`SET NX`) or SQL (`INSERT ON CONFLICT`). See `docs/adr/0026-command-idempotency-store.md`.
+`cqrshtmx.IdempotencyStore` / `MemoryIdempotencyStore` / `ErrDuplicateCommand` are thin aliases over `github.com/larsartmann/go-idempotency` (deprecated — import it directly; the aliases are removed in v5). For multi-instance deployments implement the same interface against Redis (`SET NX`) or SQL (`INSERT ON CONFLICT`). See `docs/adr/0026-command-idempotency-store.md`.
 
 ## Reconnection / replay
 
@@ -223,7 +225,7 @@ mux.HandleFunc("GET /events", func(w http.ResponseWriter, r *http.Request) {
 
 ```go
 type SSEEventStore interface {
-    EventsAfter(lastID string) []SSEEvent // ordered ascending by ID; empty if none/unknown
+    EventsAfter(lastID SSEEventID) ([]SSEEvent, error) // ascending by ID; empty if none/unknown
 }
 ```
 
@@ -237,11 +239,17 @@ type EventToSSEMapper func(evt event.Event) SSEEvent
 store := cqrshtmx.NewJournalSSEStore(
     journal,            // event.Journal (and ideally event.SeekableJournal)
     mapper,             // convert domain events → SSEEvent
-    cqrshtmx.WithMaxReplay(1000), // cap initial sync; 0 = unlimited, default 1000
+    cqrshtmx.WithMaxReplay(1000), // cap initial sync; <=0 keeps the default (1000)
 )
 ```
 
 Consumer provides the mapper (the library can't render consumer domain payloads). See `docs/adr/0023-command-sync.md`.
+
+These root names are deprecated aliases of the lean `transport` package: `cqrshtmx.NewJournalSSEStore`/`JournalSSEStore`/`WithMaxReplay` → `transport.NewJournalSSEStore`/`transport.JournalSSEStore`/`transport.WithMaxReplay` (identical behavior). For a complete endpoint, `transport.ServeDomainEvents(broadcaster, store, heartbeat, opts...)` wires connected/replay/heartbeat/live in one handler — `transport.WithSSEFilter(pred)` scopes live delivery AND replay to a predicate, `transport.WithSSEMaxReplay(n)` caps handler-level backfill, and `transport.DomainEventToSSE` + `transport.EventPayload` are the standard domain-event envelope.
+
+## Frontend sync (pull + push)
+
+The HTTP half of realtime is the frontend sync protocol (ADR-0056): `cqrshtmx.SyncPullHandler(journal, opts...)` serves cursor-based, permission-filtered event pulls WITH payloads (ETag re-polls), and `app.SyncPushHandler()` replays a batched queue through the already-registered pipelines, answering per-command outcomes. Guide: `docs/guides/frontend-sync.md`.
 
 ## `StructuredError` (RFC 7807 shape)
 
@@ -255,7 +263,7 @@ payload.JSON()                                   // RFC 7807-shaped JSON string
 
 ## When to use SSE
 
-SSE is the only realtime transport (since v5). It covers every server→client update pattern: live lists, notifications, ACKs, projection health. Client→server mutations go through the normal HTTP command/query pipeline (`app.Command`/`app.Query` + `DecodeJSON`), which already handles auth, CSRF, and content negotiation. See `docs/adr/0046-drop-websocket-sse-only.md`.
+SSE is the only realtime transport (since v4.7.0). It covers every server→client update pattern: live lists, notifications, ACKs, projection health. Client→server mutations go through the normal HTTP command/query pipeline (`app.Command`/`app.Query` + `DecodeJSON`), which already handles auth, CSRF, and content negotiation. See `docs/adr/0046-drop-websocket-sse-only.md`.
 
 ## Gotchas
 

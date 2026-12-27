@@ -4,8 +4,11 @@
 # Verifies the domain count drift detector:
 #   - Default run passes (docs are in sync with source)
 #   - The reported event/command counts are positive numbers
-#   - The counts match known totals (21 events, 20 commands)
+#   - The counts match a recount of the identity-model source (no pinned
+#     literals that rot when a wave adds events or commands)
 #   - Drift is detected using an isolated fake repo (no real files modified)
+#   - The two extra total shapes ("pre-registers all NN events" and the
+#     "NN-command + NN-event inventory" shorthand) detect planted stale counts
 #
 # Usage: ./scripts/selftests/test-check-domain-counts.sh
 # Exit: 0 = all tests pass, 1 = at least one test fails
@@ -69,20 +72,26 @@ else
   fail=$((fail + 1))
 fi
 
-# --- Test 3: Verify the counts match known totals (21 events, 20 commands) ---
-if [ "${EVENT_COUNT:-0}" -eq 21 ] 2>/dev/null; then
-  echo "  PASS: Event count is 21 (matches known total)"
+# --- Test 3: Verify the counts match a recount of the identity-model source ---
+IDM_SRC="$SCRIPT_DIR/../../identity-model"
+set +eo pipefail
+EXPECTED_EVENTS=$(grep -rhoP 'type \w+Payload struct' --include='*.go' --exclude='*_test.go' "$IDM_SRC" | sort -u | wc -l)
+EXPECTED_COMMANDS=$(grep -rhoP 'type \w+Cmd struct' --include='*.go' --exclude='*_test.go' "$IDM_SRC" | sort -u | wc -l)
+set -eo pipefail
+
+if [ -n "${EXPECTED_EVENTS:-}" ] && [ "${EVENT_COUNT:-0}" -eq "$EXPECTED_EVENTS" ] 2>/dev/null; then
+  echo "  PASS: Event count matches the source recount ($EXPECTED_EVENTS)"
   pass=$((pass + 1))
 else
-  echo "  FAIL: Event count should be 21, got ${EVENT_COUNT:-?}"
+  echo "  FAIL: Event count (${EVENT_COUNT:-?}) should match the source recount (${EXPECTED_EVENTS:-none})"
   fail=$((fail + 1))
 fi
 
-if [ "${COMMAND_COUNT:-0}" -eq 20 ] 2>/dev/null; then
-  echo "  PASS: Command count is 20 (matches known total)"
+if [ -n "${EXPECTED_COMMANDS:-}" ] && [ "${COMMAND_COUNT:-0}" -eq "$EXPECTED_COMMANDS" ] 2>/dev/null; then
+  echo "  PASS: Command count matches the source recount ($EXPECTED_COMMANDS)"
   pass=$((pass + 1))
 else
-  echo "  FAIL: Command count should be 20, got ${COMMAND_COUNT:-?}"
+  echo "  FAIL: Command count (${COMMAND_COUNT:-?}) should match the source recount (${EXPECTED_COMMANDS:-none})"
   fail=$((fail + 1))
 fi
 
@@ -149,6 +158,40 @@ if [ "$EXIT_CODE" -ne 0 ]; then
   pass=$((pass + 1))
 else
   echo "  FAIL: Drifted command count should be detected"
+  fail=$((fail + 1))
+fi
+
+# 4d: Drifted "pre-registers all NN events" shape should fail
+echo "The default catalog pre-registers all 99 events." >"$FAKE_REPO/AGENTS.md"
+set +e
+OUTPUT=$(bash "$TMPDIR/fake-checker.sh" 2>&1)
+EXIT_CODE=$?
+set -e
+if [ "$EXIT_CODE" -ne 0 ]; then
+  echo "  PASS: Drifted pre-register shape (99 vs 2) correctly detected"
+  pass=$((pass + 1))
+else
+  echo "  FAIL: Drifted pre-register shape should be detected"
+  echo "        Output: $OUTPUT"
+  fail=$((fail + 1))
+fi
+
+# 4e: Drifted "NN-command + NN-event inventory" shape should fail (both the
+# "+" and the "and" spelling)
+cat >"$FAKE_REPO/AGENTS.md" <<'EOF'
+The wiring derives the full 21-command + 27-event inventory from DomainConfig().
+The wiring derives the full 21-command and 27-event inventory from DomainConfig().
+EOF
+set +e
+OUTPUT=$(bash "$TMPDIR/fake-checker.sh" 2>&1)
+EXIT_CODE=$?
+set -e
+if [ "$EXIT_CODE" -ne 0 ]; then
+  echo "  PASS: Drifted inventory shape (21/27 vs 2/2) correctly detected"
+  pass=$((pass + 1))
+else
+  echo "  FAIL: Drifted inventory shape should be detected"
+  echo "        Output: $OUTPUT"
   fail=$((fail + 1))
 fi
 

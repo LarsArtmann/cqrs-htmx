@@ -1,14 +1,10 @@
 package adminui
 
 import (
-	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-
-	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
-	"github.com/larsartmann/cqrs-htmx/usermgmt/v4"
 )
 
 // get renders a page through the test panel and returns status + body.
@@ -70,17 +66,11 @@ func TestConfirmModalNoInlineHandlers(t *testing.T) {
 // the modal is the ONLY confirm UX. The server-side handlers are unchanged;
 // the modal is progressive enhancement over the same htmx requests.
 func TestConfirmAttributesOnDestructiveButtons(t *testing.T) {
-	ctx := context.Background()
 	user := mustUser(t, "admin@example.com")
 	h, svc := newTestPanel(t, user)
 
 	// Destructive user actions live on the user DETAIL page (danger zone).
-	target, err := svc.Register(ctx, usermgmt.RegisterRequest{
-		ID: identitymodel.SyntheticUserID("u-confirm"), Email: "confirm@example.com",
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	target := mustRegister(t, svc, "u-confirm", "confirm@example.com")
 	_, userDetail := get(t, h, "/admin/users/"+target.User.ID.Get().String())
 	if !strings.Contains(userDetail, `data-confirm-title="Delete user"`) {
 		t.Error("user delete button missing data-confirm-title")

@@ -125,12 +125,39 @@ fragment needed.
 - **`PageOnly()`** skips a loader for targeted HTMX requests. The rule is
   exported as `LoadScopeFor(r)` so you can test your cost model directly.
 - **`OnLoad`** receives the account of every load that did not abort — which
-  loaders ran, which `PageOnly` skipped — including a degraded one, so a
-  metrics hook sees the cost model of every request. A load that aborts never
-  reaches it: fatal loader errors go to `OnError` and the error path.
+  loaders ran, which `PageOnly` skipped, how long each took and which view
+  answers — including a degraded one, so a metrics hook sees the cost model
+  of every request. A load that aborts never reaches it: fatal loader
+  errors go to `OnError` and the error path.
+- **The report is complete before the render.** `LoadReport` carries
+  `Timings` (one `LoaderTiming` per loader in `Ran`, in declaration order,
+  with its `Duration`; nil when nothing ran), `Scope`, `View` (the name
+  `View.String` gives, such as `region #rows`; empty without `Views`) and
+  `Defaulted` (the `Default` region answered a target no region matched).
+  Nothing goes on the wire: a consumer exports them from `OnLoad` to
+  metrics, logs or a header of its own. Unreleased until the next root tag.
 - **A nil result applies as the zero value.** A loader whose function returns
   a nil pointer or a nil interface applies `V`'s zero value, exactly like any
   other result; nothing is skipped.
+
+## Four kinds of field
+
+A props struct is the one place a page's data is named, so a field's name says
+what kind it is. Four kinds cover every field of the seam, and they fail
+differently, which is what makes the distinction worth a convention:
+
+| Kind          | Filled by                                                                                 | Fails how                                                                     | Name it                                                |
+| ------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Request input | a loader that reads the request, so every other loader and every view sees the same value | like any loader: a bad page number is a rejection from that one loader        | after what the request said: `Filter`, `Page`, `Sort`  |
+| Loaded data   | a loader: a dispatched query or a plain read                                              | a required loader aborts the request; `Optional()` degrades to the zero value | a plural or a collective noun: `Rows`, `Counts`, `Nav` |
+| Derived state | a view, from fields that are already there                                                | never: nothing is read                                                        | an adjective or a participle: `HasMore`, `Selected`    |
+| One-shot flag | the handler or a loader, for one response only                                            | never                                                                         | so it reads as transient: `Flash`, `JustSaved`         |
+
+The rule that keeps the kinds apart: a view computes derived state and nothing
+else. The moment a view needs a value that no loader wrote, that value is
+loaded data without a loader, and it belongs in one. A `PageOnly` loader's
+field is loaded data with a scope: name it after the thing, as `Nav` is above,
+and let `.PageOnly()` carry the scope.
 
 ## Composing with the rest of the library
 
@@ -153,16 +180,23 @@ instead).
 
 Measured with `GOEXPERIMENT=jsonv2 go test ./ -run '^$' -bench 'ViewRender|QuerySet' -benchmem`
 on 2026-11-27, with trivial components and loaders so the numbers are the
-seam alone. Allocations are exact; the nanoseconds were taken on a loaded
-machine (load average ≈35) and are indicative only — re-measure on an idle
-one before quoting them.
+seam alone. The allocation counts were re-measured on 2026-12-06 with
+`-benchtime=2s -count=5` and benchstat and are identical on both days; the
+nanoseconds in the new column are the median of those five samples. They
+come from loaded machines on both days (load average ≈35, then 15 to 32)
+and are indicative only until someone measures on an idle machine. The
+2026-12-16 `LoadReport` record (ADR-0068 amendment 4) adds one allocation to
+every `QuerySet` row, for the timing slice; the `QuerySet` rows below are
+that day's allocation counts, read under a load average above 80, and keep
+the 2026-12-06 nanoseconds.
 
-| Path                                            | allocs/op | vs. the branch it replaces                                                 |
-| ----------------------------------------------- | --------- | -------------------------------------------------------------------------- |
-| `Views` page / region                           | 5 / 5     | identical to `RenderPartialOrFull` (5 / 5); selection adds ≈100–150 ns     |
-| `Views` region + one out-of-band view           | 13        | +8 for the envelope and its already-tagged detection buffer                |
-| `QuerySet` load, 1 loader                       | 8         | the scheduler's floor: a goroutine, a WaitGroup, a cancel cause, one apply |
-| `QuerySet` load, 5 + 2 page-only, page / region | 20 / 18   | a region render of the same set skips the two page-only loaders            |
+| Path                                            | allocs/op | ns/op (2026-12-06 median) | vs. the branch it replaces                                                                                         |
+| ----------------------------------------------- | --------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `Views` page / region                           | 5 / 5     | 168.9 / 243.8             | identical to `RenderPartialOrFull` (5 / 5); selection adds ≈80 ns (100 to 150 ns on 2026-11-27)                    |
+| `Views` region + one out-of-band view           | 13        | 415.5                     | +8 for the envelope and its already-tagged detection buffer                                                        |
+| `QuerySet` load, 1 loader                       | 9         | 630.8                     | the scheduler's floor: a goroutine, a WaitGroup, a cancel cause, one apply, plus the timing slice since 2026-12-16 |
+| `QuerySet` load, 5 + 2 page-only, page / region | 21 / 19   | 6125 / 2824               | a region render of the same set skips the two page-only loaders                                                    |
+| `QuerySet` handler, page / region               | 26 / 32   | 4333 / 4933               | the full handler path: routing, the loader set and the render                                                      |
 
 ## Migrating a handler
 
