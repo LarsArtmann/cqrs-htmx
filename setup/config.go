@@ -424,6 +424,17 @@ type Config struct {
 	// yourself.
 	AppkitServerTiming *bool
 
+	// AppkitEndpoints forwards to appkit.ServiceConfig.Endpoints on the
+	// [Bundle.RunWithAppkit] path, enabling go-appkit's opt-in route listing
+	// (GET /endpoints, JSON for API clients and an HTML table for browsers).
+	// The bundle handler mounts through Service.Handle, so the listing
+	// carries the bundle's catch-all row beside appkit's own routes. The
+	// listing demands authentication unless the config supplies a Guard,
+	// Basic Auth credentials, or AllowUnauthenticated — appkit rejects an
+	// unprotected config at construction. RunWithAppkit-only; nil mounts no
+	// listing.
+	AppkitEndpoints *appkit.EndpointsConfig
+
 	// AppkitStartHooks forward to the appkit service's StartHooks on the
 	// [Bundle.RunWithAppkit] path: they run once, in order, after the
 	// listener has bound but BEFORE serving begins — the seam for

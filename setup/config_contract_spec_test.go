@@ -123,6 +123,7 @@ var configFieldCategories = map[string][]string{
 		"Metrics",
 		"Version",
 		"AppkitServerTiming",
+		"AppkitEndpoints",
 		"AppkitStartHooks",
 		"AppkitDrainHooks",
 		"AppkitShutdownHooks",
