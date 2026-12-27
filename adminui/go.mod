@@ -10,11 +10,11 @@ require (
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/httputil v1.9.1
-	github.com/larsartmann/templ-components v1.29.0
-	github.com/larsartmann/templ-components/errorpage v1.30.0
-	github.com/larsartmann/templ-components/htmx v1.30.0
-	github.com/larsartmann/templ-components/icons v1.30.0
-	github.com/larsartmann/templ-components/utils v1.30.0
+	github.com/larsartmann/templ-components v1.30.1
+	github.com/larsartmann/templ-components/errorpage v1.30.1
+	github.com/larsartmann/templ-components/htmx v1.30.1
+	github.com/larsartmann/templ-components/icons v1.30.1
+	github.com/larsartmann/templ-components/utils v1.30.1
 )
 
 require (
@@ -38,7 +38,7 @@ require (
 	github.com/gofrs/flock v0.13.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/justinas/nosurf v1.2.0 // indirect
-	github.com/larsartmann/go-atomic-write v0.7.0 // indirect
+	github.com/larsartmann/go-atomic-write v0.8.0 // indirect
 	github.com/larsartmann/go-branded-id v0.8.0 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
 	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1 // indirect
