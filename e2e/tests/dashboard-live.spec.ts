@@ -115,8 +115,10 @@ test("time travel: the slider updates the display while dragging and navigates o
     await slider.focus();
     await page.keyboard.press("ArrowLeft");
     await expect(page).toHaveURL(/\/time-travel\/User\/[^\s]+\?v=1$/, { timeout: 3_000 });
+    await expect(page.locator(".page-subtitle", { hasText: "Viewing version 1 of 2" })).toBeVisible({
+      timeout: 3_000,
+    });
   }).toPass({ timeout: 20_000 });
-  await expect(page.locator(".page-subtitle", { hasText: "Viewing version 1 of 2" })).toBeVisible();
   await expect(page.locator("#version-slider")).toHaveValue("1");
 
   // The step row (v1) carries its payload expanded inline — the point of the
