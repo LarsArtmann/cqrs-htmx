@@ -1,5 +1,9 @@
 # 2026-11-27 — Post-session self-review: the storage-sentinel close-out, the linter verdict I got half-wrong, and what I forgot
 
+> **ANNOTATED 2026-12-28** — ~~this report~~ **SUPERSEDED** by [`2026-12-28_13-13_closeout-gate-heal-branching-flow-repin-astype-migration-and-five-run-criterion_status.md`](../2026-12-28_13-13_closeout-gate-heal-branching-flow-repin-astype-migration-and-five-run-criterion_status.md), which items landed or absorbed by the Nov 28+ trains; receipts live in the successor ledger. Strike depth:
+> supersession verdict (round-18 precedent for series-internal reports); nothing here is a
+> unique open item. **ARCHIVED 2026-12-28 (round-30 (2026-12-28)).**
+
 Session scope: the 2026-11-25 execution pass (pending-list close-out after the owner's blanket GO) plus this report's self-review, written 2026-11-27 06:04 CET after a two-day WAIT state. The sibling floor-train/train lane landed three real commits since my 06-14 report (`5afc85fd` setup validator refactor, `b7f42483` dashboardui lint satisfaction, `d30a728f` worktree gate fixes) and pushed everything — only this report's sweep is unpushed. **All of my session's work survived the interim** (sentinel flip, popover realignment, `withDispatchContext`, the StateShape row's removal — verified by grep receipts at report time).
 
 ## a) FULLY DONE (verified this session, receipts in the 2026-11-25_06-14 report)

@@ -1,6 +1,6 @@
 # 2026-11-25 — Storage-sentinel close-out, the linter verdict, popover realignment, and the sibling-wave coexistence report
 
-> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-27_06-04_post-session-self-review-sentinel-linter-popover-floor-split.md`](../2026-11-27_06-04_post-session-self-review-sentinel-linter-popover-floor-split.md), which the 2026-11-27 06-04 self-review re-verifies this closeout. Strike depth:
+> **ANNOTATED 2026-11-30** — ~~this report~~ **SUPERSEDED** by [`2026-11-27_06-04_post-session-self-review-sentinel-linter-popover-floor-split.md`](2026-11-27_06-04_post-session-self-review-sentinel-linter-popover-floor-split.md), which the 2026-11-27 06-04 self-review re-verifies this closeout. Strike depth:
 > supersession verdict (round-18 precedent for series-internal reports); nothing here is a
 > unique open item. **ARCHIVED 2026-11-30 (round-23 (2026-11-30)).**
 
