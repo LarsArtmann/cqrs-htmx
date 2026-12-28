@@ -196,8 +196,8 @@ func TestResolveByRegister_StatusMapping(t *testing.T) {
 
 			_, err := client.ResolveByRegister(context.Background(), testRef(t))
 			if tt.want == nil {
-				var coded interface{ ErrorCode() string }
-				if !errors.As(err, &coded) || coded.ErrorCode() != "legalparty.registry.invalid_token" {
+				coded, ok := errors.AsType[errorfamily.Coded](err)
+				if !ok || coded.ErrorCode() != "legalparty.registry.invalid_token" {
 					t.Fatalf("status %d must map to invalid_token, got %v", tt.status, err)
 				}
 
