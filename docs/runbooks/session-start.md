@@ -15,6 +15,11 @@ bash scripts/checks/check-docs-tail-budget.sh --ratchet && bash scripts/checks/c
 > start of the 2026-12-19 dedup session), and a full disk fails builds with misleading
 > errors before it fails loudly; `go clean -cache` reclaims (gotcha 81).
 >
+> **A long session keeps a notes file.** The compaction transcript that replaces a
+> long chat can be empty (3 bytes on 2026-12-28): write receipts, commit hashes and
+> incident notes into a file under `/home/lars/.cache/<topic>/` at every phase
+> boundary, not only into the chat.
+>
 > **One writer per worktree.** The daemon commits whatever branch is checked out in the
 > shared tree, so a second session working there collects work it never wrote. Start
 > queue/release work in a dedicated worktree (`git worktree add /tmp/cqrs-work -b <branch>`.
