@@ -160,20 +160,24 @@ func (j auditJournal[T, C]) page(
 	after C,
 	pageSize int,
 ) ([]T, bool, string, error) {
-	var (
-		rows []T
-		err  error
-	)
+	var rows []T
 
 	if j.readPage == nil {
-		rows, err = j.readAll(ctx)
-		rows = j.rowsAfter(rows, after)
-	} else {
-		rows, err = j.readPage(ctx, after, pageSize+1)
-	}
+		all, err := j.readAll(ctx)
+		if err != nil {
+			return nil, false, "", errorfamily.WrapInfrastructure(err, j.readAllFailedCode, j.readAllFailedDesc).
+				WithContextAny("page_size", pageSize)
+		}
 
-	if err != nil {
-		return nil, false, "", err
+		rows = j.rowsAfter(all, after)
+	} else {
+		read, err := j.readPage(ctx, after, pageSize+1)
+		if err != nil {
+			return nil, false, "", errorfamily.WrapInfrastructure(err, j.readFailedCode, j.readFailedDesc).
+				WithContextAny("page_size", pageSize)
+		}
+
+		rows = read
 	}
 
 	hasNext := len(rows) > pageSize
