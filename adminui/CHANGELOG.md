@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+
+- **The users list sort links speak through the label seam (2026-12-20).** The five sort links (Default, Email, Display name, Created, Recently active) were hardcoded English while every other list control reads the label table. They use five new keys now: `label.sort.default`, `label.sort.email`, `label.sort.display_name`, `label.sort.created` and `label.sort.recent`, so a `Config.Labels` override can translate or reword them. The sort vocabulary has one home as well: one option table feeds both the links and the URL parser. A default render is byte for byte what it was.
+
 ## [v4.19.0] - 2026-12-15
 
 ### Added

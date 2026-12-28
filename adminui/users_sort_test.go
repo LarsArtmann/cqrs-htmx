@@ -20,12 +20,30 @@ func TestParseUserSort(t *testing.T) {
 		"email":    "email",
 		"display":  "display",
 		"created":  "created",
+		"recent":   "recent",
 		"garbage":  "", // unknown degrades to the default, tenants-style
 		"EMAIL":    "", // the wire vocabulary is lowercase and exact
 		"email;q=": "",
 	} {
 		if got := parseUserSort(raw); got != want {
 			t.Errorf("parseUserSort(%q) = %q, want %q", raw, got, want)
+		}
+	}
+}
+
+// TestUserSortOptions_AreOneVocabulary pins the sort option table as the one
+// home of the users list ordering: every value parses back to itself and
+// every label key has default text, so the links and the parser cannot drift.
+func TestUserSortOptions_AreOneVocabulary(t *testing.T) {
+	t.Parallel()
+
+	p := testPageData()
+	for _, option := range userSortOptions() {
+		if got := parseUserSort(option.Value); got != option.Value {
+			t.Errorf("parseUserSort(%q) = %q, want the option value back", option.Value, got)
+		}
+		if got := p.label(option.LabelKey); got == option.LabelKey {
+			t.Errorf("label key %q has no default text", option.LabelKey)
 		}
 	}
 }

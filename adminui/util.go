@@ -132,16 +132,38 @@ func listPageURL(base, search string) string {
 	return base + "?" + url.Values{"q": []string{search}}.Encode()
 }
 
-// parseUserSort normalizes the users list ordering. The vocabulary is
-// "email", "display", "created"; anything else — including empty — degrades
-// to "" ("" = the directory's stable order), the same unknown-value
-// degradation the tenants sort uses, so a hand-edited URL cannot crash or
-// silently reorder the list into something nobody asked for.
-func parseUserSort(raw string) string {
-	switch raw {
-	case "email", "display", "created", userSortRecent:
-		return raw
+// userSortOption is one ordering the users list offers: the value the URL
+// carries and the label table key the sort link shows. An empty value is the
+// directory's default order.
+type userSortOption struct {
+	Value    string
+	LabelKey string
+}
+
+// userSortOptions lists every users list ordering in menu order. The sort
+// links and parseUserSort both read it, so the URL vocabulary has one home.
+func userSortOptions() []userSortOption {
+	return []userSortOption{
+		{Value: "", LabelKey: labelSortDefault},
+		{Value: "email", LabelKey: labelSortEmail},
+		{Value: "display", LabelKey: labelSortDisplayName},
+		{Value: "created", LabelKey: labelSortCreated},
+		{Value: userSortRecent, LabelKey: labelSortRecent},
 	}
+}
+
+// parseUserSort normalizes the users list ordering to one of
+// userSortOptions; anything else, including empty, degrades to "" (the
+// directory's stable order), the same unknown-value degradation the tenants
+// sort uses, so a hand-edited URL cannot crash or silently reorder the list
+// into something nobody asked for.
+func parseUserSort(raw string) string {
+	for _, option := range userSortOptions() {
+		if raw == option.Value {
+			return raw
+		}
+	}
+
 	return ""
 }
 

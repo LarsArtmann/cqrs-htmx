@@ -178,6 +178,12 @@ const (
 	labelSortWord      = "label.sort"
 	labelSortName      = "label.name"
 
+	labelSortDefault     = "label.sort.default"
+	labelSortEmail       = "label.sort.email"
+	labelSortDisplayName = "label.sort.display_name"
+	labelSortCreated     = "label.sort.created"
+	labelSortRecent      = "label.sort.recent"
+
 	labelSearchTenantsPH   = "search.tenants.placeholder"
 	labelSearchTenantsAria = "search.tenants.aria"
 	labelSearchUsersPH     = "search.users.placeholder"
@@ -385,8 +391,8 @@ var defaultLabels = map[string]string{ //nolint:gosec // a display-value map, no
 	labelHeaderAccess:    "Access",
 	labelHeaderStatus:    "Status",
 	labelHeaderLastSeen:  "Last seen",
-	labelHeaderCreated:   "Created",
-	labelHeaderTenant:    "Tenant", //nolint:goconst // display value shared by design
+	labelHeaderCreated:   "Created", //nolint:goconst // display value shared by design
+	labelHeaderTenant:    "Tenant",  //nolint:goconst // display value shared by design
 	labelHeaderMembers:   "Members",
 	labelHeaderMember:    "Member",
 	labelHeaderRoles:     "Roles", //nolint:goconst // display value shared by design
@@ -444,6 +450,12 @@ var defaultLabels = map[string]string{ //nolint:gosec // a display-value map, no
 	labelSortWord:      "Sort",
 	labelSortName:      "Name",
 
+	labelSortDefault:     "Default",
+	labelSortEmail:       labelEmail,
+	labelSortDisplayName: "Display name", //nolint:goconst // display value shared by design
+	labelSortCreated:     "Created",
+	labelSortRecent:      "Recently active",
+
 	labelSearchTenantsPH:   "Search tenants…",
 	labelSearchTenantsAria: "Search tenants",
 	labelSearchUsersPH:     "Search users…",
@@ -479,7 +491,7 @@ var defaultLabels = map[string]string{ //nolint:gosec // a display-value map, no
 	labelFormImportFileHelp:        "A .csv or .json file of users (email + optional display_name).",
 	labelFormNewEmail:              "Email", //nolint:goconst // display value shared by design
 	labelFormNewEmailHelp:          "The address the user will sign in and be found by.",
-	labelFormNewDisplayName:        "Display name", //nolint:goconst // display value shared by design
+	labelFormNewDisplayName:        "Display name",
 	labelFormNewDisplayNameHelp:    "Optional. Shown instead of the email where space allows.",
 	labelFormProfileDisplayName:    "Display name",
 	labelFormProfileEmail:          "Email",

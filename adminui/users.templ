@@ -171,7 +171,7 @@ templ usersContent(p pageData, d usersListData, sort string) {
 			},
 		})
 	</div>
-	@userFilterChips(d, sort)
+	@userFilterChips(p, d, sort)
 	// T20 F146–F149: saved views + display prefs (FILTER-BAR region — the
 	// table rows/thead belong to the concurrent bulk/visual agent). The bar
 	// is a client-only toolbar shell: admin.js owns the namespaced
@@ -203,23 +203,28 @@ templ usersContent(p pageData, d usersListData, sort string) {
 // Members pattern with a third axis. Each chip and sort link is a link that
 // carries the FULL state (q, filter, sort) via userListURL / userChipWithSort,
 // so any toggle keeps the rest. Full navigations keep history honest.
-templ userFilterChips(d usersListData, sort string) {
+templ userFilterChips(p pageData, d usersListData, sort string) {
 	<div class="mb-4 flex flex-wrap items-center gap-1.5">
 		for _, chip := range userFilterChipsList(d) {
 			@filterChipLink(userChipWithSort(chip, sort))
 		}
 		<span class="text-gray-300" aria-hidden="true">|</span>
-		<span class="text-gray-600 dark:text-gray-400">Sort</span>
-		@userSortLink(d, sort, "", "Default")
-		<span class="text-gray-300" aria-hidden="true">/</span>
-		@userSortLink(d, sort, "email", "Email")
-		<span class="text-gray-300" aria-hidden="true">/</span>
-		@userSortLink(d, sort, "display", "Display name")
-		<span class="text-gray-300" aria-hidden="true">/</span>
-		@userSortLink(d, sort, "created", "Created")
-		<span class="text-gray-300" aria-hidden="true">/</span>
-		@userSortLink(d, sort, "recent", "Recently active")
+		<span class="text-gray-600 dark:text-gray-400">{ p.label(labelSortWord) }</span>
+		@userSortLinks(p, d, sort)
 	</div>
+}
+
+// userSortLinks renders one link per entry of userSortOptions, a "/" between
+// neighbors and none at either end, each named through the label table. The
+// loop sits in its own component so templ emits no whitespace between the
+// links: a loop written inline after an element leaves a space text node.
+templ userSortLinks(p pageData, d usersListData, sort string) {
+	for index, option := range userSortOptions() {
+		@userSortLink(d, sort, option.Value, p.label(option.LabelKey))
+		if index < len(userSortOptions())-1 {
+			<span class="text-gray-300" aria-hidden="true">/</span>
+		}
+	}
 }
 
 // userSortLink is one half of the ordering toggle; current carries the

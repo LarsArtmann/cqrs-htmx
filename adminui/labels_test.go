@@ -238,6 +238,11 @@ func TestLabels_DefaultsMatchLegacyStrings(t *testing.T) {
 		labelHeaderMember:        "Member",
 		labelConfirmMemberRemove: "Remove member",
 		labelPageDirectory:       "Membership directory",
+		labelSortDefault:         "Default",
+		labelSortEmail:           "Email",
+		labelSortDisplayName:     "Display name",
+		labelSortCreated:         "Created",
+		labelSortRecent:          "Recently active",
 	} {
 		if got := defaultLabels[key]; got != want {
 			t.Errorf("label %q = %q, want %q (default renders must stay identical)", key, got, want)
