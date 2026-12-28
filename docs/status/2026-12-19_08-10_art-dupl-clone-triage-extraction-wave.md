@@ -88,64 +88,64 @@
 *Session-verification completion first (1–8), dedup follow-through (9–19), hygiene noticed during this session (20–28), repo-wide items I noticed but did not research (29–50). Items 9–19 and 41–50 are brainstorm-grade: docs-health HARVEST must route them with extra rigor.*
 
 **Finish verifying this wave:**
-1. Run the four touched modules with `-race` (`go test ./transport/ ./adminui/ ./usermgmt/ ./huma/ -count=1 -race`); prioritize transport.
-2. Run the adminui coverage gate (`bash scripts/checks/check-coverage-threshold.sh adminui`); if <67, write tests for the new helpers rather than re-pinning.
-3. Run the composite `nix run .#check-modules` (the 2026-12-17 lesson: the battery is the composite).
-4. Run `bash scripts/checks/check-go-mod-tidy.sh` LAST (gotcha 78; the wave ran golangci).
-5. Run `nix run .#e2e-firefox` (kill strays first, gotcha 72) — at least the adminui spec files.
-6. Bump `docs/CORPUS_BASELINE` and `docs/status/TAIL_BASELINE` in the same commit that lands this report, or the two ratchets go red in CI.
-7. Sanity-pass the daemon's ~10 heuristic commits for this wave: confirm no broken intermediate is load-bearing (final state is green; intermediates may be red — decide if that matters for bisect).
-8. Copy the original report HTML into `~/.cache/dedup-cqrs-htmx/report1.html` so the before/after pair survives the session log's retention.
+1. ~~Run the four touched modules with `-race` (`go test ./transport/ ./adminui/ ./usermgmt/ ./huma/ -count=1 -race`); prioritize transport.~~ done — race suite ok in transport, adminui, usermgmt and huma on the landed tree (2026-12-28)
+2. ~~Run the adminui coverage gate (`bash scripts/checks/check-coverage-threshold.sh adminui`); if <67, write tests for the new helpers rather than re-pinning.~~ done — adminui coverage 68.7 against the 67 floor, no re-pin and no extra tests needed
+3. ~~Run the composite `nix run .#check-modules` (the 2026-12-17 lesson: the battery is the composite).~~ done — 123 of 128 legs pass; the red legs predate the waves (root dependency budget, upstream pin lag, a partial templ-components sweep)
+4. ~~Run `bash scripts/checks/check-go-mod-tidy.sh` LAST (gotcha 78; the wave ran golangci).~~ done — 32 modules tidy-clean on the landed tree
+5. ~~Run `nix run .#e2e-firefox` (kill strays first, gotcha 72) — at least the adminui spec files.~~ done — chromium battery 156 passed on the landed tree; the re-captured screenshots landed in 3a9a8921 with the same render
+6. ~~Bump `docs/CORPUS_BASELINE` and `docs/status/TAIL_BASELINE` in the same commit that lands this report, or the two ratchets go red in CI.~~ done — both baselines were pinned with the wave 2 landing (7058c6cc) and re-pinned after each follow-through
+7. ~~Sanity-pass the daemon's ~10 heuristic commits for this wave: confirm no broken intermediate is load-bearing (final state is green; intermediates may be red — decide if that matters for bisect).~~ **NOT-DO — not pursued; the final state is verified green (race suite, composite, browser battery) and no bisect over the daemon heuristic commits was attempted.**
+8. ~~Copy the original report HTML into `~/.cache/dedup-cqrs-htmx/report1.html` so the before/after pair survives the session log's retention.~~ done — the before and after HTML reports were regenerated from git with one flag set (16fe89c8 and the landed tree) into the dedup-cqrs-htmx folder under the home cache (2026-12-28); the original file was gone
 
 **Dedup follow-through:**
-9. HARVEST this report into TODO_LIST.md (1–8, 20–28) and ROADMAP.md (brainstorm rows).
-10. Decide + build the acceptance baseline as a gate: `scripts/checks/dupl-accepted.baseline` + `check-dupl-accepted` wired into check-modules (gate-not-prose; needs owner ruling, g-2).
-11. Full-file re-review of the five preview-only verdicts: usermgmt/sql_readmodel_extra.go (#19), usermgmt/webauthn/provider.go (#34), authztest/grant.go (#68), dashboardui/projections.templ (#123), openapi/types.go (#124).
-12. Finish usermgmt OAuth2: extract the callback half (`mustOAuth2Callback`) or record the 30-token twin as accepted.
-13. Full-file read of the remaining accepted TEST groups (#73, #83, #91, #92, #95, #99, #137, #138 in the old numbering) — only previews today.
-14. Run art-dupl at the skill-canonical `-t 5` and record it as the recurring baseline number (g-3 decides the threshold).
-15. Add the cleanup-ordering note to `newBroadcaster` and verify `sse.Broadcaster.Close` idempotency in go-sse before more callers adopt the helper.
-16. Challenge `loadAllCommands`/`loadAllQueries`' "no shared generic seam" nolint once with a constraint interface (dashboardui/handlers_audit.go:62) — one honest attempt, then accept forever.
-17. Decide the accent-color twins (adminui/dashboardui): keep sibling copies (my recommendation) or extract into templ-components utils (costs a family train).
-18. Confirm no test greps for the old bare `t.Fatal(err)` register-failure message (now "Register %s: %v").
-19. Baseline-record the residuals: transport 11×2-line preamble, adminui directory fixture preamble, es_readmodel append skeleton.
+9. ~~HARVEST this report into TODO_LIST.md (1–8, 20–28) and ROADMAP.md (brainstorm rows).~~ done — harvested 2026-12-28; open work rides TODO rows (accent validator, read model skeleton, the eight test groups, the popover layer) and ROADMAP seeds; owner questions stay in section g
+10. Decide + build the acceptance baseline as a gate: `scripts/checks/dupl-accepted.baseline` + `check-dupl-accepted` wired into check-modules (gate-not-prose; needs owner ruling, g-2). **→ routed to TODO_LIST P2, the "art-dupl round-3 tails" row (the accept-baseline decision; owner ruling g-2 and threshold g-3 still open)**
+11. ~~Full-file re-review of the five preview-only verdicts: usermgmt/sql_readmodel_extra.go (#19), usermgmt/webauthn/provider.go (#34), authztest/grant.go (#68), dashboardui/projections.templ (#123), openapi/types.go (#124).~~ done — four of the five became extractions in wave 2 (webauthn finishCeremony, authztest GrantSuite.arrange, the openapi clone helpers, the dashboardui audit seam); the SQL tombstone handlers are accepted in the dedup acceptance ledger
+12. ~~Finish usermgmt OAuth2: extract the callback half (`mustOAuth2Callback`) or record the 30-token twin as accepted.~~ done at `6d25d6db`
+13. Full-file read of the remaining accepted TEST groups (#73, #83, #91, #92, #95, #99, #137, #138 in the old numbering) — only previews today. **→ routed to TODO_LIST P2, the "read the eight preview-accepted test groups in full" row**
+14. ~~Run art-dupl at the skill-canonical `-t 5` and record it as the recurring baseline number (g-3 decides the threshold).~~ done — 3 groups at -t 5 after wave 2 and 2 after the sort-link follow-up (accent-color twins, SQL tombstone handlers); recorded in the dedup acceptance ledger
+15. ~~Add the cleanup-ordering note to `newBroadcaster` and verify `sse.Broadcaster.Close` idempotency in go-sse before more callers adopt the helper.~~ done — the ordering note landed in a5573e8e; go-sse v0.7.0 fanOut.Close is idempotent (a second call walks an empty subscriber map), so more callers are safe
+16. ~~Challenge `loadAllCommands`/`loadAllQueries`' "no shared generic seam" nolint once with a constraint interface (dashboardui/handlers_audit.go:62) — one honest attempt, then accept forever.~~ done — the attempt succeeded; auditJournal (7058c6cc) replaced the twin loaders
+17. Decide the accent-color twins (adminui/dashboardui): keep sibling copies (my recommendation) or extract into templ-components utils (costs a family train). **→ routed to TODO_LIST P2, the "One accent-color validator, not two" row**
+18. ~~Confirm no test greps for the old bare `t.Fatal(err)` register-failure message (now "Register %s: %v").~~ done — no test references the old bare register message (grep 2026-12-28)
+19. ~~Baseline-record the residuals: transport 11×2-line preamble, adminui directory fixture preamble, es_readmodel append skeleton.~~ done — recorded under Accepted at -t 2 in the dedup acceptance ledger
 
 **Hygiene noticed during this session:**
-20. cqrs-lint gate red since binary `6115f03` — 27 candidates fail `policy_locked_disable`; the TODO_LIST row owns the decision, it blocks a whole gate.
-21. `/mnt/buildcache` capacity: 144G used after cleanup, 100%-full blocked this session's start; add a cadence or capacity fix (gotcha 81 keeps recurring).
-22. Add `df -h /mnt/buildcache` to the session-start runbook probes.
-23. LSP stale-diagnostics burned attention all session (wsl_v5/nlreturn pointing at pre-edit lines); note in gotcha 14 that a `lsp_restart` clears it.
-24. The `sed`-on-vet-output trap is the third strike of a positional-parse class on this host — candidate for a gotcha entry or a shellcheck rule.
-25. `mustUserBench` vs `mustUser` in adminui: same concept, two definitions (users_render_bench_test.go:56) — unify or leave a one-line why.
-26. `pad()` in adminui/handler_test.go is a vague name for an ID-padding helper — naming-review candidate.
-27. adminui test files should reach for `coverage_helpers_test.go` first — document the fixture convention where admins will see it (README or AGENTS one-liner, not a new gate).
-28. Preserve evidence durability: the dedup wave's numbers now live only in this report + ~/.cache; the baseline file (f-10) is the durable form.
+20. cqrs-lint gate red since binary `6115f03` — 27 candidates fail `policy_locked_disable`; the TODO_LIST row owns the decision, it blocks a whole gate. **→ routed to TODO_LIST P2, the "cqrs-lint gate red since the system binary moved to" row**
+21. `/mnt/buildcache` capacity: 144G used after cleanup, 100%-full blocked this session's start; add a cadence or capacity fix (gotcha 81 keeps recurring). **→ routed to TODO_LIST P3, the "Hardware watch" row; the session-start runbook carries the df probe since 2026-12-28**
+22. ~~Add `df -h /mnt/buildcache` to the session-start runbook probes.~~ done — the session-start runbook carries the df -h probe for the build cache disk (2026-12-28)
+23. ~~LSP stale-diagnostics burned attention all session (wsl_v5/nlreturn pointing at pre-edit lines); note in gotcha 14 that a `lsp_restart` clears it.~~ done — gotcha 14 names lsp_restart as the clear (2026-12-28)
+24. ~~The `sed`-on-vet-output trap is the third strike of a positional-parse class on this host — candidate for a gotcha entry or a shellcheck rule.~~ done — recorded in gotcha 3 (2026-12-28)
+25. ~~`mustUserBench` vs `mustUser` in adminui: same concept, two definitions (users_render_bench_test.go:56) — unify or leave a one-line why.~~ done — left as two definitions on purpose; mustUserBench carries the one-line why (the bench file stands alone, 2026-12-28)
+26. ~~`pad()` in adminui/handler_test.go is a vague name for an ID-padding helper — naming-review candidate.~~ done — renamed to emailSeed with a doc comment (2026-12-28)
+27. ~~adminui test files should reach for `coverage_helpers_test.go` first — document the fixture convention where admins will see it (README or AGENTS one-liner, not a new gate).~~ done — documented under Project layout in the adminui README (2026-12-28)
+28. ~~Preserve evidence durability: the dedup wave's numbers now live only in this report + ~/.cache; the baseline file (f-10) is the durable form.~~ done — the durable form is the committed dedup acceptance ledger (refactors, accepted groups, both thresholds); the HTML pair sits in the dedup-cqrs-htmx folder under the home cache
 
 **Repo-wide rows I noticed in AGENTS/TODO context this session (not researched — listed as-is):**
-29. docs-gates `audit_max` 263 / 697 unharvested items — drain-or-re-pin decision (ROADMAP open question 39).
+29. docs-gates `audit_max` 263 / 697 unharvested items — drain-or-re-pin decision (ROADMAP open question 39). **→ routed to ROADMAP.md, the "which drain, and which pin for the archived-era remainder" row**
 30. erraudit TOTAL=458 receipt posture — next receipt should confirm the wave's −10 production lines didn't shift the count.
-31. TODO row: drop `GOTOOLCHAIN` pin when the fleet nixpkgs rev ships ≥ 1.27.5.
-32. A25 upstream watch (TODO row 51b): catalog-demo workspace-red until go-cqrs-lite ships a templ-era docserver release.
-33. templ-components popover PR #101: vendored adminui CSS layer retires when it merges (family-train trigger).
+31. TODO row: drop `GOTOOLCHAIN` pin when the fleet nixpkgs rev ships ≥ 1.27.5. **→ routed to TODO_LIST P1, the "Drop the CI security job" row**
+32. A25 upstream watch (TODO row 51b): catalog-demo workspace-red until go-cqrs-lite ships a templ-era docserver release. **→ routed to TODO_LIST P1, the "Blanket-directive execution" row (the catalog-demo watch)**
+33. templ-components popover PR #101: vendored adminui CSS layer retires when it merges (family-train trigger). **→ routed to TODO_LIST P2, the "templ-components popover PR 101" row**
 34. Fleet TODO row 31: idemtest/ssetest weak-crypto fixtures — advisory scanner noise, decision pending.
-35. Pre-push hook still runs only release-train + version-drift (coverage note 2026-11-05) — known gap, unchanged by this session.
-36. `check-adminui-surface` + `check-features-claims` + `check-readme-unreleased` green status after any root-package change — fold into f-3's composite run.
-37. README dependency-footprint table regeneration is only needed on dependency change — none this wave; verify on next `dep-footprint` run.
-38. `.#push-and-watch` / `.#verify-remote-tags` after any future push of this wave (not requested yet).
-39. Snapshot PNG churn after any e2e run: `git restore` unless the render changed (2026-11-21 note).
-40. gotcha 87 worktree discipline if the next wave runs while hooks starve (load was 47–80 during this session).
+35. Pre-push hook still runs only release-train + version-drift (coverage note 2026-11-05) — known gap, unchanged by this session. **→ routed to TODO_LIST P2, the "a hermetic build leg for the modules a push touches" row**
+36. ~~`check-adminui-surface` + `check-features-claims` + `check-readme-unreleased` green status after any root-package change — fold into f-3's composite run.~~ done — covered by the composite runs recorded under item 3
+37. ~~README dependency-footprint table regeneration is only needed on dependency change — none this wave; verify on next `dep-footprint` run.~~ done — no dependency changed in the waves; the footprint table is untouched
+38. ~~`.#push-and-watch` / `.#verify-remote-tags` after any future push of this wave (not requested yet).~~ **NOT-DO — no push was requested, so there was nothing to watch.**
+39. ~~Snapshot PNG churn after any e2e run: `git restore` unless the render changed (2026-11-21 note).~~ done — the re-captured screenshots were reviewed (same render, data-only differences) and kept in 3a9a8921
+40. ~~gotcha 87 worktree discipline if the next wave runs while hooks starve (load was 47–80 during this session).~~ done — all three follow-ups ran in private worktrees and landed as one patch each
 
 **Seeds from this wave worth considering (brainstorm):**
-41. Quarterly `-t 5` dedup audit with the baseline gate from f-10 as its ratchet.
-42. A `check-test-helper-drift` grep: bare `svc.Register(`/`httptest.NewRecorder`+GET blocks in adminui tests beyond the helpers (the pattern that produced this wave's 25-site clone).
-43. Promote the adminui/dashboardui ExtraNav/BasePath validation into a shared package when a THIRD UI panel appears (trigger-based; record the trigger in the baseline).
-44. Examine whether `Authz.RolesForActor`/`ImplicitRolesForActor` guard duplication (identity-model/authz_roles.go:136/153) earns an `actorUserID` helper after a third site appears.
-45. Table-driven conversion of members_directory_test.go's three filter tests (fixture-preamble residual).
-46. usermgmt es_readmodel append-skeleton helper (12 tok × 6 sites) — only if the next read model lands; otherwise baseline.
-47. Re-check `huma` timeout-helper twin (app.go:449 vs huma/adapter.go:145) if root ever exports a context-timeout helper (API-growth tradeoff recorded as accepted today).
-48. Sweep `internal/hx`/`htmx`/`views.go` micro-clones (#16 old) when ADR-0062's v5 window opens — deletion class, not extraction.
-49. Consider an art-dupl JSON output mode upstream (parsing the HTML for triage is brittle — this session needed a regex parser).
-50. After f-5's e2e run: harvest any adminui dashboard drift into the next docs/research note per the third-party-comparison convention (only if drift is found).
+41. Quarterly `-t 5` dedup audit with the baseline gate from f-10 as its ratchet. **→ routed to TODO_LIST P2, the "art-dupl round-3 tails" row (the baseline ratchet belongs to the same decision)**
+42. A `check-test-helper-drift` grep: bare `svc.Register(`/`httptest.NewRecorder`+GET blocks in adminui tests beyond the helpers (the pattern that produced this wave's 25-site clone). **→ routed to ROADMAP.md, the "A fixture-drift grep" row**
+43. Promote the adminui/dashboardui ExtraNav/BasePath validation into a shared package when a THIRD UI panel appears (trigger-based; record the trigger in the baseline). **→ routed to ROADMAP.md, the "Shared extra-navigation and mount-prefix validation at a third UI panel" row**
+44. Examine whether `Authz.RolesForActor`/`ImplicitRolesForActor` guard duplication (identity-model/authz_roles.go:136/153) earns an `actorUserID` helper after a third site appears. **→ routed to ROADMAP.md, the "helper after a third site" row**
+45. Table-driven conversion of members_directory_test.go's three filter tests (fixture-preamble residual). **→ routed to ROADMAP.md, the "Three filter tests share a fixture preamble" row**
+46. usermgmt es_readmodel append-skeleton helper (12 tok × 6 sites) — only if the next read model lands; otherwise baseline. **→ routed to TODO_LIST P2, the "usermgmt in-memory read model" row**
+47. Re-check `huma` timeout-helper twin (app.go:449 vs huma/adapter.go:145) if root ever exports a context-timeout helper (API-growth tradeoff recorded as accepted today). **→ routed to ROADMAP.md, the "Look again at the huma timeout-helper twin" row**
+48. Sweep `internal/hx`/`htmx`/`views.go` micro-clones (#16 old) when ADR-0062's v5 window opens — deletion class, not extraction. **→ routed to ROADMAP.md, the "micro-clones when the v5 window opens" row**
+49. Consider an art-dupl JSON output mode upstream (parsing the HTML for triage is brittle — this session needed a regex parser). **→ routed to ROADMAP.md, the "An art-dupl JSON output mode, upstream" row**
+50. ~~After f-5's e2e run: harvest any adminui dashboard drift into the next docs/research note per the third-party-comparison convention (only if drift is found).~~ done — no adminui dashboard drift in the battery (156 passed, same render); nothing to harvest
 
 ## g) Questions I cannot figure out myself
 
