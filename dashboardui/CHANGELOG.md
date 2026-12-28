@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Housekeeping
+
+- **The compiled stylesheet matches the templ-components v1.30.1 class set (2026-12-28).** The 2026-12-27 pin bump left one stale class token in `assets/dashboard-tw.css`; the bundle was rebuilt with `nix run .#build-dashboardui-css` (1102 to 1101 class tokens). Nothing renders differently: the dropped token is a grid variant the library no longer emits.
+
 ## [v4.19.0] - 2026-12-15
 
 ### Changed
