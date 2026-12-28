@@ -200,6 +200,9 @@ behavior-preserving (module suites green with `-race`, pinned lint at 0 issues).
 - setup tests: `mustNewBundle` (one per test package; 40 sites, plus
   `newBundleServer`, `newAuthSeamBundle`, `bundleForGateTest` now call it);
   `newLivenessBundleServer` deleted (a byte-level twin of `newBundleServer`).
+- usermgmt tests (follow-through, 2026-12-28): `mustOAuth2Callback` (the callback
+  half of the OAuth2 flow twins in `oauth2_http_test.go` and
+  `session_audit_test.go`; wave 1 had extracted the begin half).
 
 ## Accepted at `-t 2` (2026-12-19)
 
