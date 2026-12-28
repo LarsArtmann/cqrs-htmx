@@ -48,10 +48,12 @@ func newTestPanel(t *testing.T, user *identitymodel.User, config ...Config) (htt
 
 func mustUser(t *testing.T, email string) *identitymodel.User {
 	t.Helper()
-	return identitymodel.NewUser(identitymodel.SyntheticUserID("01HXTEST"+pad(email)), email, "")
+	return identitymodel.NewUser(identitymodel.SyntheticUserID("01HXTEST"+emailSeed(email)), email, "")
 }
 
-func pad(s string) string {
+// emailSeed pads or truncates an email to the ten characters the synthetic
+// test user id carries after its fixed prefix.
+func emailSeed(s string) string {
 	if len(s) >= 10 {
 		return s[:10]
 	}

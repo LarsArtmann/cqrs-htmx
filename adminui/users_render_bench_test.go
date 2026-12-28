@@ -53,6 +53,8 @@ func newBenchPanel(b *testing.B) http.Handler {
 	return serveAsBench(handler, admin)
 }
 
+// mustUserBench is the bench-local user builder: mustUser lives in the test
+// files, and this file stands alone like serveAsBench.
 func mustUserBench(email string) *identitymodel.User {
 	return identitymodel.NewUser(identitymodel.SyntheticUserID("u-"+email), email, "")
 }

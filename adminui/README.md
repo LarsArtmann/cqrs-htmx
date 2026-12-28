@@ -677,6 +677,13 @@ adminui/
 The panel is a leaf module: it depends on `cqrs-htmx/v4` (root) and
 `cqrs-htmx/usermgmt/v4`, and nothing depends on it.
 
+**Test fixtures:** a new test reaches for the shared helpers before it grows a
+file-local twin: `newTenantAdminPanel`, `mustRegister`, `mustCreateTenant` and
+`mustAddMember` (`coverage_helpers_test.go`), `serveAs` (`render_cache_test.go`) and
+`mustUser` (`handler_test.go`). Bench files keep their own copies on purpose, so
+each stands alone (`mustUserBench`, `serveAsBench`). A 2026-12-19 clone audit traced
+a large share of the panel's test duplication to file-local twins of these helpers.
+
 ## Duplicate reconciliation (2026-11-24, cqrs-htmx #46/#47)
 
 The panel ships two report pages and their write surfaces for consolidating
