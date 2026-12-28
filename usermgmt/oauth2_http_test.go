@@ -85,10 +85,7 @@ func TestHandler_OAuth2Callback_RegistrationClosed_Returns403(t *testing.T) {
 
 	state := mustOAuth2State(t, mux)
 
-	cbReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/callback?code=test-code&state="+state, nil)
-	cbW := httptest.NewRecorder()
-	mux.ServeHTTP(cbW, cbReq)
-	assertStatusCode(t, cbW, http.StatusForbidden)
+	mustOAuth2Callback(t, mux, state, http.StatusForbidden)
 	if got := svc.readModel.Count(); got != 1 {
 		t.Errorf("read model count = %d, want 1 (no user created by rejected login)", got)
 	}
@@ -103,10 +100,7 @@ func TestHandler_OAuth2Callback_Success(t *testing.T) {
 	state := mustOAuth2State(t, mux)
 
 	// Step 2: Complete callback with valid state + code
-	cbReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/callback?code=test-code&state="+state, nil)
-	cbW := httptest.NewRecorder()
-	mux.ServeHTTP(cbW, cbReq)
-	assertStatusCode(t, cbW, http.StatusOK)
+	cbW := mustOAuth2Callback(t, mux, state, http.StatusOK)
 
 	// Verify session cookie was set
 	cookies := cbW.Result().Cookies()
@@ -161,10 +155,7 @@ func TestHandler_OAuth2Callback_SuccessRedirect(t *testing.T) {
 	state := parsedURL.Query().Get("state")
 
 	// Complete callback — should redirect to success URL
-	cbReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/callback?code=test-code&state="+state, nil)
-	cbW := httptest.NewRecorder()
-	mux.ServeHTTP(cbW, cbReq)
-	assertStatusCode(t, cbW, http.StatusFound)
+	cbW := mustOAuth2Callback(t, mux, state, http.StatusFound)
 	if loc := cbW.Header().Get("Location"); loc != "http://localhost:3000/dashboard" {
 		t.Errorf("expected redirect to success URL, got %q", loc)
 	}

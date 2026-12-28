@@ -5,7 +5,6 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -391,10 +390,7 @@ func TestSessionAudit_OAuth2LoginEmitsSessionStarted(t *testing.T) {
 
 	state := mustOAuth2State(t, mux)
 
-	cbReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/callback?code=test-code&state="+state, nil)
-	cbW := httptest.NewRecorder()
-	mux.ServeHTTP(cbW, cbReq)
-	assertStatusCode(t, cbW, http.StatusOK)
+	mustOAuth2Callback(t, mux, state, http.StatusOK)
 
 	payloads := sessionStartsInJournal(t, svc)
 	if len(payloads) != 1 {

@@ -74,6 +74,19 @@ func mustOAuth2State(t *testing.T, mux *http.ServeMux) string {
 	return state
 }
 
+// mustOAuth2Callback serves the provider callback for a state that
+// mustOAuth2State began, asserts the status and returns the recorder for
+// cookie and header reads.
+func mustOAuth2Callback(t *testing.T, mux *http.ServeMux, state string, wantStatus int) *httptest.ResponseRecorder {
+	t.Helper()
+
+	cbReq := httptest.NewRequest(http.MethodGet, "/auth/oauth/github/callback?code=test-code&state="+state, nil)
+	cbW := httptest.NewRecorder()
+	mux.ServeHTTP(cbW, cbReq)
+	assertStatusCode(t, cbW, wantStatus)
+	return cbW
+}
+
 func decodeJSON[T any](t *testing.T, w *httptest.ResponseRecorder) T {
 	t.Helper()
 	var result T
