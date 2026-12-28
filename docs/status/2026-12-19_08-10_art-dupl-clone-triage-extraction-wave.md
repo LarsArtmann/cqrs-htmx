@@ -123,7 +123,7 @@
 
 **Repo-wide rows I noticed in AGENTS/TODO context this session (not researched — listed as-is):**
 29. docs-gates `audit_max` 263 / 697 unharvested items — drain-or-re-pin decision (ROADMAP open question 39). **→ routed to ROADMAP.md, the "which drain, and which pin for the archived-era remainder" row**
-30. erraudit TOTAL=458 receipt posture — next receipt should confirm the wave's −10 production lines didn't shift the count.
+30. ~~erraudit TOTAL=458 receipt posture — next receipt should confirm the wave's −10 production lines didn't shift the count.~~ done — strict receipt 2026-12-28 TOTAL 462, reproduced twice (458 on 2026-12-16); root plus 2 on lines older than both waves, setup plus 1 from a 2026-12-27 line of another lane, dashboardui plus 1 was the wave's own bare return in auditJournal.page and is wrapped now
 31. TODO row: drop `GOTOOLCHAIN` pin when the fleet nixpkgs rev ships ≥ 1.27.5. **→ routed to TODO_LIST P1, the "Drop the CI security job" row**
 32. A25 upstream watch (TODO row 51b): catalog-demo workspace-red until go-cqrs-lite ships a templ-era docserver release. **→ routed to TODO_LIST P1, the "Blanket-directive execution" row (the catalog-demo watch)**
 33. templ-components popover PR #101: vendored adminui CSS layer retires when it merges (family-train trigger). **→ routed to TODO_LIST P2, the "templ-components popover PR 101" row**
@@ -247,3 +247,53 @@ agents died before editing, which cost nothing, and the remaining steps were
 done in-session. A byte-capture harness built before the first template edit
 turned "should be identical" into a diff of 80 files: cheap, and it found the
 two whitespace-only differences a test suite would never show.
+
+## Follow-through (2026-12-28): wave 1's §f items closed out
+
+**Done in code** (each in a private worktree, landed as one patch):
+
+- adminui sort links (`6422e7c2`): `userSortOptions` is the one home of the
+  users list ordering (value plus label key), read by the URL parser and by the
+  new `userSortLinks` loop; the "Sort" word and the five link labels speak
+  through the label seam (five new `label.sort.*` keys, an adminui changelog
+  entry). Proven byte for byte on 76 captures and pinned by
+  `TestUserSortOptions_AreOneVocabulary`.
+- usermgmt OAuth2 callback helper (`6d25d6db`): `mustOAuth2Callback` replaced
+  the four "callback request, serve, assert status" twins (§f12).
+- dashboardui `auditJournal.page` wraps a failed read with the journal's
+  infrastructure code and the page size instead of returning it bare. That bare
+  return was the one strict erraudit finding the two waves added (§f30);
+  dashboardui is back at 19 strict findings.
+- adminui test hygiene: `mustUserBench` carries the one-line why, `pad` is
+  `emailSeed` now, and the README's Project layout names the shared fixtures
+  (§f25 to §f27).
+
+**Done in docs:** the session-start runbook carries the
+`df -h /mnt/buildcache` probe (§f22); gotcha 3 records the positional-parse
+trap (§f24) and gotcha 14 the `lsp_restart` clear (§f23); 49 of the 50 §f items
+carry an inline verdict above (§f9; §f34 stays with the fleet to-do row that
+owns it); two TODO_LIST.md rows (the eight preview-accepted test groups, the
+popover layer) and a ROADMAP.md seed section hold what is still open; the
+before and after HTML pair was regenerated from git at `16fe89c8` and at the
+landed tree with one flag set (§f8).
+
+**Receipts:**
+
+- art-dupl at `-t 2`: 129 groups and 305 clones (160 before wave 1, 154 after
+  it, 130 after wave 2). At the skill's `-t 5`: 2 groups, both recorded in the
+  acceptance ledger (the accent-color twins wait on their TODO row, the SQL
+  tombstone handlers are accepted).
+- `-race` on adminui, usermgmt, dashboardui and transport: all `ok`; pinned
+  lint at 0 issues in adminui, usermgmt and dashboardui.
+- Strict erraudit receipt, reproduced twice: TOTAL=462 (458 on 2026-12-16).
+  Root gained 2 on lines older than both waves and setup gained 1 on a
+  2026-12-27 line of another lane; the dashboardui gain is closed above, so
+  the next receipt should read 461.
+
+**Open, for the owner:** the acceptance-baseline gate and the house threshold
+(g-2 and g-3; the decision rides the "art-dupl round-3 tails" row).
+
+**One flake seen, not from this work:** with the machine at a load average of
+249, `TestAccountLockout_ActiveLockIsFixedExpiry` (a 40 ms lock window) failed
+once under `-race` and passed 20 of 20 alone and on the full re-run; a
+TODO_LIST.md row holds the fix.
