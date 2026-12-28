@@ -1,0 +1,232 @@
+ANTI_PATTERN_base-naming|dashboardui/core/payload.go|Struct 'DefaultPayloadRenderer' uses inheritance-suggesting naming pattern
+ANTI_PATTERN_large-struct|adminui/config.go|Struct has 21 fields (threshold: 15)
+ANTI_PATTERN_large-struct|adminui/layoutfunc.go|Struct has 19 fields (threshold: 15)
+ANTI_PATTERN_large-struct|adminui/models.go|Struct has 17 fields (threshold: 15)
+ANTI_PATTERN_large-struct|adminui/models.go|Struct has 19 fields (threshold: 15)
+ANTI_PATTERN_large-struct|adminui/models.go|Struct has 23 fields (threshold: 15)
+ANTI_PATTERN_large-struct|dashboardui/config.go|Struct has 33 fields (threshold: 15)
+ANTI_PATTERN_large-struct|dashboardui/core/capabilities.go|Struct has 18 fields (threshold: 15)
+ANTI_PATTERN_large-struct|loginpage/config.go|Struct has 18 fields (threshold: 15)
+ANTI_PATTERN_large-struct|loginpage/handler.go|Struct has 18 fields (threshold: 15)
+ANTI_PATTERN_large-struct|options_types.go|Struct has 27 fields (threshold: 15)
+ANTI_PATTERN_large-struct|setup/bundle.go|Struct has 18 fields (threshold: 15)
+ANTI_PATTERN_large-struct|setup/config.go|Struct has 78 fields (threshold: 15)
+ANTI_PATTERN_large-struct|usermgmt/service_core.go|Struct has 37 fields (threshold: 15)
+ANTI_PATTERN_large-struct|usermgmt/service_core.go|Struct has 41 fields (threshold: 15)
+BOOL_BLIND|adminui/handler_tenants.go|Struct transferOutcome has 4 bool fields (4 bytes) that could be 1 bit flags (1 byte)
+BOOL_BLIND|dashboardui/core/capabilities.go|Struct Capabilities has 12 bool fields (12 bytes) that could be 2 bit flags (1 byte)
+BOOL_BLIND|identity-model/credential.go|Struct CredentialCore has 4 bool fields (4 bytes) that could be 1 bit flags (1 byte)
+BOOL_BLIND|systemadapter/views.go|Struct CredentialView has 4 bool fields (4 bytes) that could be 1 bit flags (1 byte)
+BOOL_BLIND|usermgmt/webauthn/provider.go|Struct credentialData has 4 bool fields (4 bytes) that could be 1 bit flags (1 byte)
+BOOL_BLIND|usermgmt/webauthn_service.go|Struct webAuthnUserCred has 4 bool fields (4 bytes) that could be 1 bit flags (1 byte)
+COMPOSITION_mixin|ack.go|cqrshtmx.CommandAck and cqrshtmx.wire share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/audit_labels.go|adminui.auditChange and main.plannedEdit share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/client_pack.go|adminui.userCopySnapshot and main.directoryUser share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/config.go|adminui.NavEntry and adminui.NavLink share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/handler_audit.go|adminui.auditView and adminui.auditExportFilters share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/handler_members_directory.go|adminui.membersDirectoryChip and adminui.option share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/handler_user_suggest.go|adminui.userSuggestResult and main.directoryUser share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/layoutfunc.go|adminui.NavLink and adminui.filterChip share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/layoutfunc.go|adminui.PageMeta and adminui.pageData share 13 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/models.go|adminui.filterChip and dashboardui.NavEntry share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/models.go|adminui.statCard and dashboardui.NavEntry share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/models.go|adminui.tenantsListData and adminui.auditData share 4 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/models.go|adminui.usersListData and adminui.auditData share 4 non-incidental fields - consider mixin
+COMPOSITION_mixin|adminui/routes.go|adminui.Route and authztest.Route share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|authz_contract.go|cqrshtmx.Request and identitymodel.EnforceResult share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|authztest/authztest.go|authztest.Route and dashboardui.Route share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|dashboardui/config.go|dashboardui.Config and core.Config share 14 non-incidental fields - consider mixin
+COMPOSITION_mixin|dashboardui/config.go|dashboardui.NavEntry and dashboardui.NavLink share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|dashboardui/core/overview.go|core.RecentEvent and dashboardui.eventExportRow share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|dashboardui/export.go|dashboardui.eventExportRow and transport.EventPayload share 4 non-incidental fields - consider mixin
+COMPOSITION_mixin|dashboardui/routes.go|dashboardui.Route and cqrshtmx.RoutePosture share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|e2e/server/sync_types.go|main.syncAddItemCmd and main.createNoteCmd share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|examples/admin-demo/openapi.go|main.directoryUser and usermgmt.ImportUser share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|examples/datastar-demo/domain_types.go|main.CreateTodoCmd and main.UpdateTodoCmd share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|examples/sync-demo/main.go|main.createNoteCmd and identitymodel.CreateTenantCmd share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/authz_types.go|identitymodel.Policy and identitymodel.EnforceResult share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/commands.go|identitymodel.AddMemberCmd and identitymodel.UpdateMemberRolesCmd share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/commands.go|identitymodel.ChangeDisplayNameCmd and identitymodel.CreateTenantCmd share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/commands.go|identitymodel.CreateTenantCmd and identitymodel.RenameTenantCmd share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/commands.go|identitymodel.LinkExternalAccountCmd and identitymodel.UnlinkExternalAccountCmd share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/commands.go|identitymodel.reasonedCommand and legalparty.RedirectBillToCmd share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/commands.go|identitymodel.RegisterUserCmd and identitymodel.ChangeEmailCmd share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/commands.go|identitymodel.UnlinkExternalAccountCmd and usermgmt.externalAccountKey share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/credential.go|identitymodel.CredentialCore and systemadapter.CredentialView share 9 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/credential.go|identitymodel.CredentialUse and identitymodel.CredentialUsedPayload share 5 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.BotDeletedPayload and identitymodel.BotTransferredPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.BotRegisteredPayload and identitymodel.BotState share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.BotTransferredPayload and legalparty.BillToClosedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.DisplayNameChangedPayload and identitymodel.TenantCreatedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.EmailChangedPayload and identitymodel.EmailVerifiedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.ExternalAccountUnlinkedPayload and identitymodel.LoginSucceededPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.LoginSucceededPayload and identitymodel.LoginFailedPayload share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.MemberAddedPayload and identitymodel.MemberRolesChangedPayload share 5 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.MemberRemovedPayload and usermgmt.MembershipView share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.MemberRolesChangedPayload and identitymodel.MemberRemovedPayload share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.SessionStartedPayload and identitymodel.SessionEndedPayload share 4 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.TenantCreatedPayload and identitymodel.TenantRenamedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.TenantDeletedPayload and identitymodel.TenantMergedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.TenantMergedIntoPayload and identitymodel.BotDeletedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.TenantMergedPayload and identitymodel.TenantMergedIntoPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.TenantSuspendedPayload and identitymodel.TenantDeletedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.UserDeletedPayload and identitymodel.UserMergedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.UserMergedIntoPayload and identitymodel.TenantSuspendedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.UserMergedPayload and identitymodel.UserMergedIntoPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/events.go|identitymodel.UserRegisteredPayload and identitymodel.EmailChangedPayload share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/external_account.go|identitymodel.ExternalAccountCore and identitymodel.OAuth2UserInfo share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/fold.go|identitymodel.BotState and systemadapter.BotView share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/fold.go|identitymodel.MembershipState and identitymodel.Membership share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/fold.go|identitymodel.TenantState and usermgmt.Tenant share 5 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/fold.go|identitymodel.UserState and identitymodel.User share 9 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/interfaces.go|identitymodel.OAuth2UserInfo and systemadapter.ExternalAccountView share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/session.go|identitymodel.Impersonation and usermgmt.impersonationRow share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|identity-model/user.go|identitymodel.User and systemadapter.UserView share 7 non-incidental fields - consider mixin
+COMPOSITION_mixin|legalparty-model/billto.go|legalparty.BillToClosedPayload and legalparty.LegalPartyClosedPayload share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|legalparty-model/billto.go|legalparty.CloseBillToCmd and legalparty.CloseLegalPartyCmd share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|legalparty-model/fold.go|legalparty.LegalPartyState and legalparty.BillToState share 5 non-incidental fields - consider mixin
+COMPOSITION_mixin|legalparty-model/gleif/gleif.go|gleif.address and opencorporates.address share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|legalparty-model/gleif/gleif.go|gleif.Client and opencorporates.Client share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|legalparty-model/profile.go|legalparty.LegalPartyProfile and legalparty.RegistryFacts share 5 non-incidental fields - consider mixin
+COMPOSITION_mixin|openapi/canonical.go|openapi.operationShadow and openapi.Operation share 8 non-incidental fields - consider mixin
+COMPOSITION_mixin|openapi/canonical.go|openapi.requestBodyShadow and openapi.responseShadow share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|openapi/canonical.go|openapi.schemaShadow and openapi.Schema share 13 non-incidental fields - consider mixin
+COMPOSITION_mixin|openapi/canonical.go|openapi.specShadow and openapi.Spec share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|openapi/types.go|openapi.RequestBody and openapi.Response share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|systemadapter/views.go|systemadapter.AuditEntryView and usermgmt.AuditEntry share 3 non-incidental fields - consider mixin
+COMPOSITION_mixin|systemadapter/views.go|systemadapter.CredentialView and webauthn.credentialData share 9 non-incidental fields - consider mixin
+COMPOSITION_mixin|systemadapter/views.go|systemadapter.ExternalAccountView and usermgmt.ImportUser share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|transport/serve.go|transport.replayAdjustedStore and transport.filteredReplayStore share 4 non-incidental fields - consider mixin
+COMPOSITION_mixin|usermgmt/es_readmodel.go|usermgmt.UserReadModel and usermgmt.userIndex share 4 non-incidental fields - consider mixin
+COMPOSITION_mixin|usermgmt/es_setup.go|usermgmt.EventSourcedSetup and usermgmt.eventSourcedSetupCore share 5 non-incidental fields - consider mixin
+COMPOSITION_mixin|usermgmt/import_export.go|usermgmt.ImportUser and usermgmt.RegisterRequest share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|usermgmt/mysql_setup.go|usermgmt.MySQLSetupConfig and usermgmt.PostgresSetupConfig share 4 non-incidental fields - consider mixin
+COMPOSITION_mixin|usermgmt/postgres_setup.go|usermgmt.PostgresSetupConfig and usermgmt.SQLiteSetupConfig share 4 non-incidental fields - consider mixin
+COMPOSITION_mixin|usermgmt/sql_readmodel_extra.go|usermgmt.SQLMembershipReadModel and usermgmt.SQLTenantReadModel share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|usermgmt/sql_readmodel_extra.go|usermgmt.SQLTenantReadModel and usermgmt.SQLBotReadModel share 2 non-incidental fields - consider mixin
+COMPOSITION_mixin|usermgmt/webauthn/provider.go|webauthn.credentialData and usermgmt.webAuthnUserCred share 9 non-incidental fields - consider mixin
+COMPOSITION_mixin|usermgmt/webauthn/provider.go|webauthn.userData and usermgmt.webAuthnUserData share 3 non-incidental fields - consider mixin
+DO_service-locator|e2e/server/bridges.go|do.Invoke resolves dependencies ad-hoc, service-locator pattern couples business logic to the container
+DO_service-locator|examples/samber-do-demo/container.go|do.Invoke resolves dependencies ad-hoc, service-locator pattern couples business logic to the container
+DUPLICATE_TYPE|adminui/config.go|Duplicate struct 'NavEntry' with same signature as 1 other type(s)
+DUPLICATE_TYPE|adminui/routes.go|Duplicate struct 'Route' with same signature as 1 other type(s)
+DUPLICATE_TYPE|dashboardui/actor.go|Duplicate struct 'Actor' with same signature as 1 other type(s)
+DUPLICATE_TYPE|dashboardui/config.go|Duplicate struct 'NavEntry' with same signature as 1 other type(s)
+DUPLICATE_TYPE|dashboardui/routes.go|Duplicate struct 'Route' with same signature as 1 other type(s)
+DUPLICATE_TYPE|examples/basic/main.go|Duplicate struct 'createItemCmd' with same signature as 1 other type(s)
+DUPLICATE_TYPE|examples/basic/main.go|Duplicate struct 'item' with same signature as 1 other type(s)
+DUPLICATE_TYPE|examples/datastar-demo/domain_types.go|Duplicate struct 'CreateTodoCmd' with same signature as 1 other type(s)
+DUPLICATE_TYPE|examples/datastar-demo/domain_types.go|Duplicate struct 'TodoUpdatedPayload' with same signature as 1 other type(s)
+DUPLICATE_TYPE|examples/datastar-demo/domain_types.go|Duplicate struct 'UpdateTodoCmd' with same signature as 1 other type(s)
+DUPLICATE_TYPE|examples/datastar-demo/handlers_helpers.go|Duplicate struct 'Signals' with same signature as 1 other type(s)
+DUPLICATE_TYPE|examples/samber-do-demo/container.go|Duplicate struct 'helloCmd' with same signature as 1 other type(s)
+DUPLICATE_TYPE|examples/sync-demo/main.go|Duplicate struct 'noteForm' with same signature as 1 other type(s)
+DUPLICATE_TYPE|examples/sync-demo/main.go|Duplicate struct 'note' with same signature as 1 other type(s)
+DUPLICATE_TYPE|handler.go|Duplicate interface 'commandOptionApplier' with same signature as 2 other type(s)
+DUPLICATE_TYPE|handler.go|Duplicate interface 'queryOptionApplier' with same signature as 1 other type(s)
+DUPLICATE_TYPE|huma/enrich.go|Duplicate interface 'commandOptionApplier' with same signature as 2 other type(s)
+DUPLICATE_TYPE|huma/enrich.go|Duplicate interface 'queryOptionApplier' with same signature as 1 other type(s)
+DUPLICATE_TYPE|identity-model/commands.go|Duplicate struct 'ChangeDisplayNameCmd' with same signature as 1 other type(s)
+DUPLICATE_TYPE|identity-model/commands.go|Duplicate struct 'RenameTenantCmd' with same signature as 1 other type(s)
+DUPLICATE_TYPE|identity-model/credential.go|Duplicate struct 'CredentialCore' with same signature as 1 other type(s)
+DUPLICATE_TYPE|identity-model/external_account.go|Duplicate struct 'ExternalAccountCore' with same signature as 1 other type(s)
+DUPLICATE_TYPE|legalparty-model/gleif/gleif.go|Duplicate struct 'legalForm' with same signature as 1 other type(s)
+DUPLICATE_TYPE|legalparty-model/gleif/gleif.go|Duplicate struct 'refObject' with same signature as 1 other type(s)
+DUPLICATE_TYPE|systemadapter/views.go|Duplicate struct 'CredentialView' with same signature as 1 other type(s)
+DUPLICATE_TYPE|systemadapter/views.go|Duplicate struct 'ExternalAccountView' with same signature as 1 other type(s)
+DUPLICATE_TYPE|usermgmt/audit_context.go|Duplicate interface 'commandOptionApplier' with same signature as 2 other type(s)
+DUPLICATE_TYPE|usermgmt/webauthn/provider.go|Duplicate struct 'credentialData' with same signature as 1 other type(s)
+DUPLICATE_TYPE|usermgmt/webauthn_service.go|Duplicate struct 'webAuthnUserCred' with same signature as 1 other type(s)
+EXPLICIT_PANIC|openapi/builder.go|Explicit panic() call detected
+EXPLICIT_PANIC|recommended_middleware.go|Explicit panic() call detected
+EXPLICIT_PANIC|views.go|Explicit panic() call detected
+FLAG_PARAM|adminui/handler_tenants.go|transferRefusal: bool param "found", bool parameter is not last, positional confusion for callers. Move to end or use an options struct.
+FLAG_PARAM|app.go|buildHandlerConfigChecked: bool param "typeIsZero", bool parameter is not last, positional confusion for callers. Move to end or use an options struct.
+FLAG_PARAM|cmd/cqrs-htmx-upgrade/main.go|printReport: bool param "apply", multiple bool parameters, callers must memorize position (e.g. DoThing(true, false, true)). Consider an options struct or typed enum.
+FLAG_PARAM|cmd/cqrs-htmx-upgrade/main.go|printReport: bool param "verbose", multiple bool parameters, callers must memorize position (e.g. DoThing(true, false, true)). Consider an options struct or typed enum.
+FLAG_PARAM|cmd/cqrs-htmx-upgrade/main.go|runCLI: bool param "apply", multiple bool parameters, callers must memorize position (e.g. DoThing(true, false, true)). Consider an options struct or typed enum.
+FLAG_PARAM|cmd/cqrs-htmx-upgrade/main.go|runCLI: bool param "verbose", multiple bool parameters, callers must memorize position (e.g. DoThing(true, false, true)). Consider an options struct or typed enum.
+IFACE_COMPLETE|adminui/config.go|interface SSEHubStatsSource has only one implementer (setup.sseHubStats) with 2 methods, consider using the concrete type directly
+IFACE_COMPLETE|authztest/grant.go|interface Governor has only one implementer (usermgmt.Service) with 2 methods, consider using the concrete type directly
+IFACE_COMPLETE|identity-model/interfaces.go|interface LockoutStore has only one implementer (usermgmt.AccountLockout) with 3 methods, consider using the concrete type directly
+IFACE_COMPLETE|identity-model/interfaces.go|interface TOTPProvider has only one implementer (totp.Provider) with 2 methods, consider using the concrete type directly
+IFACE_COMPLETE|identity-model/interfaces.go|interface WebAuthnSessionStore has only one implementer (usermgmt.webauthnSessionStore) with 3 methods, consider using the concrete type directly
+IFACE_COMPLETE|usermgmt/oauth2.go|interface NonceStateStore has only one implementer (oauth2StateStore) with 2 methods, consider using the concrete type directly
+IFACE_COMPLETE|usermgmt/service_oauth2_extracted.go|interface nonceBeginner has only one implementer (oauth2.Provider) with 2 methods, consider using the concrete type directly
+INDEX_OUT_OF_RANGE|cmd/cqrs-htmx-upgrade/rewrite.go|Slice index 'i' access may panic if out of bounds
+INDEX_OUT_OF_RANGE|cmd/cqrs-htmx-upgrade/rewrite.go|Slice index 'last' access may panic if out of bounds
+INDEX_OUT_OF_RANGE|views.go|Slice index 'index' access may panic if out of bounds
+NIL_POINTER_DEREF|cmd/cqrs-htmx-upgrade/rewrite.go|Pointer dereference of 'out' may panic if nil
+PHANTOM-COLLISION|authz.go|concept 'action' (declared :29) flows into 'resource' slot of Enforce (:90); brand the slot to catch the mismatch
+PHANTOM-COLLISION|authz.go|concept 'domain' (declared :122) flows into 'subject' slot of Enforce (:90); brand the slot to catch the mismatch
+PHANTOM-COLLISION|authz.go|concept 'resource' (declared :29) flows into 'subject' slot of Enforce (:90); brand the slot to catch the mismatch
+PHANTOM-COLLISION|authztest/grant.go|concept 'ForeignTenant' (declared :61) flows into 'domain' slot of decide (:302); brand the slot to catch the mismatch
+PHANTOM-COLLISION|authztest/grant.go|concept 'Tenant' (declared :56) flows into 'domain' slot of decide (:302); brand the slot to catch the mismatch
+PHANTOM-COLLISION|examples/datastar-demo/domain_cqrs.go|concept 'todoID' (declared :28) flows into 'aggID' slot of appendDomainEvent (:68); brand the slot to catch the mismatch
+PHANTOM-COLLISION|identity-model/authz_decide.go|concept 'resource' (declared :14) flows into 'obj' slot of EnforceEx (:135); brand the slot to catch the mismatch
+PHANTOM-COLLISION|identity-model/fold.go|concept 'ActorID' (declared :114) flows into 'raw' slot of NewActorID (:185); brand the slot to catch the mismatch
+PHANTOM-COLLISION|scripts/checks/reexport_scanner.go|concept 'Name' (declared :38) flows into 'pkg' slot of namesTarget (:372); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/command_validation.go|concept 'email' (declared :53) flows into 'raw' slot of ParseEmail (:9); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/es_casbin_projection.go|concept 'ActorID' (declared :22) flows into 'subject' slot of addRolesFor (:163); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/es_casbin_projection.go|concept 'ActorID' (declared :22) flows into 'subject' slot of removeAllRolesInDomain (:232); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/es_casbin_projection.go|concept 'subject' (declared :163) flows into 'domain' slot of addRolesFor (:163); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/es_casbin_projection.go|concept 'subject' (declared :163) flows into 'domain' slot of removeAllRolesForDomain (:250); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/es_casbin_projection.go|concept 'TenantID' (declared :26) flows into 'domain' slot of addRolesFor (:163); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/es_casbin_projection.go|concept 'TenantID' (declared :26) flows into 'domain' slot of removeAllRolesInDomain (:232); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/es_membership_readmodel.go|concept 'ActorID' (declared :22) flows into 'raw' slot of NewActorID (:59); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/http.go|concept 'errMsg' (declared :348) flows into 'message' slot of writeError (:341); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/import_export.go|concept 'Email' (declared :27) flows into 'raw' slot of ParseEmail (:9); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/service_misc.go|concept 'email' (declared :53) flows into 'raw' slot of ParseEmail (:9); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/service_register.go|concept 'Email' (declared :27) flows into 'raw' slot of ParseEmail (:9); brand the slot to catch the mismatch
+PHANTOM-COLLISION|usermgmt/webauthn_http.go|concept 'UserID' (declared :8) flows into 'target' slot of requireSessionUserTarget (:17); brand the slot to catch the mismatch
+PHANTOM-COLLISION|views.go|concept 'selector' (declared :97) flows into 'target' slot of regionIndexFor (:388); brand the slot to catch the mismatch
+PHANTOM-PLUMBING|internal/hx/immutable.go|plumbing swap hazard: params #2 'errCode' and #3 'errMsg' share type string; brand them or disable rule PHANTOM-PLUMBING
+PHANTOM-TRANSPOSE|asset_serve.go|swap hazard: params #1 'name' and #2 'contentType' share type string; brand them
+PHANTOM-TRANSPOSE|authz_contract.go|swap hazard: params #1 'domain', #2 'resource' and #3 'action' share type string; brand them
+PHANTOM-TRANSPOSE|authz_contract.go|swap hazard: params #1 'subject', #2 'domain', #3 'resource' and #4 'action' share type string; brand them
+PHANTOM-TRANSPOSE|authz.go|swap hazard: params #1 'resource' and #2 'action' share type string; brand them
+PHANTOM-TRANSPOSE|authz.go|swap hazard: params #2 'resource' and #3 'action' share type string; brand them
+PHANTOM-TRANSPOSE|authz.go|swap hazard: params #2 'subject', #3 'domain', #4 'resource' and #5 'action' share type string; brand them
+PHANTOM-TRANSPOSE|authz.go|swap hazard: params #2 'subject', #3 'resource' and #4 'action' share type string; brand them
+PHANTOM-TRANSPOSE|datastar/patch.go|swap hazard: params #2 'message' and #3 'code' share type string; brand them
+PHANTOM-TRANSPOSE|examples/datastar-demo/domain_commands.go|swap hazard: params #1 'todoID' and #2 'title' share type string; brand them
+PHANTOM-TRANSPOSE|examples/middleware-showcase/main.go|swap hazard: params #1 'method' and #2 'path' share type string; brand them
+PHANTOM-TRANSPOSE|huma/options.go|swap hazard: params #1 'domain', #2 'resource' and #3 'action' share type string; brand them
+PHANTOM-TRANSPOSE|huma/options.go|swap hazard: params #1 'resource' and #2 'action' share type string; brand them
+PHANTOM-TRANSPOSE|identity-model/authz_decide.go|swap hazard: params #1 'subject', #2 'domain', #3 'resource' and #4 'action' share type string; brand them
+PHANTOM-TRANSPOSE|identity-model/authz.go|swap hazard: params #1 'sub', #2 'dom' and #3 'obj' share type string; brand them
+PHANTOM-TRANSPOSE|identity-model/commands.go|swap hazard: params #2 'email' and #3 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|identity-model/commands.go|swap hazard: params #2 'name' and #3 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|identity-model/commands.go|swap hazard: params #2 'provider', #3 'subject', #4 'email' and #5 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|identity-model/commands.go|swap hazard: params #2 'provider' and #3 'subject' share type string; brand them
+PHANTOM-TRANSPOSE|identity-model/external_account.go|swap hazard: params #1 'provider', #2 'subject', #3 'email' and #4 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|identity-model/user.go|swap hazard: params #2 'email' and #3 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|legalparty-model/address.go|swap hazard: params #1 'street', #2 'locality', #3 'postalCode' and #4 'region' share type string; brand them
+PHANTOM-TRANSPOSE|legalparty-model/billto.go|swap hazard: params #1 'tenantID' and #2 'reason' share type string; brand them
+PHANTOM-TRANSPOSE|openapi/builder.go|swap hazard: params #1 'title' and #2 'version' share type string; brand them
+PHANTOM-TRANSPOSE|partial.go|swap hazard: params #1 'id' and #2 'fragment' share type string; brand them
+PHANTOM-TRANSPOSE|response.go|swap hazard: params #1 'key' and #2 'value' share type string; brand them
+PHANTOM-TRANSPOSE|sse_broadcaster.go|swap hazard: params #1 'eventName' and #2 'data' share type string; brand them
+PHANTOM-TRANSPOSE|sync_openapi.go|swap hazard: params #2 'pullPath' and #3 'pushPath' share type string; brand them
+PHANTOM-TRANSPOSE|systemadapter/queries.go|swap hazard: params #3 'provider' and #4 'subject' share type string; brand them
+PHANTOM-TRANSPOSE|systemadapter/queries.go|swap hazard: params #3 'subject', #4 'domain' and #5 'action' share type string; brand them
+PHANTOM-TRANSPOSE|systemadapter/queries.go|swap hazard: params #3 'subject' and #4 'domain' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/es_commands.go|swap hazard: params #2 'email' and #3 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/es_commands.go|swap hazard: params #2 'provider', #3 'subject', #4 'email' and #5 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/es_commands.go|swap hazard: params #2 'provider' and #3 'subject' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/es_readmodel.go|swap hazard: params #1 'provider' and #2 'subject' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/es_tenant_commands.go|swap hazard: params #2 'name' and #3 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/external_account.go|swap hazard: params #1 'provider', #2 'subject', #3 'email' and #4 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/oauth2.go|swap hazard: params #1 'state', #2 'provider', #3 'pkceVerifier' and #4 'nonce' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/oauth2.go|swap hazard: params #1 'state', #2 'provider' and #3 'pkceVerifier' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/oauth2/provider.go|swap hazard: params #2 'providerName', #3 'code', #4 'pkceVerifier' and #5 'nonce' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/oauth2/provider.go|swap hazard: params #2 'providerName', #3 'code' and #4 'pkceVerifier' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/oauth2/provider.go|swap hazard: params #2 'providerName' and #3 'state' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/service_login.go|swap hazard: params #2 'sub', #3 'dom' and #4 'obj' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/service_oauth2_extracted.go|swap hazard: params #2 'provider', #3 'code' and #4 'state' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/service_oauth2.go|swap hazard: params #2 'provider', #3 'code' and #4 'state' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/system_exports.go|swap hazard: params #2 'email' and #3 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/system_exports.go|swap hazard: params #2 'name' and #3 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/system_exports.go|swap hazard: params #2 'provider', #3 'subject', #4 'email' and #5 'displayName' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/system_exports.go|swap hazard: params #2 'provider' and #3 'subject' share type string; brand them
+PHANTOM-TRANSPOSE|usermgmt/user.go|swap hazard: params #2 'email' and #3 'displayName' share type string; brand them
