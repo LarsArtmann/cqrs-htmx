@@ -26,6 +26,10 @@ type failingSSEStore struct {
 	err error
 }
 
+// newBroadcaster returns a fresh SSE hub that closes when the test ends. The
+// cleanup runs after the test function's own defers, so a test that also
+// defers b.Close() closes twice; that is harmless, because a second Close
+// walks an empty subscriber map (go-sse v0.7.0, fanOut.Close).
 func newBroadcaster(t *testing.T) *sse.Broadcaster[sse.Event] {
 	t.Helper()
 
