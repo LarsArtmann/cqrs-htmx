@@ -289,6 +289,12 @@ landed tree with one flag set (§f8).
   Root gained 2 on lines older than both waves and setup gained 1 on a
   2026-12-27 line of another lane; the dashboardui gain is closed above, so
   the next receipt should read 461.
+- After landing, `nix run .#check-modules` on the shared tree: 128 of 128
+  legs. The first run of the evening showed two reds that no wave caused, and
+  both were closed on the spot: `dashboardui/assets/dashboard-tw.css` still
+  carried one class token of the templ-components v1.30.0 era (the 2026-12-27
+  bump to v1.30.1 had not rebuilt it), and an empty VCS cache skeleton from
+  2026-12-27 sat in the module cache.
 
 **Open, for the owner:** the acceptance-baseline gate and the house threshold
 (g-2 and g-3; the decision rides the "art-dupl round-3 tails" row).
