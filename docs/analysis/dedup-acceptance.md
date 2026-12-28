@@ -189,6 +189,12 @@ behavior-preserving (module suites green with `-race`, pinned lint at 0 issues).
   users and audit pages; `auditChip` deleted), `sortLink`, `roleEditorCell`,
   `mergeSurvivorFields` (three merge forms), `primaryLoadingSubmit`,
   `auditChangeMark`, `auditEmailCell`, `auditWhenCell`.
+- adminui users list sort links (follow-through, 2026-12-28): `userSortOptions`
+  (util.go; the value and label key of every ordering, read by the URL parser
+  and by the links) and `userSortLinks` (users.templ; five hardcoded link rows
+  became one loop over that table, and the "Sort" word plus the five labels
+  speak through the label seam: new keys `label.sort.default`, `email`,
+  `display_name`, `created`, `recent`).
 - authztest: `GrantSuite.arrange` (verify, grant, prove the grant; the
   isolation and revocation proofs).
 - setup tests: `mustNewBundle` (one per test package; 40 sites, plus
@@ -248,7 +254,12 @@ behavior-preserving (module suites green with `-race`, pinned lint at 0 issues).
 ## Verification 2026-12-19 (wave 2)
 
 - `art-dupl --sort total-tokens -t 2 --suggest-generics --type-aware`: shown
-  groups 154 before the wave, 130 after (wave 1 had taken 160 to 154).
+  groups 154 before the wave, 130 after (wave 1 had taken 160 to 154), 129
+  groups and 305 clones after the sort-link follow-up.
+- At the skill's canonical `-t 5`: 3 groups after the wave (accent-color
+  twins, users sort links, SQL tombstone handlers), 2 after the follow-up.
+  Both survivors are recorded under "Accepted": the twins wait on the
+  TODO_LIST row, the tombstone handlers are accepted outright.
 - `GOEXPERIMENT=jsonv2 go test ./... -count=1 -race` in root, usermgmt,
   usermgmt/webauthn, dashboardui, adminui, setup and authztest: all `ok`.
 - golangci-lint 2.15.0 (the pinned devShell binary) in root, usermgmt,
