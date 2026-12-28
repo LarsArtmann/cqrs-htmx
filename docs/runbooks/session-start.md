@@ -10,6 +10,11 @@ nix run .#check-release-train -- --refresh-cache --strict-lag 0   # 4. has upstr
 bash scripts/checks/check-docs-tail-budget.sh --ratchet && bash scripts/checks/check-docs-corpus-budget.sh --ratchet && bash scripts/checks/check-conflict-markers.sh   # 5. one line, ~5s: the docs ratchets + conflict markers — the 18:35 closeout shipped BOTH ratchets red unnoticed (found only by the next session's report ritual); make the start-check the habit (18-49 report §f30)
 ```
 
+> **Cache-disk probe before any heavy run:** `df -h /mnt/buildcache`. The Go build
+> cache disk fills within hours under fleet load (100% on 2026-12-04, and again at the
+> start of the 2026-12-19 dedup session), and a full disk fails builds with misleading
+> errors before it fails loudly; `go clean -cache` reclaims (gotcha 81).
+>
 > **One writer per worktree.** The daemon commits whatever branch is checked out in the
 > shared tree, so a second session working there collects work it never wrote. Start
 > queue/release work in a dedicated worktree (`git worktree add /tmp/cqrs-work -b <branch>`.
