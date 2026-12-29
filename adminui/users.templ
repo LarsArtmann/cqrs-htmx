@@ -112,10 +112,10 @@ templ usersContent(p pageData, d usersListData, sort string) {
 			BaseProps: utils.BaseProps{Class: classNoUnderline},
 		})
 		// The filtered exports render only while the view is actually
-			// narrowed (search, chip, or sort): with nothing active they would
-			// duplicate the full export above, so the toolbar stays honest about
-			// which button does what. The hrefs carry the CURRENT filter set via
-			// userListURL, so the file matches what the list shows.
+		// narrowed (search, chip, or sort): with nothing active they would
+		// duplicate the full export above, so the toolbar stays honest about
+		// which button does what. The hrefs carry the CURRENT filter set via
+		// userListURL, so the file matches what the list shows.
 		if d.Search != "" || d.Filter != userFilterNone || sort != "" {
 			@display.Button(display.ButtonProps{
 				Text:      p.label(labelActionExportFCsv),
@@ -323,7 +323,6 @@ templ usersTableContent(p pageData, d usersListData, sort ...string) {
 		@listPager(userListURL(d.BasePath+"/users", d, d.Filter, pagerSortOf(sort)), d.Page, d.TotalPages)
 	}
 }
-
 
 // usersRows renders the users list body rows. data-sort-* carries the
 // client-sort vocabulary (T17 F126): admin.js reads these per row — no
@@ -536,27 +535,27 @@ templ userNewContent(p pageData, basePath string) {
 			<form hx-post={ basePath + "/users" } hx-target="this">
 				<div class="mb-4">
 					@forms.Input(forms.InputProps{
-					BaseProps:  utils.BaseProps{ID: "email"},
-					Name:       "email",
-					Type:       forms.InputEmail,
-					Placeholder: "ada@example.com",
-					Required:   true,
-					Label:      p.label(labelFormNewEmail),
-					HelpText:   p.label(labelFormNewEmailHelp),
-				})
+						BaseProps:   utils.BaseProps{ID: "email"},
+						Name:        "email",
+						Type:        forms.InputEmail,
+						Placeholder: "ada@example.com",
+						Required:    true,
+						Label:       p.label(labelFormNewEmail),
+						HelpText:    p.label(labelFormNewEmailHelp),
+					})
 				</div>
 				<div class="mb-4">
 					@forms.Input(forms.InputProps{
-						BaseProps:  utils.BaseProps{ID: "display_name"},
-						Name:       "display_name",
+						BaseProps:   utils.BaseProps{ID: "display_name"},
+						Name:        "display_name",
 						Placeholder: "Ada Lovelace",
-						Label:      p.label(labelFormNewDisplayName),
-						HelpText:   p.label(labelFormNewDisplayNameHelp),
+						Label:       p.label(labelFormNewDisplayName),
+						HelpText:    p.label(labelFormNewDisplayNameHelp),
 					})
 				</div>
 				<div class="mb-4 rounded-md bg-gray-50 px-3.5 py-2.5 text-xs text-gray-500">
 					The panel cannot set credentials: passwordless users enroll their own
-				passkey or sign in via a configured OAuth2 provider that matches this email.
+					passkey or sign in via a configured OAuth2 provider that matches this email.
 				</div>
 				<div class="flex gap-2.5">
 					@display.Button(display.ButtonProps{Text: p.label(labelActionCreateUser), Type: display.ButtonHTMLSubmit, Variant: display.ButtonPrimary})
@@ -636,13 +635,13 @@ templ userDetailContent(p pageData, d userDetailData) {
 		@credentialRestoreCard(p, d)
 	}
 	if d.AuthMethods.HasOAuth2 {
-			@externalAccountsCard(p, d)
-		}
+		@externalAccountsCard(p, d)
+	}
 	@platformAccessCard(p, d)
 	@tenantAccessCard(p, d)
 	@userTimelineCard(d)
 	@display.Card(display.CardProps{
-		Header: dangerZoneHeader(),
+		Header:    dangerZoneHeader(),
 		BaseProps: utils.BaseProps{Attrs: templ.Attributes{"data-sync-target": ""}},
 	}) {
 		<div class="flex flex-wrap items-center justify-between gap-3.5">
@@ -694,9 +693,9 @@ templ userSupportActions(p pageData, d userDetailData) {
 	<div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-gray-50 px-3.5 py-2.5 dark:bg-gray-800/50">
 		<span class="text-xs text-gray-500 dark:text-gray-400">Support: copy the account facts as JSON for tickets and API calls.</span>
 		@display.Button(display.ButtonProps{
-			Text:      p.label(labelActionCopyJSON),
-			Variant:   display.ButtonSecondary,
-			Size:      display.ButtonSizeSM,
+			Text:    p.label(labelActionCopyJSON),
+			Variant: display.ButtonSecondary,
+			Size:    display.ButtonSizeSM,
 			BaseProps: utils.BaseProps{Attrs: templ.Attributes{
 				"data-copy-json":  userCopyJSON(d),
 				"data-copy-ok":    p.label(labelActionCopyJSONOk),
@@ -720,11 +719,11 @@ templ profileEditCard(p pageData, d userDetailData) {
 		// raises beforeunload ONLY while something actually differs.
 		<form hx-post={ d.BasePath + "/users/" + d.User.ID.Get().String() + "/display-name" } hx-target="this" class="mb-4" data-dirty-guard>
 			@forms.Input(forms.InputProps{
-				BaseProps: utils.BaseProps{ID: "display_name", Class: "mb-2"},
-				Name:       "display_name",
-				Value:      d.User.DisplayName,
+				BaseProps:   utils.BaseProps{ID: "display_name", Class: "mb-2"},
+				Name:        "display_name",
+				Value:       d.User.DisplayName,
 				Placeholder: p.label(labelFormProfileDisplayName),
-				Label:      p.label(labelFormProfileDisplayName),
+				Label:       p.label(labelFormProfileDisplayName),
 			})
 			@display.Button(display.ButtonProps{
 				Text:    p.label(labelActionSaveDisplayName),
@@ -735,13 +734,13 @@ templ profileEditCard(p pageData, d userDetailData) {
 		</form>
 		<form hx-post={ d.BasePath + "/users/" + d.User.ID.Get().String() + "/email" } hx-target="this" data-dirty-guard>
 			@forms.Input(forms.InputProps{
-				BaseProps: utils.BaseProps{ID: "email", Class: "mb-2"},
-				Name:       "email",
-				Type:       forms.InputEmail,
-				Value:      d.User.Email,
+				BaseProps:   utils.BaseProps{ID: "email", Class: "mb-2"},
+				Name:        "email",
+				Type:        forms.InputEmail,
+				Value:       d.User.Email,
 				Placeholder: "email@example.com",
-				Label:      p.label(labelFormProfileEmail),
-				HelpText:   p.label(labelFormProfileEmailHelp),
+				Label:       p.label(labelFormProfileEmail),
+				HelpText:    p.label(labelFormProfileEmailHelp),
 			})
 			@display.Button(display.ButtonProps{
 				Text:    p.label(labelActionSaveEmail),
@@ -786,7 +785,7 @@ templ passkeysCard(p pageData, d userDetailData) {
 // WebAuthn at all (same probe gate as the Passkeys card).
 templ credentialRestoreCard(p pageData, d userDetailData) {
 	@display.Card(display.CardProps{
-		Title: "Restore a passkey from backup",
+		Title:     "Restore a passkey from backup",
 		BaseProps: utils.BaseProps{Class: "mb-4 print:hidden"},
 	}) {
 		<form class="px-4 py-3 space-y-2" method="post" action={ d.BasePath + "/users/" + d.User.ID.Get().String() + "/credentials/restore" } data-dirty-guard>
@@ -798,7 +797,7 @@ templ credentialRestoreCard(p pageData, d userDetailData) {
 				class={ "block w-full rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-xs " + metadataTextClass }
 				placeholder={ `{ "id": "…", "public_key": "…", … }` }
 				spellcheck="false"
-			/>
+			></textarea>
 			<div class="flex justify-end">
 				@display.Button(display.ButtonProps{
 					Text:    p.label(labelActionRestoreCredential),
@@ -874,11 +873,11 @@ templ selfServiceCard(p pageData, d userDetailData) {
 		</div>
 		<form hx-post={ d.BasePath + "/users/" + d.User.ID.Get().String() + "/display-name" } hx-target="this" class="mb-4" data-dirty-guard>
 			@forms.Input(forms.InputProps{
-				BaseProps: utils.BaseProps{ID: "self_display_name", Class: "mb-2"},
-				Name:       "display_name",
-				Value:      d.User.DisplayName,
+				BaseProps:   utils.BaseProps{ID: "self_display_name", Class: "mb-2"},
+				Name:        "display_name",
+				Value:       d.User.DisplayName,
 				Placeholder: p.label(labelFormSelfDisplayName),
-				Label:      p.label(labelFormSelfDisplayName),
+				Label:       p.label(labelFormSelfDisplayName),
 			})
 			@display.Button(display.ButtonProps{
 				Text:    p.label(labelActionSaveDisplayName),
@@ -950,10 +949,10 @@ templ platformAccessCard(p pageData, d userDetailData) {
 				for _, role := range d.GrantableAdminRoles {
 					@forms.Checkbox(forms.CheckboxProps{
 						BaseProps: utils.BaseProps{ID: "role-" + string(role)},
-						Name:       "roles",
-						Value:      string(role),
-						Label:      string(role),
-						Checked:    hasRole(d.PlatformRoles, role),
+						Name:      "roles",
+						Value:     string(role),
+						Label:     string(role),
+						Checked:   hasRole(d.PlatformRoles, role),
 					})
 				}
 			</div>
@@ -1054,11 +1053,11 @@ templ userDetailAvatar(d userDetailData) {
 // operations are the SAME membership commands the tenant roster dispatches —
 // one authority path, whichever side the admin starts from.
 templ tenantAccessCard(p pageData, d userDetailData) {
-@display.Card(display.CardProps{
-	Title:     "Tenant access",
-	Padding:   display.CardPaddingNone,
-	BaseProps: utils.BaseProps{Class: "mb-4", Attrs: templ.Attributes{"data-sync-target": ""}},
-}) {
+	@display.Card(display.CardProps{
+		Title:     "Tenant access",
+		Padding:   display.CardPaddingNone,
+		BaseProps: utils.BaseProps{Class: "mb-4", Attrs: templ.Attributes{"data-sync-target": ""}},
+	}) {
 		if len(d.TenantAccess) == 0 {
 			<div class="px-4 py-3 text-sm text-gray-500">
 				This user is not a member of any tenant yet. Grant access below to scope
