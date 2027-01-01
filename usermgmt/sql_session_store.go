@@ -331,8 +331,7 @@ func (s *SQLSessionStore) Find(ctx context.Context, token string) (*Session, err
 		return nil, ErrSessionNotFound
 	}
 	if err != nil {
-		return nil, errorfamily.WrapTransient(err, "usermgmt.sql_session.find_failed", "find session").
-			WithContext("token", token)
+		return nil, errorfamily.WrapTransient(err, "usermgmt.sql_session.find_failed", "find session")
 	}
 
 	origin, err := unmarshalSessionOrigin(originType.String, originData.String)

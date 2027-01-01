@@ -3,9 +3,12 @@ package usermgmt
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/larsartmann/go-error-family"
 	_ "modernc.org/sqlite"
 )
 
@@ -33,6 +36,30 @@ func TestSQLSessionStore_Contract(t *testing.T) {
 		t.Helper()
 		return newTestSQLiteSessionStore(t)
 	})
+}
+
+func TestSQLSessionStore_FindFailureDoesNotExposeBearerToken(t *testing.T) {
+	store := newTestSQLiteSessionStore(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	const token = "fixture-session-bearer"
+	_, err := store.Find(ctx, token)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected canceled database lookup, got %v", err)
+	}
+	failure, ok := errors.AsType[*errorfamily.Error](err)
+	if !ok || failure.Code() != "usermgmt.sql_session.find_failed" {
+		t.Fatal("expected the classified SQL session lookup failure")
+	}
+	if strings.Contains(err.Error(), token) {
+		t.Error("session bearer token leaked into the error message")
+	}
+	for _, value := range failure.ErrorContext() {
+		if strings.Contains(value, token) {
+			t.Fatal("session bearer token leaked into structured error context")
+		}
+	}
 }
 
 func TestInMemorySessionStore_Contract(t *testing.T) {
