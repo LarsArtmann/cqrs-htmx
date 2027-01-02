@@ -73,7 +73,7 @@ func snapshotMissingPage(p pageData, streamType, streamID string) templ.Componen
 		templ_7745c5c3_Err = layout(p, emptyStatePanel(
 			icons.ArchiveBox,
 			"No snapshot found",
-			"No snapshot exists for "+streamType+"/"+truncate(streamID, snapshotIDWidth)+".",
+			"No snapshot exists for "+streamType+"/"+shortenStreamID(streamID, snapshotIDWidth)+".",
 		)).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
