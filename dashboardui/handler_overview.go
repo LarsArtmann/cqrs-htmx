@@ -71,6 +71,60 @@ func truncate(s string, n int) string {
 	return cut + "..."
 }
 
+// shortenStreamID shortens a stream id for a fixed-width cell while keeping
+// the part that tells streams apart: the tail. Stream ids carry their
+// identity at the end — `balance:<provider>:<balanceID>` keys, and ULIDs
+// whose leading characters are only a millisecond timestamp — so a head cut
+// renders two streams of one provider or one millisecond as the same text.
+// A `:`-separated kind prefix that fits in half of n stays in front of the
+// ellipsis (`balance:...<tail>`); the tail takes the rest, preferring whole
+// trailing segments and otherwise keeping the last runes of the id. Like
+// truncate, n counts the id's kept runes and the ellipsis is added on top.
+func shortenStreamID(id string, n int) string {
+	r := []rune(id)
+	if len(r) <= n {
+		return id
+	}
+
+	kind := streamIDKindRunes(r, n/2)
+
+	return string(r[:kind]) + "..." + trailingSegments(r[kind:], n-kind)
+}
+
+// streamIDKindRunes returns the length of the longest `:`-terminated leading
+// segment run of r that fits in max runes (`balance:wise:` before
+// `balance:`), or 0 when r has no separator or none fits.
+func streamIDKindRunes(r []rune, max int) int {
+	for i := len(r) - 1; i >= 0; i-- {
+		if r[i] == ':' && i+1 <= max {
+			return i + 1
+		}
+	}
+
+	return 0
+}
+
+// trailingSegments returns the longest suffix of r that starts right after a
+// `:` separator and fits in budget runes, so a cut falls between segments;
+// when the final segment alone is longer, the last budget runes of r.
+func trailingSegments(r []rune, budget int) string {
+	if budget <= 0 {
+		return ""
+	}
+
+	if budget >= len(r) {
+		return string(r)
+	}
+
+	for i := len(r) - budget - 1; i < len(r); i++ {
+		if r[i] == ':' {
+			return string(r[i+1:])
+		}
+	}
+
+	return string(r[len(r)-budget:])
+}
+
 // pathSeg escapes a free-text URL path segment (projection name, stream
 // name). Go's ServeMux decodes the escape again in PathValue, so names with
 // spaces or slashes round-trip through routes that would otherwise 404 or
