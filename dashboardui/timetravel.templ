@@ -30,17 +30,19 @@ templ streamListingContent(p pageData, listings []listing.StreamListing, page pa
 		@rawDataTable(
 			plainHeaders("Type", "ID", "Current Version", ""),
 			"",
-			streamListingRows(p.BasePath, listings, config),
+			streamListingRows(p.BasePath, p.Nonce, listings, config),
 		)
 		@paginationNav(p.BasePath, config.pagePath, page, "")
 	}
 }
 
-templ streamListingRows(basePath string, listings []listing.StreamListing, config streamListPageConfig) {
+templ streamListingRows(basePath, nonce string, listings []listing.StreamListing, config streamListPageConfig) {
 	for _, l := range listings {
 		<tr>
 			<td>{ string(l.Type) }</td>
-			<td class="mono">{ truncate(l.ID.String(), listIDWidth) }</td>
+			<td>
+				<span class="mono" title={ l.ID.Get() }>{ shortenStreamID(l.ID.Get(), listIDWidth) }</span> @copyButton(l.ID.Get(), "", nonce)
+			</td>
 			<td>{ l.Version.String() }</td>
 			<td>@buttonLink(config.linkText, basePath+config.linkPath+"/"+string(l.Type)+"/"+l.ID.String(), "", display.ButtonSecondary, false)</td>
 		</tr>
