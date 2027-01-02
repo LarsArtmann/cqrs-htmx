@@ -1,5 +1,4 @@
-// Generic statusui HTMX poll helper: ETag/304 dedup, server-clock ages,
-// checked-at clock, and stall banner.
+// Generic statusui HTMX poll helper: ETag/304 dedup, server-clock ages, checked-at clock, stall banner.
 (function () {
   "use strict";
   if (window.statusuiPoll) return;
@@ -7,24 +6,15 @@
 
   const [MINUTE, HOUR, DAY, TICK_MS, CLOCK_STEP_MS, NOT_MODIFIED] = [60, 3600, 86400, 15000, 1000, 304];
   const byId = (id) => document.getElementById(id);
-  const pathOf = (v) => {
-    if (!v) return null;
-    try { return new URL(v, window.location.href).pathname; } catch (_) { return v; }
-  };
-  const statusPath = () => {
-    const r = byId("status");
-    return r ? pathOf(r.getAttribute("hx-get")) : null;
-  };
+  const pathOf = (v) => { if (!v) return null; try { return new URL(v, window.location.href).pathname; } catch (_) { return v; } };
+  const statusPath = () => { const r = byId("status"); return r ? pathOf(r.getAttribute("hx-get")) : null; };
   const isStatusPoll = (e) => {
     const target = statusPath();
     if (!target) return false;
     const d = e.detail || {};
     return pathOf((d.requestConfig || d).path) === target || pathOf((d.pathInfo || {}).requestPath) === target;
   };
-  const shownVersion = () => {
-    const b = byId("status-body");
-    return b ? b.getAttribute("data-version") : null;
-  };
+  const shownVersion = () => { const b = byId("status-body"); return b ? b.getAttribute("data-version") : null; };
 
   let checkedAt = Date.now();
   let serverOffset = null;
@@ -57,10 +47,8 @@
     if (isNaN(stamped)) return;
     const received = Date.now(), perf = performance.now();
     const candidate = stamped + 500 - received;
-    const stepped = clockSample !== null &&
-      Math.abs(received - clockSample.wall - (perf - clockSample.perf)) >= CLOCK_STEP_MS;
-    serverOffset = clockSample !== null && !stepped && serverOffset !== null
-      ? Math.max(candidate, serverOffset) : candidate;
+  const stepped = clockSample !== null && Math.abs(received - clockSample.wall - (perf - clockSample.perf)) >= CLOCK_STEP_MS;
+  serverOffset = clockSample !== null && !stepped && serverOffset !== null ? Math.max(candidate, serverOffset) : candidate;
     clockSample = { wall: received, perf: perf };
   }
 
