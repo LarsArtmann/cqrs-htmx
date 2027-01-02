@@ -38,8 +38,8 @@ var _ = Describe("shortenStreamID", func() {
 			b := shortenStreamID("balance:wise:01JZK3V8M2QWERTYUIOPASDFGX", eventIDWidth)
 
 			Expect(a).NotTo(Equal(b))
-			Expect(a).To(HaveSuffix("...DFGH"))
-			Expect(b).To(HaveSuffix("...DFGX"))
+			Expect(a).To(HaveSuffix("...TYUIOPASDFGH"))
+			Expect(b).To(HaveSuffix("...TYUIOPASDFGX"))
 		})
 
 		It("produces valid UTF-8 for multi-byte ids", func() {
