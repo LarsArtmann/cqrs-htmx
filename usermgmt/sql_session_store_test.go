@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/larsartmann/go-error-family"
+	errorfamily "github.com/larsartmann/go-error-family"
 	_ "modernc.org/sqlite"
 )
 
