@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	identitymodel "github.com/larsartmann/cqrs-htmx/identity-model/v4"
 	"github.com/larsartmann/go-cqrs-lite/event/v4"
 	"github.com/larsartmann/go-cqrs-lite/id/v4"
 	"github.com/larsartmann/go-cqrs-lite/storage/v4"
@@ -19,6 +20,11 @@ import (
 
 // SQLSessionStore implements SessionStore using a SQL database.
 // It works with any database/sql-compatible driver (Postgres, SQLite, MySQL).
+//
+// The token is never persisted: the primary key holds its SHA-256 digest
+// ([identitymodel.SessionTokenHash]) — the same digest the audit journal records
+// for the session — so a copy of the database is not a set of live sessions.
+// [NewSQLSessionStore] migrates a table created by an earlier version in place.
 //
 // Call [NewSQLSessionStore] to create and auto-migrate the schema.
 //
@@ -98,6 +104,13 @@ func NewSQLSessionStore(ctx context.Context, db *sql.DB, dialect string) (*SQLSe
 			"migrate session origin columns",
 		)
 	}
+	if err := s.migrateTokenHashColumn(ctx, dialect); err != nil {
+		return nil, errorfamily.WrapTransient(
+			err,
+			"usermgmt.sql_session.migrate_failed",
+			"migrate session token hashes",
+		)
+	}
 	return s, nil
 }
 
@@ -107,7 +120,7 @@ func (s *SQLSessionStore) migrateSessions(ctx context.Context, dialect string) e
 	case dialectPostgres, dialectPgx:
 		ddl = `
 		CREATE TABLE IF NOT EXISTS user_sessions (
-			token       TEXT PRIMARY KEY,
+			token_hash  TEXT PRIMARY KEY,
 			user_id     TEXT NOT NULL,
 			created_at  TIMESTAMPTZ NOT NULL,
 			expires_at  TIMESTAMPTZ NOT NULL,
@@ -119,7 +132,7 @@ func (s *SQLSessionStore) migrateSessions(ctx context.Context, dialect string) e
 	case dialectSQLite, dialectSQLite3:
 		ddl = `
 		CREATE TABLE IF NOT EXISTS user_sessions (
-			token       TEXT PRIMARY KEY,
+			token_hash  TEXT PRIMARY KEY,
 			user_id     TEXT NOT NULL,
 			created_at  DATETIME NOT NULL,
 			expires_at  DATETIME NOT NULL,
@@ -131,7 +144,7 @@ func (s *SQLSessionStore) migrateSessions(ctx context.Context, dialect string) e
 	case dialectMySQL:
 		ddl = `
 		CREATE TABLE IF NOT EXISTS user_sessions (
-			token       VARCHAR(255) PRIMARY KEY,
+			token_hash  VARCHAR(255) PRIMARY KEY,
 			user_id     VARCHAR(255) NOT NULL,
 			created_at  DATETIME(3) NOT NULL,
 			expires_at  DATETIME(3) NOT NULL,
@@ -192,6 +205,232 @@ func (s *SQLSessionStore) migrateOriginColumns(ctx context.Context, dialect stri
 
 func isDuplicateColumnErr(err error) bool {
 	return err != nil && strings.Contains(strings.ToLower(err.Error()), "duplicate column")
+}
+
+// Key-column names of the user_sessions table. The NAME of the key column is
+// the token-hash migration's state: a table has either the legacy sessionTokenCol
+// or the current sessionTokenHashCol, never an ambiguous row.
+// sessionTokenHashedCol is the per-row progress marker that exists only while
+// the migration is running.
+const (
+	sessionTokenCol       = "token"
+	sessionTokenHashCol   = "token_hash"
+	sessionTokenHashedCol = "token_hashed"
+)
+
+// sessionTokenHash is the storage key for a session token: the base64url
+// SHA-256 digest from [identitymodel.SessionTokenHash], the same value the audit
+// journal records for the session. Routing every key through this one name is
+// what keeps a row and the journal correlated by construction.
+func sessionTokenHash(token string) string {
+	return identitymodel.SessionTokenHash(token)
+}
+
+// migrateTokenHashColumn upgrades a user_sessions table created before the store
+// stopped persisting clear tokens, in place and without logging anybody out:
+// each legacy row's key becomes the digest of the token it held, and because the
+// digest is deterministic a lookup by that same token finds the same row before
+// and after.
+//
+// The NAME of the key column is the migration state — a table has either the
+// legacy `token` column or the current `token_hash` column, never an ambiguous
+// row — so no version table is needed and every step is re-run safe. That is
+// what makes the migration survivable on MySQL, which cannot roll back DDL:
+// instead of one transaction, rows are hashed one guarded UPDATE at a time
+// (`token_hashed IS NULL` in both the selection and the write), so an
+// interrupted, concurrent or repeated run can never double-hash a row and simply
+// resumes where it stopped. The token_hashed progress column exists only between
+// the first step and the last one.
+//
+// Rolling deploys must finish the migration with a single writer version: an
+// older binary sharing the table keeps inserting clear tokens until the rename,
+// after which its INSERT fails loudly with a SQL error instead of storing a
+// session that no lookup could ever find.
+func (s *SQLSessionStore) migrateTokenHashColumn(ctx context.Context, dialect string) error {
+	hasHash, err := s.hasSessionColumn(ctx, dialect, sessionTokenHashCol)
+	if err != nil {
+		return err
+	}
+	if hasHash {
+		// The table is current; only the progress column of a run that stopped
+		// between the rename and the drop may be left over.
+		return s.dropTokenHashedColumnIfPresent(ctx, dialect)
+	}
+	hasLegacy, err := s.hasSessionColumn(ctx, dialect, sessionTokenCol)
+	if err != nil {
+		return err
+	}
+	if !hasLegacy {
+		return errorfamily.Newf(event.Rejection, "usermgmt.sql_session.token_column_missing",
+			"user_sessions has neither a token nor a token_hash column")
+	}
+	if err := s.hashLegacySessionTokens(ctx, dialect); err != nil {
+		return err
+	}
+
+	// The rename carries the primary key with it.
+	rename := "ALTER TABLE user_sessions RENAME COLUMN " + sessionTokenCol + " TO " + sessionTokenHashCol
+	if dialect == dialectMySQL {
+		rename = "ALTER TABLE user_sessions CHANGE COLUMN " + sessionTokenCol + " " + sessionTokenHashCol +
+			" VARCHAR(255) NOT NULL"
+	}
+	if _, err := s.db.ExecContext(ctx, rename); err != nil {
+		return errorfamily.WrapTransient(err, "usermgmt.sql_session.rename_token_column_failed",
+			"rename session token column")
+	}
+	return s.dropTokenHashedColumn(ctx)
+}
+
+// hasSessionColumn reports whether the user_sessions table has the named column.
+// It is the probe migrateTokenHashColumn reads the migration state with.
+func (s *SQLSessionStore) hasSessionColumn(ctx context.Context, dialect, column string) (bool, error) {
+	var query string
+	switch dialect {
+	case dialectSQLite, dialectSQLite3:
+		query = `SELECT COUNT(*) FROM pragma_table_info('user_sessions') WHERE name = ` + s.placeholder(1)
+	case dialectPostgres, dialectPgx:
+		query = `SELECT COUNT(*) FROM information_schema.columns
+			WHERE table_schema = current_schema() AND table_name = 'user_sessions'
+				AND column_name = ` + s.placeholder(1)
+	case dialectMySQL:
+		query = `SELECT COUNT(*) FROM information_schema.columns
+			WHERE table_schema = DATABASE() AND table_name = 'user_sessions'
+				AND column_name = ` + s.placeholder(1)
+	default:
+		return false, errorfamily.Newf(event.Rejection, "usermgmt.sql_session.unsupported_dialect",
+			"unsupported dialect %q: use postgres, pgx, sqlite, sqlite3, or mysql", dialect).
+			WithContext("dialect", dialect)
+	}
+	var found int
+	if err := s.db.QueryRowContext(ctx, query, column).Scan(&found); err != nil {
+		return false, errorfamily.WrapTransient(err, "usermgmt.sql_session.inspect_column_failed",
+			"inspect session column")
+	}
+	return found > 0, nil
+}
+
+// hashLegacySessionTokens rewrites every still-clear key of a legacy table to
+// its digest: add the progress column, hash each pending row with a guarded
+// UPDATE, then prove nothing was left behind. A row that is still clear after
+// the pass was inserted by another writer (an older binary) meanwhile, and the
+// rename is withheld — it would turn that row into a session no lookup finds.
+func (s *SQLSessionStore) hashLegacySessionTokens(ctx context.Context, dialect string) error {
+	if err := s.addTokenHashedColumn(ctx, dialect); err != nil {
+		return err
+	}
+	clearTokens, err := s.loadUnhashedTokens(ctx)
+	if err != nil {
+		return err
+	}
+
+	p1 := s.placeholder(1)
+	p2 := s.placeholder(2)
+	for _, clearToken := range clearTokens {
+		digest := sessionTokenHash(clearToken)
+		if _, err := s.db.ExecContext(ctx,
+			`UPDATE user_sessions SET `+sessionTokenCol+` = `+p1+`, `+sessionTokenHashedCol+` = 1
+				WHERE `+sessionTokenCol+` = `+p2+` AND `+sessionTokenHashedCol+` IS NULL`,
+			digest, clearToken,
+		); err != nil {
+			return errorfamily.WrapTransient(err, "usermgmt.sql_session.hash_session_token_failed",
+				"hash session token")
+		}
+	}
+
+	var remaining int
+	if err := s.db.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM user_sessions WHERE `+sessionTokenHashedCol+` IS NULL`).Scan(&remaining); err != nil {
+		return errorfamily.WrapTransient(err, "usermgmt.sql_session.count_unhashed_tokens_failed",
+			"count unhashed session tokens")
+	}
+	if remaining > 0 {
+		return errorfamily.Newf(event.Transient, "usermgmt.sql_session.token_hash_incomplete",
+			"%d user_sessions rows still hold a clear token after the hashing pass; "+
+				"the key column was not renamed — stop other writers and restart to retry",
+			remaining)
+	}
+	return nil
+}
+
+// loadUnhashedTokens returns the clear token of every legacy row that has not
+// been hashed yet. The rows are drained — and their connection returned to the
+// pool — before the caller issues its first UPDATE: a Rows holds its connection
+// until it closes, so writing while iterating would wait forever on a
+// single-connection pool.
+func (s *SQLSessionStore) loadUnhashedTokens(ctx context.Context) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT `+sessionTokenCol+` FROM user_sessions WHERE `+sessionTokenHashedCol+` IS NULL`)
+	if err != nil {
+		return nil, errorfamily.WrapTransient(err, "usermgmt.sql_session.load_unhashed_tokens_failed",
+			"load unhashed session tokens")
+	}
+	defer rows.Close()
+
+	var clearTokens []string
+	for rows.Next() {
+		var clearToken string
+		if err := rows.Scan(&clearToken); err != nil {
+			return nil, errorfamily.WrapTransient(err, "usermgmt.sql_session.load_unhashed_tokens_failed",
+				"load unhashed session tokens")
+		}
+		clearTokens = append(clearTokens, clearToken)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, errorfamily.WrapTransient(err, "usermgmt.sql_session.load_unhashed_tokens_failed",
+			"load unhashed session tokens")
+	}
+	return clearTokens, nil
+}
+
+// addTokenHashedColumn adds the per-row progress marker to a legacy table. Only
+// Postgres supports ADD COLUMN IF NOT EXISTS; SQLite and MySQL reject the syntax,
+// so the plain statement is attempted and its duplicate-column error — the trace
+// of an earlier interrupted run — is tolerated.
+func (s *SQLSessionStore) addTokenHashedColumn(ctx context.Context, dialect string) error {
+	postgres := dialect == dialectPostgres || dialect == dialectPgx
+	var stmt string
+	switch dialect {
+	case dialectPostgres, dialectPgx:
+		stmt = "ALTER TABLE user_sessions ADD COLUMN IF NOT EXISTS " + sessionTokenHashedCol + " BOOLEAN"
+	case dialectSQLite, dialectSQLite3:
+		stmt = "ALTER TABLE user_sessions ADD COLUMN " + sessionTokenHashedCol + " INTEGER"
+	case dialectMySQL:
+		stmt = "ALTER TABLE user_sessions ADD COLUMN " + sessionTokenHashedCol + " BOOLEAN"
+	default:
+		return errorfamily.Newf(event.Rejection, "usermgmt.sql_session.unsupported_dialect",
+			"unsupported dialect %q: use postgres, pgx, sqlite, sqlite3, or mysql", dialect).
+			WithContext("dialect", dialect)
+	}
+	if _, err := s.db.ExecContext(ctx, stmt); err != nil {
+		if !postgres && isDuplicateColumnErr(err) {
+			return nil
+		}
+		return errorfamily.WrapTransient(err, "usermgmt.sql_session.add_token_hashed_column_failed",
+			"add column "+sessionTokenHashedCol)
+	}
+	return nil
+}
+
+// dropTokenHashedColumnIfPresent removes the progress marker from a table that
+// already carries token_hash — the state a run leaves behind when it stops
+// between the rename and the drop.
+func (s *SQLSessionStore) dropTokenHashedColumnIfPresent(ctx context.Context, dialect string) error {
+	present, err := s.hasSessionColumn(ctx, dialect, sessionTokenHashedCol)
+	if err != nil {
+		return err
+	}
+	if !present {
+		return nil
+	}
+	return s.dropTokenHashedColumn(ctx)
+}
+
+func (s *SQLSessionStore) dropTokenHashedColumn(ctx context.Context) error {
+	if _, err := s.db.ExecContext(ctx, "ALTER TABLE user_sessions DROP COLUMN "+sessionTokenHashedCol); err != nil {
+		return errorfamily.WrapTransient(err, "usermgmt.sql_session.drop_token_hashed_column_failed",
+			"drop column "+sessionTokenHashedCol)
+	}
+	return nil
 }
 
 // directLoginRow and impersonationRow are the JSON payloads stored in
@@ -284,7 +523,8 @@ func (s *SQLSessionStore) Close() error {
 	return nil
 }
 
-// Create persists a pre-built session, including its SessionOrigin.
+// Create persists a pre-built session, including its SessionOrigin. Only the
+// token's digest reaches the table (see the type doc), never the token itself.
 func (s *SQLSessionStore) Create(ctx context.Context, session *Session) error {
 	originType, originData, err := marshalSessionOrigin(session.Origin)
 	if err != nil {
@@ -300,9 +540,10 @@ func (s *SQLSessionStore) Create(ctx context.Context, session *Session) error {
 
 	_, err = s.db.ExecContext(
 		ctx,
-		`INSERT INTO user_sessions (token, user_id, created_at, expires_at, origin_type, origin_data)
+		`INSERT INTO user_sessions (token_hash, user_id, created_at, expires_at, origin_type, origin_data)
 		 VALUES (`+p1+`, `+p2+`, `+p3+`, `+p4+`, `+p5+`, `+p6+`)`,
-		session.Token, session.UserID.Get().String(), session.CreatedAt, session.ExpiresAt, originType, originData,
+		sessionTokenHash(session.Token), session.UserID.Get().String(), session.CreatedAt, session.ExpiresAt,
+		originType, originData,
 	)
 	if err != nil {
 		return errorfamily.WrapTransient(err, "usermgmt.sql_session.insert_failed", "insert session")
@@ -312,10 +553,11 @@ func (s *SQLSessionStore) Create(ctx context.Context, session *Session) error {
 
 // Find returns the session for the given token, or ErrSessionNotFound.
 // Expired sessions are still returned — callers should check [Session.IsExpired].
+// The lookup goes through the token's digest, and the returned Session carries
+// the token the caller presented — the key column is never read back.
 func (s *SQLSessionStore) Find(ctx context.Context, token string) (*Session, error) {
 	p1 := s.placeholder(1)
 	var (
-		dbToken    string
 		dbUserID   string
 		createdAt  time.Time
 		expiresAt  time.Time
@@ -324,9 +566,9 @@ func (s *SQLSessionStore) Find(ctx context.Context, token string) (*Session, err
 	)
 	err := s.db.QueryRowContext(
 		ctx,
-		`SELECT token, user_id, created_at, expires_at, origin_type, origin_data FROM user_sessions WHERE token = `+p1,
-		token,
-	).Scan(&dbToken, &dbUserID, &createdAt, &expiresAt, &originType, &originData)
+		`SELECT user_id, created_at, expires_at, origin_type, origin_data FROM user_sessions WHERE token_hash = `+p1,
+		sessionTokenHash(token),
+	).Scan(&dbUserID, &createdAt, &expiresAt, &originType, &originData)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrSessionNotFound
 	}
@@ -341,7 +583,7 @@ func (s *SQLSessionStore) Find(ctx context.Context, token string) (*Session, err
 	}
 
 	return &Session{
-		Token:     dbToken,
+		Token:     token,
 		UserID:    NewUserID(dbUserID),
 		ActorID:   ActorIDFromUser(NewUserID(dbUserID)),
 		Origin:    origin,
@@ -356,8 +598,8 @@ func (s *SQLSessionStore) Delete(ctx context.Context, token string) error {
 	p1 := s.placeholder(1)
 	_, err := s.db.ExecContext(
 		ctx,
-		`DELETE FROM user_sessions WHERE token = `+p1,
-		token,
+		`DELETE FROM user_sessions WHERE token_hash = `+p1,
+		sessionTokenHash(token),
 	)
 	return wrapTransientOrOK(err, "usermgmt.sql_session.delete_failed", "delete session")
 }
