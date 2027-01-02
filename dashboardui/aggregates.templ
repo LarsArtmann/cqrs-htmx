@@ -23,16 +23,18 @@ templ aggregatesContent(p pageData, listings []listing.StreamListing, page pagin
 		@rawDataTable(
 			plainHeaders("ID", "Type", "Version", "Events", "Last Event"),
 			"",
-			aggregateRows(listings),
+			aggregateRows(p.Nonce, listings),
 		)
 		@paginationNav(p.BasePath, "/aggregates", page, "")
 	}
 }
 
-templ aggregateRows(listings []listing.StreamListing) {
+templ aggregateRows(nonce string, listings []listing.StreamListing) {
 	for _, l := range listings {
 		<tr>
-			<td class="mono">{ truncate(l.ID.String(), listIDWidth) }</td>
+			<td>
+				<span class="mono" title={ l.ID.Get() }>{ shortenStreamID(l.ID.Get(), listIDWidth) }</span> @copyButton(l.ID.Get(), "", nonce)
+			</td>
 			<td>{ string(l.Type) }</td>
 			<td>{ l.Version.String() }</td>
 			<td>{ strconv.FormatUint(uint64(l.EventCount), 10) }</td>
