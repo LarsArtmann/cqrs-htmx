@@ -46,7 +46,9 @@ var _ = Describe("shortenStreamID", func() {
 		})
 
 		It("produces valid UTF-8 for multi-byte ids", func() {
-			Expect(shortenStreamID("balance:ümlaut:01JZK3V8M2QWERTYUIOPASDFGH", 20)).To(BeSentinel())
+			shortened := shortenStreamID("balance:ümlaut:01JZK3V8M2QWERTYUIOPASDFGH", 20)
+
+			Expect(shortened).To(Satisfy(utf8.ValidString))
 		})
 	})
 })
