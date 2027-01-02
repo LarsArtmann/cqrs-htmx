@@ -28,7 +28,7 @@ templ snapshotMissingPage(p pageData, streamType, streamID string) {
 	@layout(p, emptyStatePanel(
 		icons.ArchiveBox,
 		"No snapshot found",
-		"No snapshot exists for "+streamType+"/"+truncate(streamID, snapshotIDWidth)+".",
+		"No snapshot exists for "+streamType+"/"+shortenStreamID(streamID, snapshotIDWidth)+".",
 	))
 }
 
