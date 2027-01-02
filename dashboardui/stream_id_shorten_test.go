@@ -59,7 +59,14 @@ var _ = Describe("stream id cells", func() {
 	renderCell := func(canInspect bool, streamID string) string {
 		GinkgoHelper()
 
-		return renderComponentString(recentEventStreamCell("/dashboard", "test-nonce", canInspect, RecentEvent{StreamID: streamID, StreamType: "balance"}))
+		return renderComponentString(
+			recentEventStreamCell(
+				"/dashboard",
+				"test-nonce",
+				canInspect,
+				RecentEvent{StreamID: streamID, StreamType: "balance"},
+			),
+		)
 	}
 
 	It("keeps same-millisecond streams apart in the overview recent-events cell", func() {
@@ -89,7 +96,9 @@ var _ = Describe("stream id cells", func() {
 		parsed, err := id.ParseStreamID(idA)
 		Expect(err).NotTo(HaveOccurred())
 
-		html := renderComponentString(aggregateRows("test-nonce", []listing.StreamListing{{ID: parsed, Type: id.StreamType("balance")}}))
+		html := renderComponentString(
+			aggregateRows("test-nonce", []listing.StreamListing{{ID: parsed, Type: id.StreamType("balance")}}),
+		)
 
 		Expect(html).To(ContainSubstring(`title="` + idA + `"`))
 		Expect(html).To(ContainSubstring(`data-tc-copy="` + idA + `"`))
