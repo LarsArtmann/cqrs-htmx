@@ -76,27 +76,27 @@ func truncate(s string, n int) string {
 // identity at the end — `balance:<provider>:<balanceID>` keys, and ULIDs
 // whose leading characters are only a millisecond timestamp — so a head cut
 // renders two streams of one provider or one millisecond as the same text.
-// A `:`-separated kind prefix that fits in half of n stays in front of the
+// A `:`-separated kind prefix that fits in half of keepRunes stays in front of the
 // ellipsis (`balance:...<tail>`); the tail takes the rest, preferring whole
 // trailing segments and otherwise keeping the last runes of the id. Like
-// truncate, n counts the id's kept runes and the ellipsis is added on top.
-func shortenStreamID(id string, n int) string {
+// truncate, keepRunes counts the id's kept runes and the ellipsis is added on top.
+func shortenStreamID(id string, keepRunes int) string {
 	r := []rune(id)
-	if len(r) <= n {
+	if len(r) <= keepRunes {
 		return id
 	}
 
-	kind := streamIDKindRunes(r, n/2)
+	kind := streamIDKindRunes(r, keepRunes/2)
 
-	return string(r[:kind]) + "..." + trailingSegments(r[kind:], n-kind)
+	return string(r[:kind]) + "..." + trailingSegments(r[kind:], keepRunes-kind)
 }
 
 // streamIDKindRunes returns the length of the longest `:`-terminated leading
-// segment run of r that fits in max runes (`balance:wise:` before
+// segment run of r that fits in maxRunes runes (`balance:wise:` before
 // `balance:`), or 0 when r has no separator or none fits.
-func streamIDKindRunes(r []rune, max int) int {
+func streamIDKindRunes(r []rune, maxRunes int) int {
 	for i := len(r) - 1; i >= 0; i-- {
-		if r[i] == ':' && i+1 <= max {
+		if r[i] == ':' && i+1 <= maxRunes {
 			return i + 1
 		}
 	}
