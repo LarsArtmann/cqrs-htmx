@@ -1,11 +1,8 @@
 package dashboardui
 
 import (
-	"context"
-	"strings"
 	"unicode/utf8"
 
-	"github.com/a-h/templ"
 	"github.com/larsartmann/go-cqrs-lite/id/v4"
 	"github.com/larsartmann/go-cqrs-lite/listing/v4"
 	. "github.com/onsi/ginkgo/v2"
