@@ -5,6 +5,7 @@ import (
 	"html"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"unicode/utf8"
 
@@ -95,8 +96,8 @@ func shortenStreamID(id string, keepRunes int) string {
 // segment run of r that fits in maxRunes runes (`balance:wise:` before
 // `balance:`), or 0 when r has no separator or none fits.
 func streamIDKindRunes(r []rune, maxRunes int) int {
-	for i := len(r) - 1; i >= 0; i-- {
-		if r[i] == ':' && i+1 <= maxRunes {
+	for i, c := range slices.Backward(r) {
+		if c == ':' && i+1 <= maxRunes {
 			return i + 1
 		}
 	}
