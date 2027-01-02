@@ -32,7 +32,7 @@ func (d *Dashboard) snapshotDetailHandler(w http.ResponseWriter, r *http.Request
 		// masquerade as a missing snapshot (the pre-split behavior hid infra
 		// outages behind "No snapshot found").
 		if errors.Is(err, snapshot.ErrSnapshotNotFound) {
-			p := d.page("Snapshot: "+streamType+"/"+truncate(streamID, titleIDWidth), "/snapshots", r)
+			p := d.page("Snapshot: "+streamType+"/"+shortenStreamID(streamID, titleIDWidth), "/snapshots", r)
 			renderPage(w, r, snapshotMissingPage(p, streamType, streamID))
 
 			return
@@ -44,13 +44,13 @@ func (d *Dashboard) snapshotDetailHandler(w http.ResponseWriter, r *http.Request
 	}
 
 	if snap == nil {
-		p := d.page("Snapshot: "+streamType+"/"+truncate(streamID, titleIDWidth), "/snapshots", r)
+		p := d.page("Snapshot: "+streamType+"/"+shortenStreamID(streamID, titleIDWidth), "/snapshots", r)
 		renderPage(w, r, snapshotEmptyPage(p))
 
 		return
 	}
 
-	p := d.page("Snapshot: "+streamType+"/"+truncate(streamID, titleIDWidth), "/snapshots", r)
+	p := d.page("Snapshot: "+streamType+"/"+shortenStreamID(streamID, titleIDWidth), "/snapshots", r)
 	renderPage(w, r, snapshotDetailPage(p, ref, snap, d.snapshotStateText(snap.State)))
 }
 

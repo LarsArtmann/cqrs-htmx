@@ -34,7 +34,7 @@ func (d *Dashboard) loadStreamFromRequest(
 
 // streamTitlePath renders a "type/truncated-id" path for page titles.
 func streamTitlePath(ref id.StreamRef) string {
-	return string(ref.Type) + "/" + truncate(ref.ID.String(), titleIDWidth)
+	return string(ref.Type) + "/" + shortenStreamID(ref.ID.Get(), titleIDWidth)
 }
 
 // latestVersion returns the last event version, or "0" for an empty stream.
