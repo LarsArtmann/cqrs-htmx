@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **The compiled stylesheet matches the templ-components v1.30.1 class set (2026-12-28).** The 2026-12-27 pin bump left one stale class token in `assets/dashboard-tw.css`; the bundle was rebuilt with `nix run .#build-dashboardui-css` (1102 to 1101 class tokens). Nothing renders differently: the dropped token is a grid variant the library no longer emits.
 
+### Fixed
+
+- **Stream ids keep their identifying tail in every list, and the full id is one hover or copy away (2027-01-02).** Head-truncating stream cells collapsed distinct streams, such as two `balance:wise:…` streams of one provider or two same-millisecond ULIDs (issue #58), into identical text, while `StreamID.String()` (`StreamMarker:<id>`) hid the id in the aggregates list. A new `shortenStreamID` helper keeps the longest `:`-terminated kind prefix fitting half the budget plus the identifying tail (`<prefix>...<tail>` or `...<tail>`); head-cut `truncate` stays for event/command ids, type names, and error text. Every stream-id cell (overview recent events, aggregates, events, audit, time-travel/snapshots) now carries the full id in a `title` tooltip, with copy buttons added to overview recent events and aggregates. Aggregates, time-travel listings, and page titles now render `StreamID.Get()`, and page titles plus the missing-snapshot message use `shortenStreamID`. Pinned by `stream_id_shorten_test.go` (shortenStreamID table, same-millisecond streams render apart, tooltip, copy button, identity form in cells and titles) and the regenerated `overview_page` golden.
+
 ## [v4.19.0] - 2026-12-15
 
 ### Changed
